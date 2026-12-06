@@ -10,8 +10,9 @@ const sourceFolders = ['packages', 'apps', 'tools']
   .flatMap((group) => readdirSync(root + group).map((name) => `${group}/${name}/src`))
   .filter((folder) => existsSync(root + folder))
 const mermaid = execFileSync(
-  `${root}node_modules/.bin/depcruise`,
+  process.execPath,
   [
+    `${root}node_modules/dependency-cruiser/bin/dependency-cruiser.mjs`,
     ...sourceFolders,
     'eval/runner/src',
     '--config',
