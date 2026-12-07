@@ -196,7 +196,7 @@ describe('published API contract', () => {
     conforms('GET /cases/:caseId', await call('GET', `/cases/${caseId}`))
     conforms('GET /cases/:caseId/timeline', await call('GET', `/cases/${caseId}/timeline`))
     conforms('GET /domain', await call('GET', '/domain'))
-    conforms('GET /order-form', await call('GET', '/order-form'))
+    conforms('GET /entry-form', await call('GET', '/entry-form'))
     conforms('GET /tasks', await call('GET', '/tasks'))
     conforms('GET /policy', await call('GET', '/policy'))
     conforms('GET /rules', await call('GET', '/rules'))
@@ -214,9 +214,9 @@ describe('published API contract', () => {
   it('refuses with a body every client can read', async () => {
     refused(await call('GET', '/cases/missing'), 404)
     refused(await call('POST', '/cases/missing/reset'), 404)
-    refused(await call('POST', '/orders', { body: { sampleId: 7 } }), 400)
-    refused(await call('POST', `/cases/${caseIds[0]}/dispatch`), 401)
-    refused(await call('POST', `/cases/${caseIds[0]}/dispatch`, { role: 'transportPlanner' }), 403)
+    refused(await call('POST', '/cases', { body: { sampleId: 7 } }), 400)
+    refused(await call('POST', `/cases/${caseIds[0]}/complete`), 401)
+    refused(await call('POST', `/cases/${caseIds[0]}/complete`, { role: 'transportPlanner' }), 403)
     refused(
       await call('POST', '/tasks/missing/decision', {
         role: 'dispatcher',
@@ -241,7 +241,7 @@ describe('published API contract', () => {
         actor: { id: 'eve', role: 'dispatcher' },
       }),
     ).toMatchObject({ ok: false, message: 'only Transport planner can decide on a proposal' })
-    const refusal = await call('POST', `/cases/${caseIds[0]}/dispatch`, {
+    const refusal = await call('POST', `/cases/${caseIds[0]}/complete`, {
       role: 'transportPlanner',
     })
     expect(refusal.body).toMatchObject({ message: 'only the Dispatcher completes a case' })
@@ -249,7 +249,7 @@ describe('published API contract', () => {
 
   it('loads the case, refuses the dispatch until then and completes it', async () => {
     const caseId = ready
-    const early = await call('POST', `/cases/${caseId}/dispatch`, { role: domain.completion.role })
+    const early = await call('POST', `/cases/${caseId}/complete`, { role: domain.completion.role })
     refused(early, 409)
     const tasks = (await call('GET', '/tasks')).body as OpenTask[]
     const loading = tasks.find((task) => task.caseId === caseId && task.taskType === 'OPERATION')
@@ -261,8 +261,8 @@ describe('published API contract', () => {
     const complete = { ...incomplete, fields: { loadScanId: 'SCAN-001', sealNumber: 'SEAL-77' } }
     conforms('POST /tasks/:taskId/decision', await call('POST', path, { role, body: complete }))
     conforms(
-      'POST /cases/:caseId/dispatch',
-      await call('POST', `/cases/${caseId}/dispatch`, { role: domain.completion.role }),
+      'POST /cases/:caseId/complete',
+      await call('POST', `/cases/${caseId}/complete`, { role: domain.completion.role }),
     )
   })
 
@@ -277,8 +277,8 @@ describe('published API contract', () => {
     refused(await call('POST', `/cases/${caseId}/revisions/9`), 404)
     conforms('POST /cases/:caseId/reset', await call('POST', `/cases/${caseId}/reset`))
     conforms(
-      'POST /orders',
-      await call('POST', '/orders', { body: { sampleId: caseId, entry: sample?.data } }),
+      'POST /cases',
+      await call('POST', '/cases', { body: { sampleId: caseId, entry: sample?.data } }),
     )
   })
 

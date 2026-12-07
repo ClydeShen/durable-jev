@@ -40,6 +40,42 @@
             }
           }
         }
+      },
+      "post": {
+        "operationId": "postCases",
+        "summary": "Submits a new case.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewEntry"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/cases/{caseId}": {
@@ -207,9 +243,9 @@
         }
       }
     },
-    "/cases/{caseId}/dispatch": {
+    "/cases/{caseId}/complete": {
       "post": {
-        "operationId": "postCasesCaseIdDispatch",
+        "operationId": "postCasesCaseIdComplete",
         "summary": "Dispatches a ready case; needs the actor headers.",
         "parameters": [
           {
@@ -401,9 +437,9 @@
         }
       }
     },
-    "/order-form": {
+    "/entry-form": {
       "get": {
-        "operationId": "getOrderForm",
+        "operationId": "getEntryForm",
         "summary": "The new-case form.",
         "responses": {
           "200": {
@@ -412,44 +448,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EntryForm"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Any other status: the reason the request was refused.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/orders": {
-      "post": {
-        "operationId": "postOrders",
-        "summary": "Submits a new case.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NewEntry"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseSummary"
                 }
               }
             }
@@ -1901,7 +1899,7 @@
           }
         },
         "required": ["sampleId", "entry"],
-        "description": "The body of `POST /orders`."
+        "description": "The body of `POST /cases`."
       },
       "PolicyText": {
         "type": "object",

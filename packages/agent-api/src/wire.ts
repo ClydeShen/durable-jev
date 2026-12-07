@@ -610,7 +610,7 @@ export const domainViewSchema = z
 
 export const newEntrySchema = z
   .object({ sampleId: z.string(), entry: domainOwned("The domain's own entry shape.") })
-  .meta({ id: 'NewEntry', description: 'The body of `POST /orders`.' })
+  .meta({ id: 'NewEntry', description: 'The body of `POST /cases`.' })
 
 export const taskDecisionSchema = z
   .discriminatedUnion('type', [

@@ -152,7 +152,7 @@ function caseRoutes(router: Router, dependencies: CoordinatorDependencies, caseV
     response.json(summaryOf(await caseView(caseId), dependencies))
   })
 
-  router.post('/cases/:caseId/dispatch', async (request, response) => {
+  router.post('/cases/:caseId/complete', async (request, response) => {
     const { caseId } = request.params
     await caseView(caseId)
     const result = await completeCase(
@@ -213,7 +213,7 @@ function orderRoutes(router: Router, dependencies: CoordinatorDependencies, case
     } satisfies Endpoints['GET /domain'])
   })
 
-  router.get('/order-form', (_request, response) => {
+  router.get('/entry-form', (_request, response) => {
     response.json({
       samples: [...catalog.values()].map((sample) => ({
         sampleId: sample.caseId,
@@ -221,10 +221,10 @@ function orderRoutes(router: Router, dependencies: CoordinatorDependencies, case
         entry: sample.data,
       })),
       options: domain.presentation.entryForm?.options ?? {},
-    } satisfies Endpoints['GET /order-form'])
+    } satisfies Endpoints['GET /entry-form'])
   })
 
-  router.post('/orders', async (request, response) => {
+  router.post('/cases', async (request, response) => {
     const { sampleId, entry } = newCaseSchema.parse(request.body)
     if (!catalog.has(sampleId)) throw new HttpError(404, `no sample ${sampleId}`)
     const caseId = newCaseId(

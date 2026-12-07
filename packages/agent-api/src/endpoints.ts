@@ -74,7 +74,7 @@ export const endpoints: { [Key in keyof Endpoints]: Endpoint<Endpoints[Key]> } =
     summary: 'Starts the case over from its first submission.',
     response: caseSummarySchema,
   }),
-  'POST /cases/:caseId/dispatch': endpoint({
+  'POST /cases/:caseId/complete': endpoint({
     summary: 'Dispatches a ready case; needs the actor headers.',
     actor: true,
     response: caseSummarySchema,
@@ -95,11 +95,11 @@ export const endpoints: { [Key in keyof Endpoints]: Endpoint<Endpoints[Key]> } =
     summary: 'What the console renders of the domain.',
     response: domainViewSchema,
   }),
-  'GET /order-form': endpoint({
+  'GET /entry-form': endpoint({
     summary: 'The new-case form.',
     response: entryFormSchema,
   }),
-  'POST /orders': endpoint({
+  'POST /cases': endpoint({
     summary: 'Submits a new case.',
     status: 201,
     body: newEntrySchema,
@@ -151,12 +151,12 @@ export interface Endpoints {
   'GET /cases/:caseId/timeline': TimelineEntry[]
   'POST /cases/:caseId/revisions/:index': CaseSummary
   'POST /cases/:caseId/reset': CaseSummary
-  'POST /cases/:caseId/dispatch': CaseSummary
+  'POST /cases/:caseId/complete': CaseSummary
   'POST /cases/:caseId/incidents/:index': IncidentReported
   'POST /investigations/:investigationId/decision': CaseSummary
   'GET /domain': DomainView
-  'GET /order-form': EntryForm
-  'POST /orders': CaseSummary
+  'GET /entry-form': EntryForm
+  'POST /cases': CaseSummary
   'GET /tasks': HumanTask[]
   'POST /tasks/:taskId/decision': TaskDecisionAccepted
   'GET /policy': PolicyText

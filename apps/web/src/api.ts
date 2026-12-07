@@ -64,7 +64,7 @@ export const api = {
       body: JSON.stringify(decision),
     }),
   complete: (caseId: string, actor: Actor) =>
-    request<CaseSummary>(`/cases/${encodeURIComponent(caseId)}/dispatch`, {
+    request<CaseSummary>(`/cases/${encodeURIComponent(caseId)}/complete`, {
       method: 'POST',
       headers: asActor(actor),
     }),
@@ -83,9 +83,9 @@ export const api = {
       body: JSON.stringify({ type }),
     }),
   domain: () => request<DomainView>('/domain'),
-  entryForm: () => request<EntryFormView>('/order-form'),
+  entryForm: () => request<EntryFormView>('/entry-form'),
   submitEntry: (sampleId: string, entry: object) =>
-    request<CaseSummary>('/orders', {
+    request<CaseSummary>('/cases', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ sampleId, entry } satisfies NewEntry),
