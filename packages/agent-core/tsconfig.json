@@ -25,6 +25,12 @@
     },
     {
       "path": "../human-tasks"
+    },
+    {
+      "path": "../agent-harness"
+    },
+    {
+      "path": "../domain-contract"
     }
   ]
 }
