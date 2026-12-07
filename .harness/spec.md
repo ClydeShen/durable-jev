@@ -350,7 +350,7 @@ domains/
       index.ts                     export default defineDomain({ ... })
       evaluators/<evaluator-id>.ts One file per evaluator; file name = id used in the rule pack
       tools/<tool-id>.ts           One file per tool; file name = tool id
-      agents/                      Agent assembly, release transaction, reroute investigation
+      investigations/<id>.ts       One file per investigation: `defineInvestigation({ ... })`
     materials/                     Protected source material, same layout as today's eval/materials
       policy-v1.md  rules.json  policy-parameters.json  facts-catalog.md
       cases/  mock-data/  screening/  authoring/
@@ -396,3 +396,20 @@ Naming conventions:
 | Case files | `materials/cases/<CASE-ID>.json` (e.g. `LOG-001.json`); insurance gets its own prefix | `validateDomain` |
 | Agent ids | kebab-case, unique across the configured domains (e.g. `cargo-assurance`) | `validateDomain` at startup |
 | Generated files | First line states the generator and "do not edit" | drift test |
+
+### 18.6 What the rule core owns (owner decision, 2026-12-07)
+
+Whatever is generic belongs to the rule core; a domain declares it as data. The rule core owns
+agent assembly, completion, the case status, the revision step and the investigation lifecycle
+(start, propose or escalate, a person confirms or rejects, a confirmed proposal becomes a
+revision, stale proposals are refused). A domain declares its completion (the gate rule and the
+role that confirms it), the words a person sees for statuses and roles, and each investigation
+through `defineInvestigation`. Domain code is limited to facts, evaluators, tools, investigation
+instructions and the mapping from a proposal to a revision.
+
+Tool declarations follow one principle: an agent learns how and when to use a tool from one
+typed declaration, cheaply. The tool-level description says when to use the tool; input and
+output schemas, validated examples and typed behaviour fields say how. Behaviour fields are
+enforced, not advisory. Everything an investigation or the console shows about a tool is
+generated from the declaration.
+

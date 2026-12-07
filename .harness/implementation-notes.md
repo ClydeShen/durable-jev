@@ -10,26 +10,47 @@ history remain in Git.
 Use the active work branch defined in [branch-strategy.md](../docs/branch-strategy.md).
 The direction is [spec.md, section 18](spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07):
 a durable rule core with industry domains. Milestone M1 (roadmap T9.1) is accepted and archived as
-`milestone/01-domain-contract`. Next is M2 (T9.2), the logistics domain.
+`milestone/01-domain-contract`. M2 (T9.2), the logistics domain, is in progress: see the plan below.
 
-## Open items for M2
+## M2 plan
 
-These are gaps of the domain contract that only the logistics move can close:
+Decisions: [spec 18.5 and 18.6](spec.md#186-what-the-rule-core-owns-owner-decision-2026-12-07).
+The materials are at `domains/logistics/materials` (moved and relocked). Work packages, in order:
 
-- Logistics agent assembly, the release transaction, the revision step, the order status and the
-  reroute investigation have no contract extension point yet. Spec 18.5 places them in
-  `src/agents/`; decide how the rule core composes them.
-- Logistics tools (`read_case_evidence`, `submit_evidence_draft`) use snake_case names, which the
-  contract rejects. Check whether recorded investigations depend on those names before renaming.
-- Investigations do not yet take tool descriptions from `defineTool` declarations (spec 18.2).
-- Reference data in `materials/mock-data` is reachable only through `factsOf`; case-file extras
-  (story, events, scripted judgements) are read by `cases.read`.
-- The console still holds the logistics order types in `apps/web/src/order-entry.ts`; domain
-  presentation is declared in `defineDomain` but not yet served or rendered.
+1. **Contract.** `defineTool` takes zod `input` and `output` schemas (per-field text through
+   `.meta({ description })`; the model gets `z.toJSONSchema()` output), validated `examples`, an
+   enforced `mode` (a read tool's context has a read-only database and no `durable`), a UI-only
+   `activity` sentence over input fields, and the context capabilities a tool needs (the case under
+   investigation, the incident, `trial(patch)` for a what-if evaluation). New `defineInvestigation`
+   (owner agent, instructions, tools, incident and proposal schemas, decider role, proposal to
+   revision, optional scripted model). `defineDomain` gains `completion` (gate rule, role),
+   `investigations`, and status and role labels in `presentation`. `validateDomain`, the guide, the
+   API snapshot and the minimal fixture follow.
+2. **Rule core.** Agent assembly from a `DomainDefinition` (single agent and local multi-agent);
+   completion (replaces `dispatchCase`; result reasons `ROLE_NOT_ALLOWED`, `ALREADY_COMPLETED`,
+   `CHANGED`, `NOT_READY`); case status from the gate rule (`READY` and `COMPLETED` replace
+   `READY_TO_DISPATCH` and `DISPATCHED` on the wire; labels come from the domain); the revision
+   step; the investigation desk (from `RerouteDesk`) with a core-owned result-submission tool,
+   generic routes and client. The tool block an investigation sends is generated from declarations
+   in a deterministic order under a token budget. The a2a test in `agent-transport` stops reading
+   a domain case file.
+3. **Logistics domain.** `domains/logistics` (`@durable-jev/domain-logistics`) with `defineDomain`,
+   evaluators, tools and the reroute investigation; `Shipment` becomes `Order` and leaves
+   `contracts` with the other logistics DTOs; tool ids become kebab-case (`get-case`,
+   `search-capacity-offers`, `check-plan`, `read-case-evidence`, `submit-evidence-draft`). Frozen
+   archive JSON keeps the old names. The glossary moves; `docs:check` covers
+   `domains/*/GLOSSARY.md`. `packages/logistics` is removed.
+4. **Composition and console.** Apps import the configured domains by package name and validate
+   them; the coordinator hosts the agent that owns the completion gate rule. The console renders
+   the served presentation (entry form, summary fields, labels, tool activity) and loses
+   `order-entry.ts` and the tool-name switch in `timeline-text.ts`; screens stay the same.
+5. **Close.** Design, presenter script, evidence; replay, faults, native/A2A and browser behaviour
+   unchanged; `pnpm domain:check logistics` passes.
+
+Remaining open items:
+
 - The rule engine still names the lookup table `mixing` / `mixingMatrix`; the contract calls its
   categories `lookupTableCategories`.
-- The `OrderStatus` value `READY_TO_DISPATCH` stays until the logistics rename (vocabulary-check
-  exception).
 - R29 keeps its material reference through `materialRefs` (spec 18.4).
 
 ## Execution constraints
