@@ -1,5 +1,4 @@
-import type { CheckScope, CheckStatus, HumanTask, Role } from '@durable-jev/contracts'
-import type { RuleOutcome } from '@durable-jev/rule-engine'
+import type { CheckScope, CheckStatus, HumanTask, Role, RuleOutcome } from '@durable-jev/agent-api'
 import type { TimelineEntry } from './api'
 import { checkStatusLabels, roleLabels } from './labels'
 import { toolCallText } from './timeline-text'

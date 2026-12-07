@@ -1,6 +1,6 @@
-import type { CargoItem, Leg, Shipment } from '@durable-jev/contracts'
 import { type ReactNode, useEffect, useState } from 'react'
 import { api, type OrderForm } from '../api'
+import type { CargoItem, Leg, Shipment } from '../order-entry'
 import { CargoFields, Documents, LegFields, OrderBasics } from './OrderFields'
 import { SamplePicker } from './OrderSamples'
 import { OrderSummary } from './OrderSummary'
@@ -19,7 +19,7 @@ interface Draft {
 }
 
 const startFrom = (sample: Sample | undefined): Draft | undefined =>
-  sample && { sample, shipment: sample.shipment }
+  sample && { sample, shipment: sample.entry }
 
 const replaceAt = <T,>(list: readonly T[], index: number, patch: Partial<T>): T[] =>
   list.map((item, at) => (at === index ? { ...item, ...patch } : item))
@@ -121,7 +121,7 @@ export function NewOrder({ onSubmit, onCancel }: Props) {
           </div>
           <OrderSummary
             sampleId={draft.sample.sampleId}
-            sample={draft.sample.shipment}
+            sample={draft.sample.entry}
             shipment={draft.shipment}
             options={form.options}
             onRestore={() => setDraft(startFrom(draft.sample))}

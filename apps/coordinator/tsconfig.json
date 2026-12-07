@@ -9,6 +9,9 @@
   "exclude": ["src/**/*.test.ts"],
   "references": [
     {
+      "path": "../../packages/agent-api"
+    },
+    {
       "path": "../../packages/agent-core"
     },
     {

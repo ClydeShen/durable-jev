@@ -1,5 +1,4 @@
-import type { CheckStatus } from '@durable-jev/contracts'
-import type { RuleOutcome } from '@durable-jev/rule-engine'
+import type { CheckStatus, RuleOutcome } from '@durable-jev/agent-api'
 import {
   Background,
   type Edge,

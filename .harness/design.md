@@ -31,8 +31,9 @@ apps/
                             transport-planning  R05–R07, R16, R24–R26, R29, R30; investigation, planner confirmation
                             commercial-control  R27, R31–R36 + CUST-* extension rules; commercial approvals
                             destination-compliance (extension demo) R41 + DEST-* extension rules
-  web/                    Console and demo controls
+  web/                    Console and demo controls; depends only on `agent-api`
 packages/
+  agent-api/              The published HTTP API of the agents and the coordinator: wire types only, no runtime code; the coordinator builds its responses against it
   contracts/              Zod contracts: generic BusinessCase, identities, scopes and human tasks; legacy logistics DTOs remain here for compatibility
   rule-engine/            Pure functions: validation, combinators, evaluation, invalidation, the extension rule index
   store/                  SQLite connection, migrations, idempotent operations, outbox (the coordinator collects events into the observation store)

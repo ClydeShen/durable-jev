@@ -1,6 +1,6 @@
-import type { CargoCategory, CargoItem, Leg, OrderOptions, Shipment } from '@durable-jev/contracts'
 import type { ReactNode } from 'react'
 import { cargoCategoryLabels, documentKindLabels, handoverLabels } from '../labels'
+import type { CargoCategory, CargoItem, Leg, OrderOptions, Shipment } from '../order-entry'
 import { Chip } from './chips'
 
 /** Timestamps are UTC; the form edits them as UTC wall-clock time. */

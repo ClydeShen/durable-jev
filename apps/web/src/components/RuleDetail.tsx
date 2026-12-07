@@ -1,5 +1,4 @@
-import type { CheckScope, HumanTask } from '@durable-jev/contracts'
-import type { RuleOutcome } from '@durable-jev/rule-engine'
+import type { CheckScope, HumanTask, RuleOutcome } from '@durable-jev/agent-api'
 import type { AgentNames, RuleInfo } from '../api'
 import { changeLabels, kindExplanations, kindLabels, mostSevere, ruleScopeLabels } from '../labels'
 import { Chip, RoleChip, StatusBadge, Tag, Tags } from './chips'
@@ -124,7 +123,7 @@ function Relations({
   return (
     <Fields>
       <Field label="Owned by">{agentNames[rule.owner] ?? rule.owner}</Field>
-      <Field label="Checked">{ruleScopeLabels[rule.scope]}</Field>
+      <Field label="Checked">{ruleScopeLabels[rule.scope] ?? rule.scope}</Field>
       <Field label="Waits for rules">
         <RuleChips ruleIds={rule.dependsOn} onOpenRule={onOpenRule} />
       </Field>

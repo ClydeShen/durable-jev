@@ -1,5 +1,5 @@
-import type { OrderOptions, Shipment } from '@durable-jev/contracts'
 import { countOf, moneyOf } from '../labels'
+import type { OrderOptions, Shipment } from '../order-entry'
 import { Chip, Tags } from './chips'
 import { Field, Fields } from './ui'
 

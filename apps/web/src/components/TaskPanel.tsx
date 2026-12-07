@@ -1,4 +1,4 @@
-import type { HumanTask } from '@durable-jev/contracts'
+import type { HumanTask } from '@durable-jev/agent-api'
 import { useState } from 'react'
 import type { RuleInfo, TaskDecision } from '../api'
 import { countOf, evidenceLabels } from '../labels'

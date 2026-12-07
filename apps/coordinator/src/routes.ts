@@ -1,3 +1,4 @@
+import type { AgentStatus as AgentStatusWire, CaseSummary, Endpoints } from '@durable-jev/agent-api'
 import type {
   AgentSummary,
   CaseOrchestrator,
@@ -24,16 +25,8 @@ import { z } from 'zod'
 import type { TimelineEntry } from './event-log.js'
 import type { InvestigationClient } from './investigation-client.js'
 
-export type AgentStatus = {
-  agentId: string
-  available: boolean
-  summary?: AgentSummary
-  card?: { name: string; description: string; url: string }
-  /** What the agent does, for its card in the console. */
-  responsibilities: string[]
-  transport: 'native' | 'a2a'
-  a2aTasks: number
-}
+/** What `GET /agents` serves for one agent; the summary is the agent's own report. */
+export type AgentStatus = Omit<AgentStatusWire, 'summary'> & { summary?: AgentSummary }
 
 export interface CoordinatorDependencies {
   coordination: { runtime: CaseRuntime<Shipment>; store: CaseStore<Shipment> }
@@ -43,7 +36,7 @@ export interface CoordinatorDependencies {
   rulePack: RulePack
   investigations: InvestigationClient
   agentStatuses(): Promise<AgentStatus[]>
-  agentCardOf(agentId: string): Promise<unknown>
+  agentCardOf(agentId: string): Promise<Endpoints['GET /agents/:agentId/card']>
   controlUrl?: string
   timeline(caseId: string): TimelineEntry[]
   now(): string
@@ -72,7 +65,7 @@ function storyOf(catalog: CaseCatalog, caseId: string): string {
     : `A new order based on ${sampleId}. ${caseFile.story}`
 }
 
-function summaryOf(view: CaseView<Shipment>, catalog: CaseCatalog) {
+function summaryOf(view: CaseView<Shipment>, catalog: CaseCatalog): CaseSummary {
   const { data: shipment } = view.record
   return {
     caseId: shipment.caseId,
@@ -122,7 +115,7 @@ function caseRoutes(router: Router, dependencies: CoordinatorDependencies, caseV
     const views = await Promise.all(
       coordination.store.cases().map((record) => caseView(record.data.caseId)),
     )
-    response.json(views.map((view) => summaryOf(view, catalog)))
+    response.json(views.map((view) => summaryOf(view, catalog)) satisfies Endpoints['GET /cases'])
   })
 
   router.get('/cases/:caseId', async (request, response) => {
@@ -130,7 +123,7 @@ function caseRoutes(router: Router, dependencies: CoordinatorDependencies, caseV
     const { data: shipment } = view.record
     response.json({
       ...summaryOf(view, catalog),
-      shipment,
+      caseData: shipment,
       outcomes: view.outcomes,
       tasks: view.tasks,
       revisions: scriptedRevisions(catalog, shipment.caseId).map((revision, index) => ({
@@ -148,12 +141,16 @@ function caseRoutes(router: Router, dependencies: CoordinatorDependencies, caseV
         outcome: incident.outcome,
       })),
       investigations: await investigations.ofCase(shipment.caseId).catch(() => []),
-    })
+    } satisfies Endpoints['GET /cases/:caseId'])
   })
 
   router.get('/cases/:caseId/timeline', async (request, response) => {
     await caseView(request.params.caseId)
-    response.json(dependencies.timeline(request.params.caseId))
+    response.json(
+      dependencies.timeline(
+        request.params.caseId,
+      ) satisfies Endpoints['GET /cases/:caseId/timeline'],
+    )
   })
 
   router.post('/cases/:caseId/revisions/:index', async (request, response) => {
@@ -188,7 +185,7 @@ function caseRoutes(router: Router, dependencies: CoordinatorDependencies, caseV
   })
 }
 
-const newOrderSchema = z.object({ sampleId: z.string().min(1), shipment: shipmentSchema })
+const newOrderSchema = z.object({ sampleId: z.string().min(1), entry: shipmentSchema })
 
 /**
  * The order entry point: the form starts from a sample order, and a submitted order becomes a new
@@ -202,14 +199,14 @@ function orderRoutes(router: Router, dependencies: CoordinatorDependencies, case
       samples: [...catalog.values()].map((caseFile) => ({
         sampleId: caseFile.shipment.caseId,
         story: caseFile.story,
-        shipment: caseFile.shipment,
+        entry: caseFile.shipment,
       })),
       options: orderOptions,
-    })
+    } satisfies Endpoints['GET /order-form'])
   })
 
   router.post('/orders', async (request, response) => {
-    const { sampleId, shipment } = newOrderSchema.parse(request.body)
+    const { sampleId, entry: shipment } = newOrderSchema.parse(request.body)
     if (!catalog.has(sampleId)) throw new HttpError(404, `no sample order ${sampleId}`)
     const caseId = newOrderId(
       sampleId,
@@ -238,7 +235,14 @@ function investigationRoutes(
     const { caseId } = (await caseView(request.params.caseId)).record.data
     const scripted = scriptedIncidents(catalog, caseId)[Number(request.params.index)]
     if (!scripted) throw new HttpError(404, `no scripted incident ${request.params.index}`)
-    response.status(202).json(await investigations.report(caseId, scripted.incident))
+    response
+      .status(202)
+      .json(
+        (await investigations.report(
+          caseId,
+          scripted.incident,
+        )) satisfies Endpoints['POST /cases/:caseId/incidents/:index'],
+      )
   })
 
   router.post('/investigations/:investigationId/decision', async (request, response) => {
@@ -261,7 +265,11 @@ function taskRoutes(router: Router, { orchestrator }: CoordinatorDependencies) {
     const role =
       request.query.role === undefined ? undefined : logisticsRoleSchema.parse(request.query.role)
     const tasks = await orchestrator.openTasks()
-    response.json(tasks.filter((task) => role === undefined || task.requiredRole === role))
+    response.json(
+      tasks.filter(
+        (task) => role === undefined || task.requiredRole === role,
+      ) satisfies Endpoints['GET /tasks'],
+    )
   })
 
   router.post('/tasks/:taskId/decision', async (request, response) => {
@@ -272,7 +280,7 @@ function taskRoutes(router: Router, { orchestrator }: CoordinatorDependencies) {
       response.status(decision.reason === 'NOT_FOUND' ? 404 : 422).json(decision)
       return
     }
-    response.json(decision)
+    response.json(decision satisfies Endpoints['POST /tasks/:taskId/decision'])
   })
 }
 
@@ -281,7 +289,10 @@ function ruleAndAgentRoutes(
   { rulePack, agentStatuses, agentCardOf }: CoordinatorDependencies,
 ) {
   router.get('/policy', (_request, response) => {
-    response.json({ version: rulePack.policyVersion, ...rulePack.policy })
+    response.json({
+      version: rulePack.policyVersion,
+      ...rulePack.policy,
+    } satisfies Endpoints['GET /policy'])
   })
 
   router.get('/rules', (_request, response) => {
@@ -314,11 +325,11 @@ function ruleAndAgentRoutes(
           rule.parameters.map((name) => [name, rulePack.parameters[name]]),
         ),
       })),
-    })
+    } satisfies Endpoints['GET /rules'])
   })
 
   router.get('/agents', async (_request, response) => {
-    response.json(await agentStatuses())
+    response.json((await agentStatuses()) satisfies Endpoints['GET /agents'])
   })
 
   router.get('/agents/:agentId/card', async (request, response) => {
@@ -346,7 +357,9 @@ function demoRoutes(router: Router, dependencies: CoordinatorDependencies) {
 
   router.post('/demo/reset', async (_request, response) => {
     await dependencies.resetDemo()
-    response.json({ cases: dependencies.coordination.store.cases().length })
+    response.json({
+      cases: dependencies.coordination.store.cases().length,
+    } satisfies Endpoints['POST /demo/reset'])
   })
 }
 

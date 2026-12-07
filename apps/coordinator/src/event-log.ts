@@ -29,7 +29,7 @@ export interface TimelineEntry {
   eventId: string
   agentId: string
   eventName: string
-  payload: unknown
+  payload: Record<string, unknown>
   createdAt: string
 }
 

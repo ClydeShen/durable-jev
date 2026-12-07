@@ -1,5 +1,4 @@
-import type { HumanTask } from '@durable-jev/contracts'
-import type { RuleOutcome } from '@durable-jev/rule-engine'
+import type { HumanTask, RuleOutcome } from '@durable-jev/agent-api'
 import { useEffect, useState } from 'react'
 import type { AgentNames, AgentStatus, RuleInfo } from '../api'
 import { agentLegend, type Legend, ruleLegend } from '../legend-text'

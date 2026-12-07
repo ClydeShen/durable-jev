@@ -1,4 +1,4 @@
-import type { RuleOutcome } from '@durable-jev/rule-engine'
+import type { RuleOutcome } from '@durable-jev/agent-api'
 import { describe, expect, it } from 'vitest'
 import type { TimelineEntry } from './api'
 import { outcomesAt, playbackSteps } from './playback'

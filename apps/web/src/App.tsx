@@ -1,4 +1,4 @@
-import type { Role } from '@durable-jev/contracts'
+import type { Role } from '@durable-jev/agent-api'
 import { useEffect, useState } from 'react'
 import type { Actor } from './api'
 import { useStoredState } from './browser-storage'

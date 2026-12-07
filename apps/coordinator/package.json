@@ -7,6 +7,7 @@
     "start": "node dist/main.js"
   },
   "dependencies": {
+    "@durable-jev/agent-api": "workspace:*",
     "@durable-jev/agent-core": "workspace:*",
     "@durable-jev/agent-transport": "workspace:*",
     "@durable-jev/contracts": "workspace:*",
@@ -19,6 +20,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@durable-jev/rule-engine": "workspace:*",
     "@types/express": "5.0.6"
   }
 }

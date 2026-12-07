@@ -5,7 +5,7 @@ import { Chip, Tags } from './chips'
 import { Field, Fields } from './ui'
 
 type Expression = NonNullable<RuleCheck['combiner']>
-type Parameters = Record<string, string | number | boolean>
+type Parameters = Record<string, string | number | boolean | undefined>
 
 const collectionLabels: Readonly<Record<string, string>> = { cargoItem: 'item', leg: 'leg' }
 
@@ -188,7 +188,7 @@ export function RuleCheckView({ check, parameters, onOpenRule }: Props) {
         <Fields>
           {Object.entries(parameters).map(([name, value]) => (
             <Field key={name} label={name}>
-              {parameterValue(name, value)}
+              {value === undefined ? '' : parameterValue(name, value)}
             </Field>
           ))}
         </Fields>

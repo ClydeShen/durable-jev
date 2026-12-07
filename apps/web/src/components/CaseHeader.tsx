@@ -48,8 +48,8 @@ export function CaseHeader({
       <p className="story">{detail.story}</p>
       <div className="case-facts">
         <Stat label="Revision" value={`r${detail.caseRevision}`} />
-        <Stat label="Cargo" value={countOf(detail.shipment.cargoItems.length, 'item')} />
-        <Stat label="Legs" value={`${detail.shipment.legs.length}`} />
+        <Stat label="Cargo" value={countOf(detail.caseData.cargoItems.length, 'item')} />
+        <Stat label="Legs" value={`${detail.caseData.legs.length}`} />
         <div className="stat">
           <span className="stat-value chips">
             {detail.waitingOn.length === 0

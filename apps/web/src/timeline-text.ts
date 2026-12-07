@@ -1,4 +1,4 @@
-import type { CheckScope, CheckStatus } from '@durable-jev/contracts'
+import type { CheckScope, CheckStatus } from '@durable-jev/agent-api'
 import type { TimelineEntry } from './api'
 import { checkStatusLabels } from './labels'
 

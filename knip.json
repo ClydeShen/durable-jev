@@ -3,6 +3,10 @@
   "includeEntryExports": true,
   "ignore": [".agents/skills/**", ".claude/skills/**"],
   "ignoreBinaries": ["gitleaks"],
+  "ignoreIssues": {
+    "packages/contracts/src/index.ts": ["types"],
+    "packages/contracts/src/shipment.ts": ["types"]
+  },
   "workspaces": {
     ".": {
       "entry": ["scripts/*.mjs"]

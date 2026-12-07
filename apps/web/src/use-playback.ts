@@ -1,4 +1,4 @@
-import type { RuleOutcome } from '@durable-jev/rule-engine'
+import type { RuleOutcome } from '@durable-jev/agent-api'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { TimelineEntry } from './api'
 import {

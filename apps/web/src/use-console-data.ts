@@ -1,4 +1,4 @@
-import type { Role } from '@durable-jev/contracts'
+import type { Role } from '@durable-jev/agent-api'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { type AgentNames, api, type RuleInfo } from './api'
 import { usePolling } from './use-polling'

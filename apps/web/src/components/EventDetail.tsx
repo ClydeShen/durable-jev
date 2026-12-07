@@ -1,4 +1,4 @@
-import type { CheckStatus, Role } from '@durable-jev/contracts'
+import type { CheckStatus, Role } from '@durable-jev/agent-api'
 import { Fragment, type ReactNode, useState } from 'react'
 import type { TimelineEntry } from '../api'
 import { checkStatusLabels, moneyOf, roleLabels } from '../labels'

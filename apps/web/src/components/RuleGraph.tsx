@@ -1,5 +1,4 @@
-import type { CheckStatus, HumanTask, Role } from '@durable-jev/contracts'
-import type { RuleOutcome } from '@durable-jev/rule-engine'
+import type { CheckStatus, HumanTask, Role, RuleOutcome } from '@durable-jev/agent-api'
 import {
   Background,
   Controls,

@@ -6,7 +6,7 @@ type Sample = OrderForm['samples'][number]
 
 /** What sets a sample apart at a glance: its kinds of cargo and, when there are several, its legs. */
 function SampleTags({ sample }: { sample: Sample }) {
-  const { cargoItems, legs } = sample.shipment
+  const { cargoItems, legs } = sample.entry
   const categories = [...new Set(cargoItems.flatMap((item) => item.declaredCategories))]
   return (
     <span className="chips">

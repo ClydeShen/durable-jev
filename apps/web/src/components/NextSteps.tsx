@@ -1,4 +1,4 @@
-import type { HumanTask } from '@durable-jev/contracts'
+import type { HumanTask } from '@durable-jev/agent-api'
 import type { CaseDetail, RuleInfo } from '../api'
 import { Chip, RoleChip } from './chips'
 

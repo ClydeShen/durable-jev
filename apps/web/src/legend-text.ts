@@ -1,4 +1,4 @@
-import type { CheckStatus } from '@durable-jev/contracts'
+import type { CheckStatus } from '@durable-jev/agent-api'
 
 /** One line of a graph legend: a colour or mark, its short name, and what it means for the order. */
 interface LegendEntry {

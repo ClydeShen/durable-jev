@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import type { A2aAgentCard } from '@durable-jev/agent-api'
 import {
   agentSummary,
   CaseOrchestrator,
@@ -111,14 +112,14 @@ async function cardOf(url: string): Promise<AgentStatus['card']> {
 }
 
 /** An agent's full A2A Agent Card, as any A2A client discovers it. */
-async function agentCardOf(agentId: string): Promise<unknown> {
+async function agentCardOf(agentId: string): Promise<A2aAgentCard> {
   const url =
     agentId === 'order-coordination'
       ? `http://localhost:${port}`
       : [...endpoints].find(([id]) => id === agentId)?.[1]
   if (!url) throw new HttpError(404, `no agent ${agentId}`)
   try {
-    return await (await fetch(`${url}/.well-known/agent-card.json`)).json()
+    return (await (await fetch(`${url}/.well-known/agent-card.json`)).json()) as A2aAgentCard
   } catch {
     throw new HttpError(503, `${agentId} is offline; restart it to read its Agent Card`)
   }

@@ -1,11 +1,5 @@
-import type {
-  CargoCategory,
-  CheckStatus,
-  EvaluationKind,
-  OrderStatus,
-  Role,
-  Shipment,
-} from '@durable-jev/contracts'
+import type { CheckStatus, EvaluationKind, Role } from '@durable-jev/agent-api'
+import type { CargoCategory, OrderStatus, Shipment } from './order-entry'
 
 export const roleLabels: Record<Role, string> = {
   transportPlanner: 'Transport planner',
@@ -89,7 +83,7 @@ export const kindExplanations: Record<EvaluationKind, string> = {
   combinator: "combines other rules' results",
 }
 
-export const ruleScopeLabels: Record<'order' | 'cargoItem' | 'leg', string> = {
+export const ruleScopeLabels: Record<string, string> = {
   order: 'checked once for the whole order',
   cargoItem: 'checked once for each cargo item',
   leg: 'checked once for each leg',

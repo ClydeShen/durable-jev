@@ -1,5 +1,4 @@
-import type { Role } from '@durable-jev/contracts'
-import type { RuleOutcome } from '@durable-jev/rule-engine'
+import type { Role, RuleOutcome } from '@durable-jev/agent-api'
 import { useState } from 'react'
 import { agentRelations } from '../agent-relations'
 import type { AgentNames, AgentStatus, RuleInfo } from '../api'

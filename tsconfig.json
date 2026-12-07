@@ -1,6 +1,7 @@
 {
   "files": [],
   "references": [
+    { "path": "packages/agent-api" },
     { "path": "packages/contracts" },
     { "path": "packages/model-providers" },
     { "path": "packages/rule-engine" },

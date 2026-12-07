@@ -1,5 +1,4 @@
-import type { HumanTask } from '@durable-jev/contracts'
-import type { RuleOutcome } from '@durable-jev/rule-engine'
+import type { HumanTask, RuleOutcome } from '@durable-jev/agent-api'
 import { useCallback, useMemo } from 'react'
 import { api, type RuleInfo } from './api'
 import { type PlaybackSpeed, whereItStands } from './playback'

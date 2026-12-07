@@ -1,3 +1,4 @@
+import type { CheckStatus, Role } from '@durable-jev/agent-api'
 /**
  * The console's small labels, in four kinds with one look each, so a reader learns them once:
  *
@@ -8,10 +9,10 @@
  *
  * All four share one height and baseline, so they line up wherever they meet.
  */
-import type { CheckStatus, OrderStatus, Role } from '@durable-jev/contracts'
 import { createContext, type MouseEvent, type ReactNode, useContext } from 'react'
 import type { Investigation } from '../api'
 import { checkStatusLabels, demoOperator, orderStatusLabels, roleLabels } from '../labels'
+import type { OrderStatus } from '../order-entry'
 
 /** Cross-links the chips follow: switch to a role, open an agent's card. Provided by the app. */
 export const ConsoleLinks = createContext<{

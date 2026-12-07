@@ -1,5 +1,6 @@
-import type { HumanTask, Shipment } from '@durable-jev/contracts'
+import type { HumanTask } from '@durable-jev/agent-api'
 import { type Actor, api, type Investigation, type TaskDecision } from './api'
+import type { Shipment } from './order-entry'
 
 /**
  * What the presenter can do, each reporting its outcome in a message and refreshing the page's
