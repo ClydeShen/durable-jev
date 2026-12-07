@@ -456,14 +456,14 @@ export const scenarios: FaultScenario[] = [
       ])
       const dispatched = lab.agents.coordination.store.db
         .prepare<[], { payload_json: string }>(
-          "SELECT payload_json FROM outbox WHERE event_name = 'case.dispatched'",
+          "SELECT payload_json FROM outbox WHERE event_name = 'case.completed'",
         )
         .get()
       const revision = dispatched && JSON.parse(dispatched.payload_json).caseRevision
       return outcomeOf(
         release.ok
           ? revision === 1
-          : release.reason === 'CHANGED' || release.reason === 'NOT_RELEASABLE',
+          : release.reason === 'CHANGED' || release.reason === 'NOT_READY',
         release.ok
           ? `release completed before the new revision arrived; dispatched r${revision}, reviewed and with R40 passed`
           : `release refused: ${release.reason} (${release.message})`,

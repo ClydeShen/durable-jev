@@ -1,10 +1,10 @@
 import { join } from 'node:path'
-import type { CaseView } from '@durable-jev/agent-core'
+import { type CaseView, type CompletionResult, completeCase } from '@durable-jev/agent-core'
 import {
   createLocalLogisticsAgents,
-  dispatchCase,
   type LocalLogisticsAgents,
   loadCaseCatalog,
+  logisticsCompletion,
 } from '@durable-jev/logistics'
 import { ScriptedJudge } from '@durable-jev/model-providers'
 import { scopeKey } from '@durable-jev/rule-engine'
@@ -42,8 +42,8 @@ interface WorkflowCompletion {
   priorTaskDecision?: string
   additionalApprovals: number
   ready: WorkflowState
-  dispatch: Awaited<ReturnType<typeof dispatchCase>>
-  retry: Awaited<ReturnType<typeof dispatchCase>>
+  dispatch: CompletionResult
+  retry: CompletionResult
   completedAt?: string
   dispatchEvents?: number
   reservations?: number
@@ -107,7 +107,7 @@ export class PolicyWorkflow {
       completedAt: this.agents.coordination.store.caseRecord(caseId)?.completedAt,
       dispatchEvents: this.agents.coordination.store.db
         .prepare<[], { count: number }>(
-          "SELECT count(*) AS count FROM outbox WHERE event_name = 'case.dispatched'",
+          "SELECT count(*) AS count FROM outbox WHERE event_name = 'case.completed'",
         )
         .get()?.count,
       reservations: this.agents.transport.store.db
@@ -148,9 +148,10 @@ export class PolicyWorkflow {
   }
 
   private dispatch() {
-    return dispatchCase(
+    return completeCase(
       this.agents.orchestrator,
       this.agents.coordination.store,
+      logisticsCompletion,
       caseId,
       { id: 'dee', role: 'dispatcher' },
       now,

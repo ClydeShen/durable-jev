@@ -1,4 +1,4 @@
-import type { CaseView } from '@durable-jev/agent-core'
+import { type CaseView, caseStatusOf, completeCase } from '@durable-jev/agent-core'
 import type { HumanTask } from '@durable-jev/contracts'
 import {
   applyRevision,
@@ -6,9 +6,8 @@ import {
   type CaseFile,
   caseEventKey,
   createLocalLogisticsAgents,
-  dispatchCase,
   type LocalLogisticsAgents,
-  orderStatusOf,
+  logisticsCompletion,
   RerouteDesk,
   rerouterModel,
 } from '@durable-jev/logistics'
@@ -30,10 +29,10 @@ const replayStart = Date.parse('2026-10-30T08:00:00Z')
 type Expectation = Extract<CaseEvent, { kind: 'expect' }>
 type OutcomesByKey = ReadonlyMap<string, CaseView['outcomes'][number]>
 
-function orderStatusProblems(view: CaseView, event: Expectation): string[] {
-  const status = orderStatusOf(view)
+function caseStatusProblems(view: CaseView, event: Expectation): string[] {
+  const status = caseStatusOf(view, logisticsCompletion)
   return event.orderStatus && status !== event.orderStatus
-    ? [`order is ${status}, expected ${event.orderStatus}`]
+    ? [`case is ${status}, expected ${event.orderStatus}`]
     : []
 }
 
@@ -77,7 +76,7 @@ function checkExpectation(view: CaseView, event: Expectation): string[] {
     view.outcomes.map((outcome) => [caseEventKey(outcome.ruleId, outcome.scope), outcome]),
   )
   return [
-    ...orderStatusProblems(view, event),
+    ...caseStatusProblems(view, event),
     ...statusProblems(outcomes, event),
     ...openTaskProblems(view, event),
     ...invalidationProblems(outcomes, event),
@@ -181,9 +180,10 @@ class CaseReplayer {
         return this.decideProposal(event)
       case 'dispatch': {
         const now = () => new Date(this.clock).toISOString()
-        const result = await dispatchCase(
+        const result = await completeCase(
           orchestrator,
           coordination.store,
+          logisticsCompletion,
           this.caseId,
           event.actor,
           now,

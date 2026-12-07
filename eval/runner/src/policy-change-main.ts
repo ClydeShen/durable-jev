@@ -81,7 +81,7 @@ const implementationFiles = [
   join(root, 'packages/agent-core/dist/case-runtime.js'),
   join(root, 'packages/agent-core/dist/human-gate.js'),
   join(root, 'packages/logistics/dist/logistics-runtime.js'),
-  join(root, 'packages/logistics/dist/dispatch.js'),
+  join(root, 'packages/agent-core/dist/complete-case.js'),
   join(root, 'packages/human-tasks/dist/decide-human-task.js'),
   join(root, 'pnpm-lock.yaml'),
 ]

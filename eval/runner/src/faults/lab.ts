@@ -1,15 +1,15 @@
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { CaseView } from '@durable-jev/agent-core'
+import { type CaseView, completeCase } from '@durable-jev/agent-core'
 import type { HumanTask, Role, Shipment } from '@durable-jev/contracts'
 import type { HumanAction } from '@durable-jev/human-tasks'
 import {
   type CaseFile,
   caseEventKey,
   createLocalLogisticsAgents,
-  dispatchCase,
   type LocalLogisticsAgents,
   loadCaseCatalog,
+  logisticsCompletion,
   RerouteDesk,
   type RerouteDeskOptions,
   scriptedRerouter,
@@ -87,10 +87,11 @@ export class FaultLab {
     return this.decide(task, { type: 'approve', actor: approver })
   }
 
-  dispatch(dispatcher = actor('dee', 'dispatcher')): ReturnType<typeof dispatchCase> {
-    return dispatchCase(
+  dispatch(dispatcher = actor('dee', 'dispatcher')): ReturnType<typeof completeCase> {
+    return completeCase(
       this.agents.orchestrator,
       this.agents.coordination.store,
+      logisticsCompletion,
       this.caseId,
       dispatcher,
       this.now,

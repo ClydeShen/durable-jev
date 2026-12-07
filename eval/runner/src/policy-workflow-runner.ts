@@ -41,7 +41,7 @@ function completionProblems(result: WorkflowResult): string[] {
   const { finish } = result
   return [
     ...(!finish.dispatch.ok || !finish.completedAt ? ['order did not dispatch'] : []),
-    ...(finish.retry.ok || finish.retry.reason !== 'ALREADY_DISPATCHED'
+    ...(finish.retry.ok || finish.retry.reason !== 'ALREADY_COMPLETED'
       ? ['repeat dispatch was not refused']
       : []),
     ...(finish.dispatchEvents !== 1 ? ['dispatch event count is not one'] : []),
