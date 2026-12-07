@@ -18,10 +18,10 @@ const sourceFiles = [
   'packages/contracts/src/check.ts',
   'packages/contracts/src/ids.ts',
   'packages/contracts/src/shipment.ts',
-  'packages/agent-core/src/rule-pack.ts',
-  'packages/agent-core/src/case-runtime.ts',
-  'packages/agent-core/src/case-store.ts',
-  'packages/agent-core/src/human-gate.ts',
+  'packages/agent-core/src/services/rule-pack.ts',
+  'packages/agent-core/src/services/case-runtime.ts',
+  'packages/agent-core/src/adapters/case-store.ts',
+  'packages/agent-core/src/services/human-gate.ts',
   'tools/rule-authoring/src/author-rules.ts',
 ]
 

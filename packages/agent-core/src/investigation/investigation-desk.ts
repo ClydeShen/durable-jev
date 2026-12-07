@@ -15,8 +15,9 @@ import type {
   JsonMergePatch,
   ToolDefinition,
 } from '@durable-jev/domain-contract'
-import type { CaseRuntime } from './case-runtime.js'
-import type { CaseStore } from './case-store.js'
+import type { CaseStore } from '../adapters/case-store.js'
+import { sqliteDurableExecution } from '../adapters/sqlite-durable-execution.js'
+import type { CaseRuntime } from '../services/case-runtime.js'
 import {
   parseInvestigationResult,
   renderActivity,
@@ -24,7 +25,6 @@ import {
   resultToolContract,
 } from './investigation-result.js'
 import { type Investigation, InvestigationStore } from './investigation-store.js'
-import { sqliteDurableExecution } from './ports.js'
 import { investigationTools, type ToolRuntimeOptions, toolCallContext } from './tool-runtime.js'
 
 export interface InvestigationDeskOptions<Case extends BusinessCase> {

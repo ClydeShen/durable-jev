@@ -2,17 +2,17 @@ import { join } from 'node:path'
 import type { BusinessCase } from '@durable-jev/contracts'
 import type { DomainDefinition } from '@durable-jev/domain-contract'
 import type { Judge } from '@durable-jev/model-providers'
+import type { CaseView } from '../services/case-runtime.js'
+import { caseStatusOf } from '../services/case-status.js'
+import { type CompletionResult, completeCase } from '../services/complete-case.js'
+import { CaseOrchestrator } from '../services/orchestration.js'
+import type { RulePack } from '../services/rule-pack.js'
 import {
   type AssembledAgent,
   assembleAgent,
   coordinatorIdOf,
   domainRulePack,
 } from './agent-assembly.js'
-import type { CaseView } from './case-runtime.js'
-import { caseStatusOf } from './case-status.js'
-import { type CompletionResult, completeCase } from './complete-case.js'
-import { CaseOrchestrator } from './orchestration.js'
-import type { RulePack } from './rule-pack.js'
 
 export interface LocalAgentsOptions {
   /** Keeps each agent's store in this directory so it survives a restart; in memory otherwise. */

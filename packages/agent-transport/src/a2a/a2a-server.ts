@@ -7,7 +7,8 @@ import {
   InMemoryTaskStore,
 } from '@a2a-js/sdk/server'
 import { agentCardHandler, jsonRpcHandler, UserBuilder } from '@a2a-js/sdk/server/express'
-import type { AgentClient, AgentSummary } from '@durable-jev/agent-core'
+import type { AgentSummary } from '@durable-jev/agent-core'
+import type { AgentClient } from '@durable-jev/agent-core/ports'
 import { businessCaseSchema } from '@durable-jev/contracts'
 import { ruleOutcomeSchema } from '@durable-jev/rule-engine'
 import { Router } from 'express'

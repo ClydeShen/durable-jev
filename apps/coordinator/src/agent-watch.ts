@@ -1,4 +1,5 @@
-import type { CaseOrchestrator, CaseStore } from '@durable-jev/agent-core'
+import type { CaseOrchestrator } from '@durable-jev/agent-core'
+import type { CaseStore } from '@durable-jev/agent-core/adapters'
 
 export function watchAgents(orchestrator: CaseOrchestrator, store: CaseStore, intervalMs = 2000) {
   let available: ReadonlySet<string> | undefined

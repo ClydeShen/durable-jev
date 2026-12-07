@@ -1,4 +1,5 @@
-import { type CaseStore, investigationTools, sqliteDurableExecution } from '@durable-jev/agent-core'
+import { investigationTools } from '@durable-jev/agent-core'
+import { type CaseStore, sqliteDurableExecution } from '@durable-jev/agent-core/adapters'
 import { readCaseEvidence, submitEvidenceDraft } from '@durable-jev/domain-logistics'
 import { materials } from './logistics/domain.js'
 

@@ -114,7 +114,12 @@
       }
     },
     {
-      "includes": ["packages/*/src/index.ts", "domains/*/src/index.ts"],
+      "includes": [
+        "packages/*/src/index.ts",
+        "packages/agent-core/src/ports/index.ts",
+        "packages/agent-core/src/adapters/index.ts",
+        "domains/*/src/index.ts"
+      ],
       "linter": {
         "rules": {
           "performance": {

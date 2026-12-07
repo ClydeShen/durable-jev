@@ -1,4 +1,3 @@
-export type { Judge } from '@durable-jev/model-providers'
 export {
   agentDeclarationOf,
   assembleAgent,
@@ -6,8 +5,21 @@ export {
   type DeskOptions,
   domainRulePack,
   reviseCase,
-} from './agent-assembly.js'
-export { type AgentSummary, agentSummary } from './agent-summary.js'
+} from './assembly/agent-assembly.js'
+export {
+  createLocalAgents,
+  type LocalAgents,
+  type LocalAgentsOptions,
+} from './assembly/local-agents.js'
+export {
+  type DecisionResult,
+  InvestigationDesk,
+  scriptedModelOf,
+} from './investigation/investigation-desk.js'
+export { investigationToolBlock } from './investigation/investigation-result.js'
+export type { Investigation } from './investigation/investigation-store.js'
+export { investigationTools, type ToolScope } from './investigation/tool-runtime.js'
+export { type AgentSummary, agentSummary } from './services/agent-summary.js'
 export {
   type CaseCatalog,
   catalogCaseOf,
@@ -15,32 +27,12 @@ export {
   loadCaseCatalog,
   newCaseId,
   scriptedJudgementsOf,
-} from './case-catalog.js'
-export { CaseRuntime, type CaseView } from './case-runtime.js'
-export { caseStatusOf, rolesWaitedOn } from './case-status.js'
-export { CaseStore } from './case-store.js'
-export { type CompletionResult, completeCase } from './complete-case.js'
-export {
-  type DecisionResult,
-  InvestigationDesk,
-  scriptedModelOf,
-} from './investigation-desk.js'
-export { investigationToolBlock } from './investigation-result.js'
-export type { Investigation } from './investigation-store.js'
-export { judgementEvaluator } from './judgement-evaluator.js'
-export { domainIdsOf, loadDomains } from './load-domains.js'
-export { createLocalAgents, type LocalAgents, type LocalAgentsOptions } from './local-agents.js'
-export {
-  type AgentCaseState,
-  type AgentClient,
-  CaseOrchestrator,
-  LocalAgentClient,
-} from './orchestration.js'
-export {
-  type CaseRecord,
-  type CaseRepository,
-  type DurableExecution,
-  sqliteDurableExecution,
-} from './ports.js'
-export { loadRulePack, type RulePack } from './rule-pack.js'
-export { investigationTools, type ToolScope } from './tool-runtime.js'
+} from './services/case-catalog.js'
+export { CaseRuntime, type CaseView } from './services/case-runtime.js'
+export { caseStatusOf, rolesWaitedOn } from './services/case-status.js'
+export { type CompletionResult, completeCase } from './services/complete-case.js'
+export { judgementEvaluator } from './services/judgement-evaluator.js'
+export { domainIdsOf, loadDomains } from './services/load-domains.js'
+export { LocalAgentClient } from './services/local-agent-client.js'
+export { CaseOrchestrator } from './services/orchestration.js'
+export { loadRulePack, type RulePack } from './services/rule-pack.js'

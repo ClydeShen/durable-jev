@@ -1,4 +1,4 @@
-import type { AgentClient } from '@durable-jev/agent-core'
+import type { AgentClient } from '@durable-jev/agent-core/ports'
 import {
   type Db,
   type Migration,

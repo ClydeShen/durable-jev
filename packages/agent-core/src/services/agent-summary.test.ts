@@ -1,11 +1,13 @@
 import { fileURLToPath } from 'node:url'
 import { businessCaseSchema } from '@durable-jev/contracts'
 import { describe, expect, it } from 'vitest'
+import { CaseStore } from '../adapters/case-store.js'
 import { agentSummary } from './agent-summary.js'
-import { CaseStore } from './case-store.js'
 import { loadRulePack } from './rule-pack.js'
 
-const materials = fileURLToPath(new URL('../../../domains/logistics/materials/', import.meta.url))
+const materials = fileURLToPath(
+  new URL('../../../../domains/logistics/materials/', import.meta.url),
+)
 const pack = loadRulePack(materials, new Set(['R29']), {
   rootScope: 'order',
   classification: { scope: 'cargoItem', dimension: 'commodityGroups' },

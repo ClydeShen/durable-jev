@@ -35,7 +35,7 @@ an established enterprise cost-saving or production-readiness claim.
 The four non-coordinator services share `apps/agent` and select their logistics profile through
 `AGENT_ID`; `apps/coordinator` also hosts its own local runtime plus the gateway/orchestrator.
 Each executes only its own rules and receives foreign outcomes through
-[orchestration.ts](../packages/agent-core/src/orchestration.ts).
+[orchestration.ts](../packages/agent-core/src/services/orchestration.ts).
 The console's **Agents** view shows these five as one graph; clicking an agent opens its own rules
 with the rules it depends on in other agents drawn as dashed boundary nodes.
 
@@ -57,7 +57,7 @@ persistence (`CaseRepository`, the SQLite case store), durable execution (`Durab
 over the operations table; Pi Durable for investigations), judge (`Judge`: scripted, Jev,
 structured output), transport (`AgentClient`: local, native HTTP, A2A) and identity
 (`IdentityProvider`: the demo header). Swapping an adapter changes no rule result. The contract
-for each is in `packages/agent-core/src/ports.ts`.
+for each is in `packages/agent-core/src/ports/`.
 
 - **Unchanged eligible results are reused.** Every outcome carries an input fingerprint; unchanged
   code, lookup-table and judgement results can be reused. Expressions, human gates and combinators

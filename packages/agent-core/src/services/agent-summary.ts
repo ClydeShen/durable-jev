@@ -4,7 +4,7 @@ import {
   evaluationKindSchema,
   type Role,
 } from '@durable-jev/contracts'
-import type { CaseStore } from './case-store.js'
+import type { CaseStore } from '../adapters/case-store.js'
 import type { RulePack } from './rule-pack.js'
 
 /** The domain an agent belongs to, as its summary and Agent Card report it. */

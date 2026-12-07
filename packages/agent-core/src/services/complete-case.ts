@@ -1,6 +1,6 @@
 import type { Role } from '@durable-jev/contracts'
 import type { DomainCompletion } from '@durable-jev/domain-contract'
-import type { CaseStore } from './case-store.js'
+import type { CaseStore } from '../adapters/case-store.js'
 import type { CaseOrchestrator } from './orchestration.js'
 
 export type CompletionResult =

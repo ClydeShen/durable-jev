@@ -67,7 +67,7 @@ it dynamically by package name (`@durable-jev/domain-<id>`), the evaluation tool
 ### Rule-core ports
 
 The rule core reaches the outside through five named ports, documented in
-`packages/agent-core/src/ports.ts` (the identity port in `service-kit`):
+`packages/agent-core/src/ports/` (the identity port in `service-kit`):
 
 | Port | Interface | Adapters |
 | --- | --- | --- |
@@ -327,12 +327,12 @@ AgentSession, ToolRegistry or RunBudgetGuard implementations.
 
 `InvestigationTool<Scope>` supplies name, description, parameter schema and execute function.
 Tools are registered as replay-safe. The rule core builds them from a domain's `defineTool`
-declarations (`investigationTools` in `packages/agent-core/src/tool-runtime.ts`): the model gets
+declarations (`investigationTools` in `packages/agent-core/src/investigation/tool-runtime.ts`): the model gets
 the zod input as JSON Schema, each call is validated against `input`, and its result against
 `output` before the model sees it; an invalid result is a failed call recorded as a refusal. A
 read tool gets a read-only database (`prepare` throws for a statement SQLite does not report as
 read-only) and no durable port; a draft tool gets the database, the durable port and `record`.
-The core's `InvestigationDesk` (`packages/agent-core/src/investigation-desk.ts`) runs one
+The core's `InvestigationDesk` (`packages/agent-core/src/investigation/investigation-desk.ts`) runs one
 investigation per case revision from an `InvestigationDefinition` and supplies the result tool
 `submit-investigation-result`. Logistics declares `get-case`, `search-capacity-offers` and
 `check-plan` for the reroute investigation, which explores replacement transport capacity; its

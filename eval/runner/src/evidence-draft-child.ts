@@ -1,6 +1,6 @@
 import { appendFileSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CaseStore } from '@durable-jev/agent-core'
+import { CaseStore } from '@durable-jev/agent-core/adapters'
 import { type ConversationId, DurableInvestigator } from '@durable-jev/agent-harness'
 import { orderSchema } from '@durable-jev/domain-logistics'
 import { unpublishedEvents } from '@durable-jev/store'

@@ -108,12 +108,49 @@ module.exports = {
     {
       name: 'only-through-package-entry',
       severity: 'error',
-      comment: 'Import another package through its entry (index.ts), not its internal modules.',
+      comment:
+        'Import another package through its entry (index.ts) or a role entry it publishes as a subpath export (agent-core ports and adapters), not its internal modules.',
       from: { path: '^(packages|apps|tools|eval)/([^/]+)/' },
       to: {
         path: '^packages/[^/]+/',
-        pathNot: ['^packages/$2/', '^packages/[^/]+/(dist/index\\.(js|d\\.ts)|src/index\\.ts)$'],
+        pathNot: [
+          '^packages/$2/',
+          '^packages/[^/]+/(dist/index\\.(js|d\\.ts)|src/index\\.ts)$',
+          '^packages/agent-core/(dist|src)/(ports|adapters)/index\\.(js|d\\.ts|ts)$',
+        ],
       },
+    },
+    {
+      name: 'agent-core-ports-are-leaves',
+      severity: 'error',
+      comment:
+        'Ports are what a host implements; they import no adapter, service, investigation or assembly code.',
+      from: { path: '^packages/agent-core/src/ports/' },
+      to: { path: '^packages/agent-core/src/(adapters|services|investigation|assembly)/' },
+    },
+    {
+      name: 'agent-core-adapters-import-only-ports',
+      severity: 'error',
+      comment:
+        'Adapters implement ports; they may import ports but not services, investigation or assembly.',
+      from: { path: '^packages/agent-core/src/adapters/' },
+      to: { path: '^packages/agent-core/src/(services|investigation|assembly)/' },
+    },
+    {
+      name: 'agent-core-services-stay-below-investigation',
+      severity: 'error',
+      comment:
+        'Services (what a host calls) use ports and adapters; the investigation desk and assembly build on them, not the reverse.',
+      from: { path: '^packages/agent-core/src/services/' },
+      to: { path: '^packages/agent-core/src/(investigation|assembly)/' },
+    },
+    {
+      name: 'agent-core-investigation-stays-below-assembly',
+      severity: 'error',
+      comment:
+        'Assembly composes the investigation desk; the desk never reaches back into assembly.',
+      from: { path: '^packages/agent-core/src/investigation/' },
+      to: { path: '^packages/agent-core/src/assembly/' },
     },
     {
       name: 'tests-stay-in-tests',

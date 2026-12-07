@@ -3,8 +3,8 @@ import { ScriptedJudge } from '@durable-jev/model-providers'
 import type { CaseFacts, RuleDefinition } from '@durable-jev/rule-engine'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
+import { CaseStore } from '../adapters/case-store.js'
 import { CaseRuntime } from './case-runtime.js'
-import { CaseStore } from './case-store.js'
 
 const testCaseSchema = businessCaseSchema.extend({
   cargoItems: z.array(z.object({ cargoItemId: z.string().min(1) })),

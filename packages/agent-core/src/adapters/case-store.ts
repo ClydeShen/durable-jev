@@ -11,7 +11,7 @@ import {
   openStore,
   unpublishedEvents,
 } from '@durable-jev/store'
-import type { CaseRecord, CaseRepository } from './ports.js'
+import type { CaseRecord, CaseRepository } from '../ports/index.js'
 
 /** Migrations 10 and 11 are applied in existing stores and never edited; 12 renames their columns. */
 export const caseMigrations: readonly Migration[] = [

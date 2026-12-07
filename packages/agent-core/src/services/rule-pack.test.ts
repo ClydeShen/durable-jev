@@ -2,7 +2,9 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { loadRulePack, RulePackError } from './rule-pack.js'
 
-const materials = fileURLToPath(new URL('../../../domains/logistics/materials/', import.meta.url))
+const materials = fileURLToPath(
+  new URL('../../../../domains/logistics/materials/', import.meta.url),
+)
 
 describe('loadRulePack', () => {
   it('loads the policy-v1 materials without validation issues', () => {

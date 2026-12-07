@@ -1,4 +1,5 @@
-import type { AgentCaseState, AgentClient, AgentSummary } from '@durable-jev/agent-core'
+import type { AgentSummary } from '@durable-jev/agent-core'
+import type { AgentCaseState, AgentClient } from '@durable-jev/agent-core/ports'
 import type { AgentId, BusinessCase, HumanTask } from '@durable-jev/contracts'
 import type { Decision, HumanAction } from '@durable-jev/human-tasks'
 import type { RuleOutcome } from '@durable-jev/rule-engine'

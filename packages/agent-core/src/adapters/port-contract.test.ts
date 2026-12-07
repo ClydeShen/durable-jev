@@ -1,13 +1,8 @@
 import { OperationConflictError, openStore } from '@durable-jev/store'
 import { describe, expect, it } from 'vitest'
-import {
-  type CaseRecord,
-  type CaseRepository,
-  CaseStore,
-  type DurableExecution,
-  type Judge,
-  sqliteDurableExecution,
-} from './index.js'
+import type { CaseRecord, CaseRepository, DurableExecution, Judge } from '../ports/index.js'
+import { CaseStore } from './case-store.js'
+import { sqliteDurableExecution } from './sqlite-durable-execution.js'
 
 /** Compile-time checks that the adapters satisfy their ports. */
 const caseStoreIsARepository = (store: CaseStore): CaseRepository => store

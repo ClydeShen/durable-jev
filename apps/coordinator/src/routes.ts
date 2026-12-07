@@ -4,7 +4,6 @@ import {
   type CaseCatalog,
   type CaseOrchestrator,
   type CaseRuntime,
-  type CaseStore,
   type CaseView,
   caseStatusOf,
   catalogCaseOf,
@@ -15,6 +14,7 @@ import {
   reviseCase,
   rolesWaitedOn,
 } from '@durable-jev/agent-core'
+import type { CaseStore } from '@durable-jev/agent-core/adapters'
 import type { BusinessCase } from '@durable-jev/contracts'
 import type { DomainDefinition } from '@durable-jev/domain-contract'
 import type { HumanAction } from '@durable-jev/human-tasks'

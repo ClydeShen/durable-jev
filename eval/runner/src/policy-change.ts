@@ -1,4 +1,5 @@
-import { assembleAgent, CaseStore, type CaseView } from '@durable-jev/agent-core'
+import { assembleAgent, type CaseView } from '@durable-jev/agent-core'
+import { CaseStore } from '@durable-jev/agent-core/adapters'
 import { type CaseFile, type Order, orderSchema } from '@durable-jev/domain-logistics'
 import { ScriptedJudge } from '@durable-jev/model-providers'
 import { domainWith } from './logistics/domain.js'

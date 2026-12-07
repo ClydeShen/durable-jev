@@ -1,12 +1,8 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import {
-  CaseStore,
-  investigationTools,
-  sqliteDurableExecution,
-  type ToolScope,
-} from '@durable-jev/agent-core'
+import { investigationTools, type ToolScope } from '@durable-jev/agent-core'
+import { CaseStore, sqliteDurableExecution } from '@durable-jev/agent-core/adapters'
 import {
   DurableInvestigator,
   type InvestigatorModel,

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { type Message, Role, type Task, TaskState } from '@a2a-js/sdk'
 import { type Client, ClientFactory } from '@a2a-js/sdk/client'
-import type { AgentCaseState, AgentClient } from '@durable-jev/agent-core'
+import type { AgentCaseState, AgentClient } from '@durable-jev/agent-core/ports'
 import type { AgentId, BusinessCase, HumanTask } from '@durable-jev/contracts'
 import type { Decision, HumanAction } from '@durable-jev/human-tasks'
 import type { RuleOutcome } from '@durable-jev/rule-engine'

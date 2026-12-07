@@ -2,13 +2,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import {
-  agentSummary,
-  CaseRuntime,
-  CaseStore,
-  LocalAgentClient,
-  type RulePack,
-} from '@durable-jev/agent-core'
+import { agentSummary, CaseRuntime, LocalAgentClient, type RulePack } from '@durable-jev/agent-core'
+import { CaseStore } from '@durable-jev/agent-core/adapters'
 import { businessCaseSchema } from '@durable-jev/contracts'
 import type { HumanAction } from '@durable-jev/human-tasks'
 import {

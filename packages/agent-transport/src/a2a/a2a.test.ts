@@ -1,5 +1,5 @@
 import type { AddressInfo } from 'node:net'
-import type { AgentCaseState, AgentClient } from '@durable-jev/agent-core'
+import type { AgentCaseState, AgentClient } from '@durable-jev/agent-core/ports'
 import express from 'express'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { A2aAgentClient, type A2aTaskRecord } from './a2a-agent-client.js'

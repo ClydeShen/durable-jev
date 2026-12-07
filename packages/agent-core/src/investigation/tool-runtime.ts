@@ -13,8 +13,8 @@ import {
 } from '@durable-jev/domain-contract'
 import type { RuleOutcome } from '@durable-jev/rule-engine'
 import type { Db } from '@durable-jev/store'
-import type { CaseRepository, DurableExecution } from './ports.js'
-import { readOnlyDatabase } from './read-only-database.js'
+import { readOnlyDatabase } from '../adapters/read-only-database.js'
+import type { CaseRepository, DurableExecution } from '../ports/index.js'
 
 /** What the core knows about the investigation a tool call belongs to. */
 export interface ToolScope {

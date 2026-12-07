@@ -4,8 +4,8 @@ import { defineTool } from '@durable-jev/domain-contract'
 import { unpublishedEvents } from '@durable-jev/store'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { CaseStore } from './case-store.js'
-import { sqliteDurableExecution } from './ports.js'
+import { CaseStore } from '../adapters/case-store.js'
+import { sqliteDurableExecution } from '../adapters/sqlite-durable-execution.js'
 import { investigationTools, type ToolScope } from './tool-runtime.js'
 
 const stored = { caseId: 'C-1', correlationId: 'corr-1', caseRevision: 3, entityVersions: {} }
