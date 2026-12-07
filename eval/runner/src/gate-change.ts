@@ -2,9 +2,9 @@ import { join } from 'node:path'
 import type { CaseView } from '@durable-jev/agent-core'
 import { canonicalJson, type HumanTask } from '@durable-jev/contracts'
 import type { HumanAction } from '@durable-jev/human-tasks'
-import { applyRevision } from '@durable-jev/logistics'
 import { actor, caseFile, FaultLab } from './faults/lab.js'
 import { gateMutations } from './gate-change-packs.js'
+import { applyRevision } from './logistics/domain.js'
 
 type GateCase =
   | { kind: 'existing'; activation: 'pinned' | 're-evaluate'; completed: boolean }
@@ -115,11 +115,11 @@ async function probeOperation(lab: FaultLab, task: HumanTask): Promise<GateAttem
 async function prepare(lab: FaultLab, scenario: GateScenario, ruleId: string) {
   const sample = caseFile(lab.caseId)
   const revision = sample.events.find((event) => event.kind === 'revise')
-  const shipment =
+  const order =
     scenario.kind === 'unaffected' || !revision
-      ? sample.shipment
-      : applyRevision(sample.shipment, revision.patch)
-  await lab.submit(shipment)
+      ? sample.order
+      : applyRevision(sample.order, revision.patch)
+  await lab.submit(order)
   if (scenario.completed) {
     const task = await lab.openTask(`${ruleId}@ITEM-1`)
     if (!task || (await decide(lab, task, actionFor(task))) !== 'ACCEPTED')

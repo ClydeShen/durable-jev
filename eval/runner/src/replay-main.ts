@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadCaseCatalog } from '@durable-jev/logistics'
+import { loadCaseCatalog } from '@durable-jev/domain-logistics'
 import { JevJudge } from '@durable-jev/model-providers'
 import { replayCase } from './replay.js'
 
@@ -14,7 +14,7 @@ const liveJudge = live ? new JevJudge() : undefined
 const only = new Set(process.argv.slice(2))
 const replays = []
 for (const caseFile of loadCaseCatalog(join(materials, 'cases')).values()) {
-  if (only.size > 0 && !only.has(caseFile.shipment.caseId)) continue
+  if (only.size > 0 && !only.has(caseFile.order.caseId)) continue
   replays.push(await replayCase(caseFile, materials, liveJudge))
 }
 

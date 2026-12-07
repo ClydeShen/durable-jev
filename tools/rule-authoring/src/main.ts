@@ -4,7 +4,8 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { loadRulePack } from '@durable-jev/agent-core'
-import { logisticsRuleConstraints } from '@durable-jev/logistics'
+import { ruleConstraintsOf } from '@durable-jev/domain-contract'
+import domain from '@durable-jev/domain-logistics'
 import { toMaterialRule } from '@durable-jev/rule-engine'
 import { createModels, type JsonValue } from '@earendil-works/pi-ai'
 import {
@@ -31,13 +32,14 @@ const argumentsOf = parseArgs({
     apply: { type: 'boolean' },
   },
 })
-const materials = resolve(
-  argumentsOf.values.materials ?? join(repositoryRoot, 'domains/logistics/materials'),
-)
+const materials = resolve(argumentsOf.values.materials ?? domain.materialsDirectory)
 const proposalsDirectory = resolve(
   argumentsOf.values.output ?? join(repositoryRoot, 'var/authoring'),
 )
-const codeEvaluatorRefs = new Set(['R29'])
+const codeEvaluatorRefs = new Set(
+  domain.evaluators.flatMap((evaluator) => evaluator.materialRefs ?? []),
+)
+const constraints = ruleConstraintsOf(domain)
 const slugOf = (title: string) =>
   title.split('.')[0]?.trim().toLowerCase().replace(/\s+/g, '-') ?? 'section'
 
@@ -73,13 +75,13 @@ function liveModel(): AuthoringModel {
 
 function readRequest(sectionPrefix: string): AuthoringRequest {
   const section = selectPolicy(readFileSync(join(materials, 'policy-v1.md'), 'utf8'), sectionPrefix)
-  const pack = loadRulePack(materials, codeEvaluatorRefs, logisticsRuleConstraints)
+  const pack = loadRulePack(materials, codeEvaluatorRefs, constraints)
   return {
     section,
     ruleSet: pack.ruleSet,
     parameters: pack.parameters,
     factsCatalog: readFileSync(join(materials, 'facts-catalog.md'), 'utf8'),
-    constraints: logisticsRuleConstraints,
+    constraints: constraints,
     codeEvaluatorRefs,
   }
 }
@@ -171,7 +173,7 @@ function apply(proposalPath: string) {
   )
   writeFileSync(rulesPath, formatted)
   try {
-    loadRulePack(materials, codeEvaluatorRefs, logisticsRuleConstraints)
+    loadRulePack(materials, codeEvaluatorRefs, constraints)
   } catch (error) {
     writeFileSync(rulesPath, previous)
     throw error

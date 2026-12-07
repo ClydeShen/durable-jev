@@ -1,5 +1,4 @@
 import { canonicalJson } from '@durable-jev/contracts'
-import { applyRevision } from '@durable-jev/logistics'
 import {
   type JudgeAnswer,
   type JudgeQuestion,
@@ -7,6 +6,7 @@ import {
   ScriptedJudge,
 } from '@durable-jev/model-providers'
 import { caseFile, FaultLab } from './faults/lab.js'
+import { applyRevision } from './logistics/domain.js'
 
 export const probeCases = [
   {
@@ -73,9 +73,9 @@ export async function observeJevProbe(
   try {
     const revision = sample.events.find((event) => event.kind === 'revise')
     if (spec.revise && !revision) throw new Error('missing probe revision')
-    const shipment =
-      spec.revise && revision ? applyRevision(sample.shipment, revision.patch) : sample.shipment
-    await lab.submit(shipment)
+    const order =
+      spec.revise && revision ? applyRevision(sample.order, revision.patch) : sample.order
+    await lab.submit(order)
     const view = await lab.view()
     if (!input || (supplied && substituted === 0))
       throw new Error('target semantic rule was not evaluated')

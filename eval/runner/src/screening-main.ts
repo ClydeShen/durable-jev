@@ -1,8 +1,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadLogisticsRulePack } from '@durable-jev/logistics'
 import { JevJudge, ScriptedJudge } from '@durable-jev/model-providers'
+import { loadLogisticsRulePack } from './logistics/domain.js'
 import { loadScreeningSamples, screenSample, scriptedAnswers } from './screening.js'
 
 const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url))

@@ -9,13 +9,16 @@
   "exclude": ["src/**/*.test.ts"],
   "references": [
     {
+      "path": "../../domains/logistics"
+    },
+    {
       "path": "../../packages/agent-core"
     },
     {
       "path": "../../packages/contracts"
     },
     {
-      "path": "../../packages/logistics"
+      "path": "../../packages/domain-contract"
     },
     {
       "path": "../../packages/rule-engine"

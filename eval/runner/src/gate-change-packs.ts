@@ -2,9 +2,9 @@ import { spawnSync } from 'node:child_process'
 import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { canonicalJson } from '@durable-jev/contracts'
-import { loadLogisticsRulePack } from '@durable-jev/logistics'
 import type { RuleSet } from '@durable-jev/rule-engine'
 import { writeEvidence } from './experiment-evidence.js'
+import { loadLogisticsRulePack } from './logistics/domain.js'
 
 export const gateMutations = {
   P2: {

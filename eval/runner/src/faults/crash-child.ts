@@ -13,7 +13,7 @@ const report = (value: unknown) => process.stdout.write(`${JSON.stringify(value)
 async function crashDuringInvestigation(resume: boolean) {
   const lab = new FaultLab('LOG-004', { dataDirectory: directory })
   if (!resume) await lab.submit()
-  const { store } = lab.agents.transport
+  const { store } = lab.agents.agent('transport-planning')
   if (!resume) {
     const record = store.record.bind(store)
     store.record = (event: OutboxEventDraft) => {
@@ -42,10 +42,11 @@ async function crashDuringInvestigation(resume: boolean) {
 
 async function crashAfterReservation(resume: boolean) {
   const lab = new FaultLab('LOG-001', { dataDirectory: directory })
-  await lab.submit(caseFile('LOG-001').shipment)
+  await lab.submit(caseFile('LOG-001').order)
   if (!resume) crash()
-  const reservations = lab.agents.transport.store.db
-    .prepare<[], { n: number }>('SELECT count(*) AS n FROM reservations')
+  const reservations = lab.agents
+    .agent('transport-planning')
+    .store.db.prepare<[], { n: number }>('SELECT count(*) AS n FROM reservations')
     .get()
   report({ reservations: reservations?.n, r29: await lab.status('R29@LEG-1') })
 }

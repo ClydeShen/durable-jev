@@ -1,13 +1,14 @@
 import { cpSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadCaseCatalog, loadLogisticsRulePack } from '@durable-jev/logistics'
+import { loadCaseCatalog } from '@durable-jev/domain-logistics'
 import {
   createExperimentDirectory,
   fileHash,
   packHashes,
   sourceRevision,
 } from './experiment-evidence.js'
+import { loadLogisticsRulePack } from './logistics/domain.js'
 import {
   observePolicyChange,
   type PolicyObservation,
@@ -80,7 +81,7 @@ const implementationFiles = [
   join(root, 'packages/rule-engine/dist/evaluate-rule-graph.js'),
   join(root, 'packages/agent-core/dist/case-runtime.js'),
   join(root, 'packages/agent-core/dist/human-gate.js'),
-  join(root, 'packages/logistics/dist/logistics-runtime.js'),
+  join(root, 'packages/agent-core/dist/agent-assembly.js'),
   join(root, 'packages/agent-core/dist/complete-case.js'),
   join(root, 'packages/human-tasks/dist/decide-human-task.js'),
   join(root, 'pnpm-lock.yaml'),
@@ -106,7 +107,7 @@ const report = {
   preparationCostMeasured: false,
   latencyMeaning:
     'rule initialization/evaluation; workflow executionMs/resumeMs include child startup; not human effort or a latency benchmark',
-  inputs: { baseline, candidate, sampleCaseId: sample.shipment.caseId },
+  inputs: { baseline, candidate, sampleCaseId: sample.order.caseId },
   hashes: {
     baseline: packHashes(baseline),
     candidate: packHashes(candidate),

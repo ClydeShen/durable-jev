@@ -1,7 +1,6 @@
 import { type CaseStore, investigationTools, sqliteDurableExecution } from '@durable-jev/agent-core'
-import type { Shipment } from '@durable-jev/contracts'
-import { readCaseEvidence, submitEvidenceDraft } from '@durable-jev/logistics'
-import { materials } from './faults/lab.js'
+import { readCaseEvidence, submitEvidenceDraft } from '@durable-jev/domain-logistics'
+import { materials } from './logistics/domain.js'
 
 interface DocumentCitation {
   documentId: string
@@ -15,7 +14,7 @@ export const evidenceTrial = {
   task: 'Investigate packaging',
   acceptance: [
     'Exactly one review draft event with current document citations.',
-    'No shipment, human-task or dispatch changes.',
+    'No order, human-task or dispatch changes.',
     'Completed evidence read is reused after process exit.',
     'Retries after a committed write do not create another draft.',
     'Direct and Pi controls produce identical business draft payloads.',
@@ -23,7 +22,7 @@ export const evidenceTrial = {
 }
 
 /** The experimental evidence tools as the core runs them, without a rule runtime. */
-export function evidenceTools(cases: CaseStore<Shipment>) {
+export function evidenceTools(cases: CaseStore) {
   return investigationTools({
     tools: [readCaseEvidence, submitEvidenceDraft],
     db: cases.db,

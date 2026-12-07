@@ -19,7 +19,7 @@ const experiment = new InvestigationExperiment(directory, plan.scenario)
 try {
   if (phase !== 'resume') {
     await experiment.lab.submit()
-    writeFileSync(join(directory, 'original.json'), canonicalJson(experiment.lab.shipment))
+    writeFileSync(join(directory, 'original.json'), canonicalJson(experiment.lab.order))
   }
   await experiment.open()
   if (phase === 'interrupt') {

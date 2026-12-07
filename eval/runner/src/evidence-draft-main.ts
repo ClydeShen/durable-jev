@@ -3,7 +3,8 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CaseStore } from '@durable-jev/agent-core'
-import { canonicalJson, shipmentSchema } from '@durable-jev/contracts'
+import { canonicalJson } from '@durable-jev/contracts'
+import { orderSchema } from '@durable-jev/domain-logistics'
 import { unpublishedEvents } from '@durable-jev/store'
 import { evidenceDraftRequest, evidenceTools, evidenceTrial } from './evidence-draft-control.js'
 import {
@@ -19,11 +20,11 @@ if (process.env.MODEL_MODE === 'live')
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const directory = createExperimentDirectory(root, 'evidence-draft')
 const input = join(root, 'domains/logistics/materials/cases/LOG-002.json')
-const shipment = shipmentSchema.parse(JSON.parse(readFileSync(input, 'utf8')).shipment)
-const store = CaseStore.open(join(directory, 'case.sqlite'), shipmentSchema.parse)
+const order = orderSchema.parse(JSON.parse(readFileSync(input, 'utf8')).shipment)
+const store = CaseStore.open(join(directory, 'case.sqlite'), orderSchema.parse)
 const scope = {
-  caseId: shipment.caseId,
-  caseRevision: shipment.caseRevision,
+  caseId: order.caseId,
+  caseRevision: order.caseRevision,
   investigationId: 'evidence-control',
   incident: {},
 }
@@ -33,7 +34,7 @@ function recoveryControls() {
   return ['control', 'before-submit', 'after-write'].map((cut) => {
     const run = join(directory, cut)
     mkdirSync(run)
-    writeEvidence(join(run, 'plan.json'), { shipment, cut })
+    writeEvidence(join(run, 'plan.json'), { order, cut })
     runExperimentProcess(
       child,
       run,
@@ -57,7 +58,7 @@ function recoveryControls() {
     assert.equal(result.outcome.status, 'finished')
     assert.equal(result.events.length, 1)
     assert.equal(result.events[0]?.eventName, 'investigation.evidence_draft')
-    assert.equal(canonicalJson(result.record.data), canonicalJson(shipment))
+    assert.equal(canonicalJson(result.record.data), canonicalJson(order))
     assert.equal(result.record.completedAt, undefined)
     assert.deepEqual(result.tasks, [])
     assert.equal(result.attempts.filter((entry) => entry.tool === 'read-case-evidence').length, 1)
@@ -70,7 +71,7 @@ function recoveryControls() {
 }
 
 try {
-  store.putCase(shipment, '2026-10-24T00:00:00Z')
+  store.putCase(order, '2026-10-24T00:00:00Z')
   const [read, submit] = evidenceTools(store)
   if (!read || !submit) throw new Error('missing evidence tools')
   const evidence = (await read.execute({}, scope)) as {
@@ -84,7 +85,7 @@ try {
   const events = unpublishedEvents(store.db)
   assert.equal(events.length, 1)
   assert.equal(events[0]?.eventName, 'investigation.evidence_draft')
-  assert.equal(canonicalJson(store.caseRecord(scope.caseId)?.data), canonicalJson(shipment))
+  assert.equal(canonicalJson(store.caseRecord(scope.caseId)?.data), canonicalJson(order))
   assert.equal(store.tasksOf(scope.caseId).length, 0)
   assert.equal(store.caseRecord(scope.caseId)?.completedAt, undefined)
   const recovery = recoveryControls()
@@ -99,7 +100,7 @@ try {
     inputHash: fileHash(input),
     implementationHashes: Object.fromEntries(
       [
-        'packages/logistics/dist/tools/submit-evidence-draft.js',
+        'domains/logistics/dist/tools/submit-evidence-draft.js',
         'packages/agent-core/dist/tool-runtime.js',
         'packages/store/dist/operations.js',
         'eval/runner/dist/evidence-draft-main.js',

@@ -9,10 +9,13 @@
   "exclude": ["src/**/*.test.ts"],
   "references": [
     {
-      "path": "../../packages/agent-harness"
+      "path": "../../domains/logistics"
     },
     {
       "path": "../../packages/agent-core"
+    },
+    {
+      "path": "../../packages/agent-harness"
     },
     {
       "path": "../../packages/agent-transport"
@@ -21,10 +24,10 @@
       "path": "../../packages/contracts"
     },
     {
-      "path": "../../packages/human-tasks"
+      "path": "../../packages/domain-contract"
     },
     {
-      "path": "../../packages/logistics"
+      "path": "../../packages/human-tasks"
     },
     {
       "path": "../../packages/model-providers"

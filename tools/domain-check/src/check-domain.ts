@@ -1,20 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import {
-  CaseOrchestrator,
-  CaseRuntime,
-  CaseStore,
-  LocalAgentClient,
-  loadRulePack,
-  sqliteDurableExecution,
-} from '@durable-jev/agent-core'
+import { createLocalAgents, type LocalAgents } from '@durable-jev/agent-core'
 import type { BusinessCase } from '@durable-jev/contracts'
 import {
   caseDirectoryOf,
   type DomainDefinition,
   type DomainIssue,
-  evaluatorRefs,
   validateDomain,
 } from '@durable-jev/domain-contract'
 import { ScriptedJudge, type ScriptedJudgement } from '@durable-jev/model-providers'
@@ -78,55 +70,16 @@ function caseFileNames(definition: DomainDefinition): string[] {
 /** Submits one case to in-memory agents, one per declared agent, and counts the rule results. */
 async function runCase(definition: DomainDefinition, name: string): Promise<CaseReport> {
   const file = `${caseDirectoryOf(definition.cases)}/${name}`
-  const { materialsDirectory, vocabulary } = definition
-  const stores: CaseStore[] = []
+  let local: LocalAgents | undefined
   try {
     const { data, scriptedJudgements = [] } = definition.cases.read(
-      JSON.parse(readFileSync(join(materialsDirectory, file), 'utf8')),
+      JSON.parse(readFileSync(join(definition.materialsDirectory, file), 'utf8')),
     )
-    const parse = definition.caseSchema.parse as (input: unknown) => BusinessCase
-    const rulePack = loadRulePack(
-      materialsDirectory,
-      new Set(definition.evaluators.flatMap(evaluatorRefs)),
-      {
-        rootScope: vocabulary.rootScope,
-        ...(vocabulary.classification ? { classification: vocabulary.classification } : {}),
-      },
-    )
-    const clients = definition.agents.map((agent) => {
-      const owned = definition.evaluators.filter((evaluator) => evaluator.owner === agent.id)
-      const store = CaseStore.open(':memory:', parse, [
-        ...(agent.migrations ?? []),
-        ...owned.flatMap((evaluator) => evaluator.migrations ?? []),
-      ])
-      stores.push(store)
-      const runtime = new CaseRuntime({
-        agentId: agent.id,
-        store,
-        rulePack,
-        codeEvaluators: new Map(
-          owned.flatMap((evaluator) => {
-            const run = evaluator.create({
-              db: store.db,
-              durable: sqliteDurableExecution(store.db),
-              materialsDirectory,
-            })
-            return evaluatorRefs(evaluator).map((ref): [string, typeof run] => [ref, run])
-          }),
-        ),
-        judgeFor: () => new ScriptedJudge(scriptedJudgements as ScriptedJudgement[]),
-        factsOf: (caseData) => definition.factsOf(caseData, { materialsDirectory }),
-        now: () => new Date().toISOString(),
-      })
-      return new LocalAgentClient(agent.id, runtime, store)
+    local = createLocalAgents(definition, {
+      judgeFor: () => new ScriptedJudge(scriptedJudgements as ScriptedJudgement[]),
+      now: () => new Date().toISOString(),
     })
-    const first = stores[0]
-    const orchestrator = new CaseOrchestrator(
-      clients,
-      rulePack.ruleSet,
-      (caseId) => first?.caseRecord(caseId)?.data,
-    )
-    const state = await orchestrator.submit(parse(data))
+    const state = await local.orchestrator.submit(definition.caseSchema.parse(data) as BusinessCase)
     const counts: Record<string, number> = {}
     for (const outcome of state.outcomes) counts[outcome.status] = (counts[outcome.status] ?? 0) + 1
     return { file, counts, failed: (counts.ERROR ?? 0) > 0 }
@@ -138,7 +91,7 @@ async function runCase(definition: DomainDefinition, name: string): Promise<Case
       failed: true,
     }
   } finally {
-    for (const store of stores) store.db.close()
+    local?.close()
   }
 }
 

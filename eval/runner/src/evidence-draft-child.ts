@@ -2,7 +2,7 @@ import { appendFileSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { CaseStore } from '@durable-jev/agent-core'
 import { type ConversationId, DurableInvestigator } from '@durable-jev/agent-harness'
-import { shipmentSchema } from '@durable-jev/contracts'
+import { orderSchema } from '@durable-jev/domain-logistics'
 import { unpublishedEvents } from '@durable-jev/store'
 import { evidenceDraftRequest, evidenceTools, evidenceTrial } from './evidence-draft-control.js'
 import { writeEvidence } from './experiment-evidence.js'
@@ -11,18 +11,18 @@ const [phase, directory = ''] = process.argv.slice(2)
 if (!['control', 'interrupt', 'resume'].includes(phase ?? '')) throw new Error('invalid phase')
 if (process.env.MODEL_MODE === 'live') throw new Error('recovery control is scripted only')
 const plan = JSON.parse(readFileSync(join(directory, 'plan.json'), 'utf8')) as {
-  shipment: unknown
+  order: unknown
   cut: 'control' | 'before-submit' | 'after-write'
 }
-const shipment = shipmentSchema.parse(plan.shipment)
+const order = orderSchema.parse(plan.order)
 const scope = {
-  caseId: shipment.caseId,
-  caseRevision: shipment.caseRevision,
+  caseId: order.caseId,
+  caseRevision: order.caseRevision,
   investigationId: 'evidence-control',
   incident: {},
 }
-const cases = CaseStore.open(join(directory, 'business.sqlite'), shipmentSchema.parse)
-if (phase !== 'resume') cases.putCase(shipment, '2026-10-24T00:00:00Z')
+const cases = CaseStore.open(join(directory, 'business.sqlite'), orderSchema.parse)
+if (phase !== 'resume') cases.putCase(order, '2026-10-24T00:00:00Z')
 const interrupt = () => {
   writeEvidence(join(directory, 'interrupted.json'), { cut: plan.cut, exitCode: 137 })
   process.exit(137)

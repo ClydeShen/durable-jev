@@ -6,8 +6,9 @@ import {
   scriptedModelOf,
 } from '@durable-jev/agent-core'
 import { canonicalJson } from '@durable-jev/contracts'
-import { applyRevision, scriptedRerouter } from '@durable-jev/logistics'
+import { scriptedRerouter } from '@durable-jev/domain-logistics'
 import { actor, FaultLab, materials } from './faults/lab.js'
+import { applyRevision } from './logistics/domain.js'
 
 export interface InvestigationScenario {
   offers: 'original' | 'first-valid' | 'no-valid' | 'no-offers'
@@ -109,7 +110,7 @@ export class InvestigationExperiment {
 
   /** Exit before executing the first check/submit, after reads have checkpointed. */
   interruptAfterReads(onInterrupt: () => never): void {
-    const store = this.lab.agents.transport.store
+    const store = this.lab.agents.agent('transport-planning').store
     const record = store.record.bind(store)
     store.record = (event) => {
       record(event)
@@ -144,10 +145,10 @@ export class InvestigationExperiment {
       resumeError,
       attempts: this.events('investigation.tool_called') as ToolAttempt[],
       completedTools: this.completedTools,
-      unchangedBeforeConfirmation: canonicalJson(this.lab.shipment) === original,
+      unchangedBeforeConfirmation: canonicalJson(this.lab.order) === original,
       proposalEvents: this.events('investigation.proposed').length,
       confirmationEvents: 0,
-      caseRevision: this.lab.shipment.caseRevision,
+      caseRevision: this.lab.order.caseRevision,
       dispatched: Boolean((await this.lab.view()).record.completedAt),
     }
     if (investigation?.status === 'PROPOSED') {
@@ -161,11 +162,11 @@ export class InvestigationExperiment {
       const decision = this.openDesk.decide(id, planner)
       evidence.confirmation = decision.ok ? 'ACCEPTED' : decision.reason
       if (decision.ok && decision.patch) {
-        await this.lab.submit(applyRevision(this.lab.shipment, decision.patch))
+        await this.lab.submit(applyRevision(this.lab.order, decision.patch))
       }
       const repeat = this.openDesk.decide(id, planner)
       evidence.repeatedConfirmation = repeat.ok ? 'ACCEPTED' : repeat.reason
-      evidence.caseRevision = this.lab.shipment.caseRevision
+      evidence.caseRevision = this.lab.order.caseRevision
       evidence.confirmationEvents = this.events('investigation.confirmed').length
       evidence.dispatched = Boolean((await this.lab.view()).record.completedAt)
     }
@@ -183,8 +184,9 @@ export class InvestigationExperiment {
   }
 
   private events(name: string): unknown[] {
-    return this.lab.agents.transport.store.db
-      .prepare<[string], { payload_json: string }>(
+    return this.lab.agents
+      .agent('transport-planning')
+      .store.db.prepare<[string], { payload_json: string }>(
         'SELECT payload_json FROM outbox WHERE event_name = ? ORDER BY sequence',
       )
       .all(name)

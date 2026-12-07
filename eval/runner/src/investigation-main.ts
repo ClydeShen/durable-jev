@@ -33,8 +33,8 @@ const sourceFiles = [
   'packages/agent-harness/dist/investigator.js',
   'packages/agent-core/dist/investigation-desk.js',
   'packages/agent-core/dist/tool-runtime.js',
-  'packages/logistics/dist/investigations/reroute.js',
-  'packages/logistics/dist/reroute/scripted-rerouter.js',
+  'domains/logistics/dist/investigations/reroute.js',
+  'domains/logistics/dist/reroute/scripted-rerouter.js',
   'pnpm-lock.yaml',
 ]
 const implementationHashes = () =>

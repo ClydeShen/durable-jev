@@ -1,7 +1,7 @@
-import { CaseStore, type CaseView } from '@durable-jev/agent-core'
-import { type Shipment, shipmentSchema } from '@durable-jev/contracts'
-import { type CaseFile, createLogisticsRuntime } from '@durable-jev/logistics'
+import { assembleAgent, CaseStore, type CaseView } from '@durable-jev/agent-core'
+import { type CaseFile, type Order, orderSchema } from '@durable-jev/domain-logistics'
 import { ScriptedJudge } from '@durable-jev/model-providers'
+import { domainWith } from './logistics/domain.js'
 
 const targetRule = 'R35'
 const now = () => '2026-10-30T08:00:00Z'
@@ -54,20 +54,21 @@ function snapshot(view: CaseView): RuleSnapshot {
   }
 }
 
-function runtime(materials: string, store: CaseStore<Shipment>, sample: CaseFile) {
-  return createLogisticsRuntime({
+function runtime(materials: string, store: CaseStore<Order>, sample: CaseFile) {
+  return assembleAgent({
+    domain: domainWith(materials),
     agentId: 'commercial-control',
-    materialsDirectory: materials,
+    databasePath: ':memory:',
     store,
     judgeFor: () => new ScriptedJudge(sample.scriptedJudgements),
     now,
   }).runtime
 }
 
-function shipmentOf(sample: CaseFile, extraCostCents: number): Shipment {
+function orderOf(sample: CaseFile, extraCostCents: number): Order {
   return {
-    ...sample.shipment,
-    quote: { ...sample.shipment.quote, extraCostCents },
+    ...sample.order,
+    quote: { ...sample.order.quote, extraCostCents },
   }
 }
 
@@ -79,11 +80,11 @@ async function newOrder(
   extraCostCents: number,
   rulePack: 'baseline' | 'candidate',
 ) {
-  const store = CaseStore.open(':memory:', shipmentSchema.parse)
+  const store = CaseStore.open(':memory:', orderSchema.parse)
   try {
     const started = performance.now()
     const agent = runtime(materials, store, sample)
-    const view = await agent.submit(shipmentOf(sample, extraCostCents))
+    const view = await agent.submit(orderOf(sample, extraCostCents))
     return {
       scenario: 'New order',
       extraCostCents,
@@ -105,22 +106,22 @@ async function existingOrder(
   approved: boolean,
   activation: PolicyActivation,
 ): Promise<PolicyObservation> {
-  const store = CaseStore.open(':memory:', shipmentSchema.parse)
+  const store = CaseStore.open(':memory:', orderSchema.parse)
   try {
     const original = runtime(baseline, store, sample)
-    await original.submit(shipmentOf(sample, extraCostCents))
+    await original.submit(orderOf(sample, extraCostCents))
     const task = original
-      .view(sample.shipment.caseId)
+      .view(sample.order.caseId)
       .tasks.find((item) => item.ruleId === targetRule && item.status === 'OPEN')
     if (approved) {
       if (!task) throw new Error('the approved scenario needs an initial open task')
       const decision = await original.decide(task.humanTaskId, approval)
       if (!decision.ok) throw new Error(`setup approval refused: ${decision.reason}`)
     }
-    const before = snapshot(original.view(sample.shipment.caseId))
+    const before = snapshot(original.view(sample.order.caseId))
     const started = performance.now()
     const updated = runtime(activation === 'pinned' ? baseline : candidate, store, sample)
-    const after = snapshot(await updated.evaluate(sample.shipment.caseId))
+    const after = snapshot(await updated.evaluate(sample.order.caseId))
     const evaluationMs = performance.now() - started
     const decision =
       task && !approved ? await updated.decide(task.humanTaskId, approval) : undefined

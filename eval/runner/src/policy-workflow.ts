@@ -1,13 +1,9 @@
 import { join } from 'node:path'
-import { type CaseView, type CompletionResult, completeCase } from '@durable-jev/agent-core'
-import {
-  createLocalLogisticsAgents,
-  type LocalLogisticsAgents,
-  loadCaseCatalog,
-  logisticsCompletion,
-} from '@durable-jev/logistics'
+import type { CaseView, CompletionResult, LocalAgents } from '@durable-jev/agent-core'
+import { loadCaseCatalog } from '@durable-jev/domain-logistics'
 import { ScriptedJudge } from '@durable-jev/model-providers'
 import { scopeKey } from '@durable-jev/rule-engine'
+import { createLogisticsAgents } from './logistics/domain.js'
 
 export interface WorkflowScenario {
   baseline: string
@@ -51,12 +47,12 @@ interface WorkflowCompletion {
 
 /** Experiment assembly only: policy choice is explicit, not a service-wide policy router. */
 export class PolicyWorkflow {
-  private readonly agents: LocalLogisticsAgents
+  private readonly agents: LocalAgents
 
   constructor(materials: string, directory: string) {
     const sample = loadCaseCatalog(join(materials, 'cases')).get(caseId)
     if (!sample) throw new Error(`missing ${caseId}`)
-    this.agents = createLocalLogisticsAgents({
+    this.agents = createLogisticsAgents({
       materialsDirectory: materials,
       dataDirectory: directory,
       judgeFor: () => new ScriptedJudge(sample.scriptedJudgements),
@@ -68,8 +64,8 @@ export class PolicyWorkflow {
     const sample = loadCaseCatalog(join(scenario.baseline, 'cases')).get(caseId)
     if (!sample) throw new Error(`missing ${caseId}`)
     await this.agents.orchestrator.submit({
-      ...sample.shipment,
-      quote: { ...sample.shipment.quote, extraCostCents: scenario.extraCostCents },
+      ...sample.order,
+      quote: { ...sample.order.quote, extraCostCents: scenario.extraCostCents },
     })
     if (scenario.approved) await this.approveSurcharge()
     return this.state()
@@ -104,14 +100,15 @@ export class PolicyWorkflow {
       ready,
       dispatch,
       retry,
-      completedAt: this.agents.coordination.store.caseRecord(caseId)?.completedAt,
-      dispatchEvents: this.agents.coordination.store.db
+      completedAt: this.agents.coordinator.store.caseRecord(caseId)?.completedAt,
+      dispatchEvents: this.agents.coordinator.store.db
         .prepare<[], { count: number }>(
           "SELECT count(*) AS count FROM outbox WHERE event_name = 'case.completed'",
         )
         .get()?.count,
-      reservations: this.agents.transport.store.db
-        .prepare<[], { count: number }>('SELECT count(*) AS count FROM reservations')
+      reservations: this.agents
+        .agent('transport-planning')
+        .store.db.prepare<[], { count: number }>('SELECT count(*) AS count FROM reservations')
         .get()?.count,
     }
   }
@@ -148,13 +145,6 @@ export class PolicyWorkflow {
   }
 
   private dispatch() {
-    return completeCase(
-      this.agents.orchestrator,
-      this.agents.coordination.store,
-      logisticsCompletion,
-      caseId,
-      { id: 'dee', role: 'dispatcher' },
-      now,
-    )
+    return this.agents.complete(caseId, { id: 'dee', role: 'dispatcher' })
   }
 }

@@ -1,23 +1,13 @@
 import {
   type CaseView,
   caseStatusOf,
-  completeCase,
-  InvestigationDesk,
-  investigatorModelOf,
+  type InvestigationDesk,
+  type LocalAgents,
 } from '@durable-jev/agent-core'
 import type { HumanTask } from '@durable-jev/contracts'
-import {
-  applyRevision,
-  type CaseEvent,
-  type CaseFile,
-  caseEventKey,
-  createLocalLogisticsAgents,
-  type LocalLogisticsAgents,
-  logisticsCompletion,
-  logisticsTools,
-  reroute,
-} from '@durable-jev/logistics'
+import { type CaseEvent, type CaseFile, caseEventKey } from '@durable-jev/domain-logistics'
 import { type Judge, ScriptedJudge } from '@durable-jev/model-providers'
+import { applyRevision, createLogisticsAgents, domain } from './logistics/domain.js'
 
 interface StepResult {
   label: string
@@ -36,7 +26,7 @@ type Expectation = Extract<CaseEvent, { kind: 'expect' }>
 type OutcomesByKey = ReadonlyMap<string, CaseView['outcomes'][number]>
 
 function caseStatusProblems(view: CaseView, event: Expectation): string[] {
-  const status = caseStatusOf(view, logisticsCompletion)
+  const status = caseStatusOf(view, domain.completion)
   return event.orderStatus && status !== event.orderStatus
     ? [`case is ${status}, expected ${event.orderStatus}`]
     : []
@@ -116,17 +106,17 @@ function taskFor(view: CaseView, key: string): HumanTask | undefined {
 
 class CaseReplayer {
   private clock = replayStart
-  private shipment: CaseFile['shipment']
-  private readonly agents: LocalLogisticsAgents
+  private order: CaseFile['order']
+  private readonly agents: LocalAgents
   private desk?: InvestigationDesk
 
   constructor(
     private readonly caseFile: CaseFile,
-    private readonly materialsDirectory: string,
+    materialsDirectory: string,
     liveJudge?: Judge,
   ) {
-    this.shipment = caseFile.shipment
-    this.agents = createLocalLogisticsAgents({
+    this.order = caseFile.order
+    this.agents = createLogisticsAgents({
       materialsDirectory,
       judgeFor: () => liveJudge ?? new ScriptedJudge(caseFile.scriptedJudgements),
       now: () => new Date(this.clock).toISOString(),
@@ -134,7 +124,7 @@ class CaseReplayer {
   }
 
   private get caseId() {
-    return this.caseFile.shipment.caseId
+    return this.caseFile.order.caseId
   }
 
   private view(): Promise<CaseView> {
@@ -142,18 +132,10 @@ class CaseReplayer {
   }
 
   async start() {
-    await this.agents.orchestrator.submit(this.shipment)
-    this.desk = await InvestigationDesk.open({
-      definition: reroute,
-      tools: logisticsTools,
-      cases: this.agents.transport.store,
-      runtime: this.agents.transport.runtime,
-      materialsDirectory: this.materialsDirectory,
-      applyRevision,
-      storage: 'memory',
-      model: investigatorModelOf(reroute),
-      now: () => new Date(this.clock).toISOString(),
-    })
+    await this.agents.orchestrator.submit(this.order)
+    this.desk = await this.agents.agents
+      .get('transport-planning')
+      ?.openDesk({ storage: 'memory', now: () => new Date(this.clock).toISOString() })
   }
 
   async stop() {
@@ -166,7 +148,7 @@ class CaseReplayer {
   }
 
   async run(event: CaseEvent): Promise<string[]> {
-    const { orchestrator, coordination } = this.agents
+    const { orchestrator } = this.agents
     switch (event.kind) {
       case 'expect':
         return [
@@ -178,8 +160,8 @@ class CaseReplayer {
       case 'act':
         return this.act(event)
       case 'revise':
-        this.shipment = applyRevision(this.shipment, event.patch)
-        await orchestrator.submit(this.shipment)
+        this.order = applyRevision(this.order, event.patch)
+        await orchestrator.submit(this.order)
         return []
       case 'incident': {
         const investigation = await this.openDesk.report(this.caseId, event.incident)
@@ -189,15 +171,7 @@ class CaseReplayer {
       case 'decideProposal':
         return this.decideProposal(event)
       case 'dispatch': {
-        const now = () => new Date(this.clock).toISOString()
-        const result = await completeCase(
-          orchestrator,
-          coordination.store,
-          logisticsCompletion,
-          this.caseId,
-          event.actor,
-          now,
-        )
+        const result = await this.agents.complete(this.caseId, event.actor)
         if (event.expectRefusal === result.ok) {
           return [
             result.ok
@@ -232,8 +206,8 @@ class CaseReplayer {
     }
     if (!result.ok) return [`decision was refused: ${result.reason} ${result.message}`]
     if (result.patch) {
-      this.shipment = applyRevision(this.shipment, result.patch)
-      await this.agents.orchestrator.submit(this.shipment)
+      this.order = applyRevision(this.order, result.patch)
+      await this.agents.orchestrator.submit(this.order)
     }
     return []
   }
@@ -271,5 +245,5 @@ export async function replayCase(
     steps.push({ label: event.label, kind: event.kind, problems: await replayer.run(event) })
   }
   await replayer.stop()
-  return { caseId: caseFile.shipment.caseId, steps }
+  return { caseId: caseFile.order.caseId, steps }
 }
