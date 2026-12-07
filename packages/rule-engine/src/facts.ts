@@ -20,11 +20,11 @@ export interface CaseFacts {
 }
 
 export function scopeKey(scope: CheckScope): string {
-  if (scope.kind === 'cargoItem') return `cargoItem:${scope.cargoItemId}`
-  if (scope.kind === 'leg') return `leg:${scope.legId}`
-  return 'entityId' in scope && scope.entityId
-    ? `${scope.kind}:${encodeURIComponent(scope.entityId)}`
-    : scope.kind
+  const identifiers = Object.keys(scope)
+    .filter((name) => name !== 'kind')
+    .sort()
+    .map((name) => encodeURIComponent(scope[name] as string))
+  return [scope.kind, ...identifiers].join(':')
 }
 
 export function scopeMembers(facts: CaseFacts, kind: string): CheckScope[] {
