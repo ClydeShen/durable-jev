@@ -298,13 +298,7 @@ export interface DomainView {
   summaryFields: string[]
   statusLabels: Record<string, string>
   roleLabels: Record<Role, string>
-  entryFields: {
-    path: string
-    label: string
-    type: 'text' | 'number' | 'date' | 'choice'
-    choices?: string[]
-    required?: boolean
-  }[]
+  entryForm?: ViewEntryForm
   caseFacts: { label: string; path: string; unit?: string }[]
   /** The completion: the role that confirms it and the words of its action. */
   completion?: { role: Role; label: string; nextStep: string; doneLabel: string }
@@ -316,7 +310,65 @@ export interface DomainView {
     confirmLabel: string
     nextStep: string
     proposalFields: { path: string; label: string; format?: ProposalFormat }[]
+    statusLabels: Partial<Record<InvestigationStatus, string>>
   }
+  scopes: Record<string, { rule: string; name: string; idPath: string }>
+  changeLabels: Record<string, string>
+  refusalTexts: Record<string, string>
+  eventTexts: Record<string, { short: string; narration?: string; label?: string; toast?: string }>
+  checkNotes: Record<string, string>
+  operators: { byRole: Record<Role, string>; initialRole: Role }
+}
+
+type ViewChoice = { value: string; label: string; group?: string; note?: string }
+
+/** An input of the entry form; the shapes mirror the domain contract's `EntryInput`. */
+export type ViewEntryInput = { path: string; label: string; required?: boolean; wide?: boolean } & (
+  | {
+      type: 'text'
+      multiline?: boolean
+      uppercase?: boolean
+      pattern?: string
+      maxLength?: number
+    }
+  | { type: 'number'; scale?: number; step?: number; min?: number; suffixPath?: string }
+  | { type: 'time' }
+  | { type: 'choice'; choices: ViewChoice[]; groupBy?: string; noteLabel?: string }
+  | { type: 'tags'; choices: ViewChoice[] }
+  | { type: 'range'; toPath: string; scale?: number; step?: number }
+)
+
+export interface ViewEntryForm {
+  sections: {
+    title: string
+    hint?: string
+    fields?: ViewEntryInput[]
+    repeat?: {
+      path: string
+      idPath: string
+      headline?: { fromPath: string; toPath: string }
+      fields: ViewEntryInput[]
+    }
+    list?: {
+      path: string
+      titlePath: string
+      titleLabels?: Record<string, string>
+      tagPath: string
+      textPath: string
+      empty: string
+    }
+  }[]
+  summary: {
+    label: string
+    path: string
+    format?: 'text' | 'time' | 'money' | 'count' | 'route'
+    currencyPath?: string
+    unit?: string
+    total?: { path: string; scale: number; unit: string }
+    fromPath?: string
+    toPath?: string
+  }[]
+  sampleTags?: { path: string; labels?: Record<string, string>; minCount?: number; unit?: string }[]
 }
 
 /** The body of `POST /orders`. */
