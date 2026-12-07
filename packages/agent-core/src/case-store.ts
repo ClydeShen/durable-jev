@@ -2,11 +2,16 @@ import type { BusinessCase, HumanTask } from '@durable-jev/contracts'
 import { type RuleOutcome, scopeKey } from '@durable-jev/rule-engine'
 import {
   appendToOutbox,
+  clearData,
   type Db,
   type Migration,
+  markPublished,
+  type OutboxEvent,
   type OutboxEventDraft,
   openStore,
+  unpublishedEvents,
 } from '@durable-jev/store'
+import type { CaseRecord, CaseRepository } from './ports.js'
 
 /** Migrations 10 and 11 are applied in existing stores and never edited; 12 renames their columns. */
 export const caseMigrations: readonly Migration[] = [
@@ -56,11 +61,7 @@ export const caseMigrations: readonly Migration[] = [
   },
 ]
 
-export interface CaseRecord<T extends BusinessCase = BusinessCase> {
-  data: T
-  completedAt?: string
-  updatedAt: string
-}
+export type { CaseRecord }
 
 interface CaseRow {
   case_json: string
@@ -79,7 +80,8 @@ function toRecord<T extends BusinessCase>(
   }
 }
 
-export class CaseStore<T extends BusinessCase = BusinessCase> {
+/** The SQLite adapter of the persistence port, {@link CaseRepository}. */
+export class CaseStore<T extends BusinessCase = BusinessCase> implements CaseRepository<T> {
   constructor(
     readonly db: Db,
     readonly parse: (input: unknown) => T,
@@ -206,5 +208,17 @@ export class CaseStore<T extends BusinessCase = BusinessCase> {
 
   record(event: OutboxEventDraft): void {
     appendToOutbox(this.db, event)
+  }
+
+  pendingEvents(): OutboxEvent[] {
+    return unpublishedEvents(this.db)
+  }
+
+  acknowledgeEvents(eventIds: readonly string[]): void {
+    markPublished(this.db, eventIds)
+  }
+
+  clear(caseId?: string): void {
+    clearData(this.db, caseId)
   }
 }

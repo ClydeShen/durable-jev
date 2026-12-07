@@ -58,6 +58,22 @@ var/                      Runtime data and logs, gitignored
 Dependencies point inward: `apps → packages`; `rule-engine` and `contracts` depend on no IO package;
 `agent-harness` depends on no specific business.
 
+### Rule-core ports
+
+The rule core reaches the outside through five named ports, documented in
+`packages/agent-core/src/ports.ts` (the identity port in `service-kit`):
+
+| Port | Interface | Adapters |
+| --- | --- | --- |
+| Persistence | `CaseRepository` | `CaseStore` (SQLite) |
+| Durable execution | `DurableExecution` | `sqliteDurableExecution` over `runOnce`; long investigations run on Pi Durable (`DurableInvestigator`) |
+| Judge | `Judge` | `ScriptedJudge`, `JevJudge`, structured-output judge |
+| Transport | `AgentClient` | `LocalAgentClient`, `HttpAgentClient`, `A2aAgentClient` |
+| Identity | `IdentityProvider` | `demoHeaderIdentity`, injected into the coordinator in `main.ts` |
+
+A domain sees persistence as `SqlDatabase` and durable execution as `durable.once` on its
+evaluator and tool contexts (`@durable-jev/domain-contract`).
+
 ## 3. Engineering conventions
 
 Automated gates and review conventions are distinguished in

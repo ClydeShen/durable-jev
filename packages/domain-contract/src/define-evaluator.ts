@@ -35,11 +35,25 @@ export interface SqlStatement {
 }
 
 /**
+ * The durable-execution port as a domain sees it: runs `apply` at most once per `operationId`.
+ * A repeated call with the same id and request returns `status: 'duplicate'` and the stored
+ * result without running `apply`; the same id with a different request or kind throws.
+ */
+export interface DurableOnce {
+  once<R>(
+    operation: { operationId: string; kind: string; request: unknown },
+    apply: () => R,
+  ): { status: 'applied' | 'duplicate'; result: R }
+}
+
+/**
  * What an evaluator gets when the system starts it: the database of its owning agent, which
  * already has the migrations of the evaluator and its agent applied, and the materials folder.
  */
 export interface EvaluatorContext {
   db: SqlDatabase
+  /** The durable-execution port: effects that must happen at most once per operation id. */
+  durable: DurableOnce
   materialsDirectory: string
 }
 
@@ -47,7 +61,7 @@ export interface EvaluatorContext {
  * Domain code that computes the result of rules of the code evaluation kind.
  *
  * `id` is kebab-case, equals the `evaluation.ref` of every code rule that uses it, and names the
- * file `src/evaluators/<id>.ts`. `owner` is the id of a declared agent. `validateDomain` rejects
+ * file `src/evaluators/<id>.ts`. New domains use plain ids and no `materialRefs`. `owner` is the id of a declared agent. `validateDomain` rejects
  * a code rule whose ref is no evaluator id, and an evaluator whose owner is no declared agent.
  */
 export interface EvaluatorDefinition {
@@ -55,6 +69,13 @@ export interface EvaluatorDefinition {
   description: string
   /** Id of the agent that runs this evaluator. */
   owner: string
+  /**
+   * Other `evaluation.ref` values that also select this evaluator. Only for materials the owner
+   * keeps unedited (for example a rule written with `ref: "R29"`); an alias must not equal any
+   * other evaluator id or alias. `validateDomain` accepts a code rule whose ref is the id or an
+   * alias.
+   */
+  materialRefs?: string[]
   /** Tables the evaluator needs; applied to the owning agent's database. */
   migrations?: Migration[]
   /** Called once per agent start; the returned function is called once per rule evaluation. */

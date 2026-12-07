@@ -40,7 +40,11 @@ describe('SqlDatabase', () => {
     const evaluator = minimal.evaluators[0]
     if (!evaluator) throw new Error('the minimal domain declares an evaluator')
     for (const migration of evaluator.migrations ?? []) db.exec(migration.sql)
-    const evaluate = evaluator.create({ db, materialsDirectory: minimal.materialsDirectory })
+    const evaluate = evaluator.create({
+      db,
+      durable: { once: (_operation, apply) => ({ status: 'applied', result: apply() }) },
+      materialsDirectory: minimal.materialsDirectory,
+    })
     const input = { facts: { root: { facts: { caseId: 'CLM-001' } } } } as unknown as Parameters<
       typeof evaluate
     >[0]

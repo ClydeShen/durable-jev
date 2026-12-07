@@ -18,4 +18,5 @@ export {
   ruleDefinitionSchema,
 } from './rule-definition.js'
 export { RuleIndex, type SelectionProfile } from './rule-selection.js'
+export { ruleSetInput } from './rule-set-input.js'
 export { type RuleConstraints, type ValidationIssue, validateRuleSet } from './validate-rule-set.js'

@@ -52,6 +52,13 @@ with the rules it depends on in other agents drawn as dashed boundary nodes.
                    └─ investigation (optional, Pi Durable): proposes, never decides
 ```
 
+The rule core touches the outside through five ports, each with the adapters named here:
+persistence (`CaseRepository`, the SQLite case store), durable execution (`DurableExecution`
+over the operations table; Pi Durable for investigations), judge (`Judge`: scripted, Jev,
+structured output), transport (`AgentClient`: local, native HTTP, A2A) and identity
+(`IdentityProvider`: the demo header). Swapping an adapter changes no rule result. The contract
+for each is in `packages/agent-core/src/ports.ts`.
+
 - **Unchanged eligible results are reused.** Every outcome carries an input fingerprint; unchanged
   code, lookup-table and judgement results can be reused. Expressions, human gates and combinators
   are evaluated again. Affected non-reused outcomes carry the invalidating change label

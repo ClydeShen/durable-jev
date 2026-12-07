@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
-  fromMaterialRule,
   type PolicyParameters,
   type RuleConstraints,
   type RuleSet,
+  ruleSetInput,
   type ValidationIssue,
   validateRuleSet,
 } from '@durable-jev/rule-engine'
@@ -56,26 +56,11 @@ export function loadRulePack(
   const document = z
     .record(z.string(), z.unknown())
     .parse(readJson(join(materialsDirectory, 'rules.json')))
-  const validation = validateRuleSet(
-    {
-      rootScope: constraints.rootScope,
-      ...document,
-      ...(Array.isArray(document.rules) ? { rules: document.rules.map(fromMaterialRule) } : {}),
-      ...(document.selection
-        ? {
-            selection: {
-              ...constraints.classification,
-              ...z.record(z.string(), z.unknown()).parse(document.selection),
-            },
-          }
-        : {}),
-    },
-    {
-      constraints,
-      policyParameters: new Set(Object.keys(policy.parameters)),
-      evaluatorRefs: codeEvaluatorRefs,
-    },
-  )
+  const validation = validateRuleSet(ruleSetInput(document, constraints), {
+    constraints,
+    policyParameters: new Set(Object.keys(policy.parameters)),
+    evaluatorRefs: codeEvaluatorRefs,
+  })
   if (!validation.ruleSet) throw new RulePackError(validation.issues)
   const text = policyDocument(
     readFileSync(join(materialsDirectory, `${policy.policyVersion}.md`), 'utf8'),

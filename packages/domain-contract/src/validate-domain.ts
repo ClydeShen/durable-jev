@@ -56,6 +56,29 @@ function duplicateIssues(
   })
 }
 
+/** Reports an alias (`materialRefs`) that repeats an evaluator id or another evaluator's alias. */
+function aliasIssues(definition: DomainDefinition): DomainIssue[] {
+  const owner = new Map<string, string>()
+  for (const evaluator of definition.evaluators) owner.set(evaluator.id, evaluator.id)
+  const issues: DomainIssue[] = []
+  definition.evaluators.forEach((evaluator, index) => {
+    for (const alias of evaluator.materialRefs ?? []) {
+      const taken = owner.get(alias)
+      if (taken !== undefined && !(taken === evaluator.id && alias !== evaluator.id)) {
+        issues.push(
+          issueAt(
+            'EvaluatorDefinition',
+            `evaluators[${index}].materialRefs`,
+            'DUPLICATE_ID',
+            `alias ${alias} of evaluator ${evaluator.id} is already an id or alias of evaluator ${taken}`,
+          ),
+        )
+      } else owner.set(alias, evaluator.id)
+    }
+  })
+  return issues
+}
+
 function referenceIssues(definition: DomainDefinition): DomainIssue[] {
   const agentIds = definition.agents.map((agent) => agent.id)
   const toolIds = definition.tools.map((tool) => tool.id)
@@ -174,7 +197,7 @@ function directoryIssues(definition: DomainDefinition, domainDirectory: string):
  * where there is one, and the valid values.
  *
  * It checks: kebab-case ids (domain, agents, evaluators, tools); unique ids; that evaluators are
- * owned by declared agents and agents use declared tools; the rule pack through the rule engine
+ * owned by declared agents, that evaluator aliases (`materialRefs`) are unique, and agents use declared tools; the rule pack through the rule engine
  * against the vocabulary (which includes: code rules reference a declared evaluator); case files
  * (names, `cases.read`, `caseSchema`, `factsOf`); and that summary fields have labels. With
  * `options.domainDirectory` it also checks the folder name, the package name
@@ -198,6 +221,7 @@ export function validateDomain(
     ...duplicateIssues('AgentDeclaration', 'agents', agentIds),
     ...duplicateIssues('EvaluatorDefinition', 'evaluators', evaluatorIds),
     ...duplicateIssues('ToolDefinition', 'tools', toolIds),
+    ...aliasIssues(definition),
     ...(options.domainDirectory ? directoryIssues(definition, options.domainDirectory) : []),
     ...referenceIssues(definition),
     ...rulePackIssues(definition),

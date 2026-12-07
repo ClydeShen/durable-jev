@@ -24,7 +24,7 @@ import {
   scriptedJudgementsOf,
 } from '@durable-jev/logistics'
 import { JevJudge, type Judge, ScriptedJudge } from '@durable-jev/model-providers'
-import { createService, HttpError } from '@durable-jev/service-kit'
+import { createService, demoHeaderIdentity, HttpError } from '@durable-jev/service-kit'
 import express from 'express'
 import { watchAgents } from './agent-watch.js'
 import { collectEvents, EventLog } from './event-log.js'
@@ -214,6 +214,7 @@ service.app.use(
 service.app.use(
   '/api',
   coordinatorRoutes({
+    identity: demoHeaderIdentity,
     coordination: { runtime, store },
     orchestrator,
     catalog,

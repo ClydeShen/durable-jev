@@ -10,6 +10,7 @@ export {
   type RulePackFiles,
 } from './define-domain.js'
 export {
+  type DurableOnce,
   defineEvaluator,
   type EvaluatorContext,
   type EvaluatorDefinition,
@@ -18,8 +19,14 @@ export {
   type SqlDatabase,
   type SqlStatement,
 } from './define-evaluator.js'
-export { defineTool, type ToolDefinition, type ToolParameters } from './define-tool.js'
+export {
+  defineTool,
+  type ToolContext,
+  type ToolDefinition,
+  type ToolParameters,
+} from './define-tool.js'
 export type { DomainIssue, DomainValidation } from './domain-issue.js'
+export { canonicalJson, scopeKey } from './helpers.js'
 export type { Migration } from './migration.js'
 export {
   type ExtensionPointId,

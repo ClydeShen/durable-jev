@@ -19,7 +19,7 @@ import {
   orderStatusOf,
   rolesWaitedOn,
 } from '@durable-jev/logistics'
-import { actorOf, HttpError } from '@durable-jev/service-kit'
+import { HttpError, type IdentityProvider } from '@durable-jev/service-kit'
 import { Router } from 'express'
 import { z } from 'zod'
 import type { TimelineEntry } from './event-log.js'
@@ -29,6 +29,8 @@ import type { InvestigationClient } from './investigation-client.js'
 export type AgentStatus = Omit<AgentStatusWire, 'summary'> & { summary?: AgentSummary }
 
 export interface CoordinatorDependencies {
+  /** The identity port; the app edge chooses the adapter. */
+  identity: IdentityProvider
   coordination: { runtime: CaseRuntime<Shipment>; store: CaseStore<Shipment> }
   orchestrator: CaseOrchestrator
   catalog: CaseCatalog
@@ -174,7 +176,7 @@ function caseRoutes(router: Router, dependencies: CoordinatorDependencies, caseV
       orchestrator,
       coordination.store,
       caseId,
-      actorOf(request),
+      dependencies.identity.actorOf(request),
       dependencies.now,
     )
     if (!result.ok) {
@@ -260,7 +262,7 @@ function investigationRoutes(
   })
 }
 
-function taskRoutes(router: Router, { orchestrator }: CoordinatorDependencies) {
+function taskRoutes(router: Router, { orchestrator, identity }: CoordinatorDependencies) {
   router.get('/tasks', async (request, response) => {
     const role =
       request.query.role === undefined ? undefined : logisticsRoleSchema.parse(request.query.role)
@@ -274,7 +276,7 @@ function taskRoutes(router: Router, { orchestrator }: CoordinatorDependencies) {
 
   router.post('/tasks/:taskId/decision', async (request, response) => {
     const body = decisionSchema.parse(request.body)
-    const action: HumanAction = { ...body, actor: actorOf(request) }
+    const action: HumanAction = { ...body, actor: identity.actorOf(request) }
     const decision = await orchestrator.decide(request.params.taskId, action)
     if (!decision.ok) {
       response.status(decision.reason === 'NOT_FOUND' ? 404 : 422).json(decision)

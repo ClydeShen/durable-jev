@@ -1,5 +1,5 @@
 export { clearData, type Db, type Migration, migrate, openDatabase, openStore } from './database.js'
-export { runOnce } from './operations.js'
+export { OperationConflictError, runOnce } from './operations.js'
 export {
   appendToOutbox,
   markPublished,

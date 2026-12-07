@@ -17,15 +17,15 @@ import {
   type RuleOutcome,
   scopeKey,
 } from '@durable-jev/rule-engine'
-import type { CaseRecord, CaseStore } from './case-store.js'
 import { HumanGateSession } from './human-gate.js'
 import { judgementEvaluator } from './judgement-evaluator.js'
+import type { CaseRecord, CaseRepository } from './ports.js'
 import { RecordingJudge } from './recording-judge.js'
 import type { RulePack } from './rule-pack.js'
 
 export interface CaseRuntimeOptions<T extends BusinessCase> {
   agentId?: AgentId
-  store: CaseStore<T>
+  store: CaseRepository<T>
   rulePack: RulePack
   judgeFor(data: T): Judge
   codeEvaluators: ReadonlyMap<string, LeafEvaluator>

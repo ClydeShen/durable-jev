@@ -207,6 +207,42 @@ describe('agent contract (synthetic record fixture, not an insurance experiment)
   })
 
   it.each(['native', 'a2a'] as const)(
+    'gives the same case the same state over %s as in process',
+    async (mode) => {
+      const local = open()
+      const agent = open()
+      const app = express()
+      app.use(express.json())
+      const server = app.listen(0)
+      await new Promise<void>((resolve) => server.once('listening', resolve))
+      const url = `http://localhost:${(server.address() as AddressInfo).port}`
+      app.use(
+        '/agent',
+        agentRouter(agent.client, () => agentSummary('record-review', pack, agent.store)),
+      )
+      app.use(
+        a2aRoutes(
+          agent.client,
+          agentCard({ name: 'Record review', description: 'Contract fixture' }, url, '1'),
+        ),
+      )
+      const native = new HttpAgentClient('record-review', url)
+      const client = mode === 'native' ? native : new A2aAgentClient('record-review', url, native)
+      try {
+        const expected = await local.client.submit(data)
+        const actual = await client.submit(data)
+        expect(actual).toEqual(expected)
+        expect(await client.state(data.caseId)).toEqual(await local.client.state(data.caseId))
+      } finally {
+        server.closeAllConnections()
+        await new Promise<void>((resolve, reject) =>
+          server.close((error) => (error ? reject(error) : resolve())),
+        )
+      }
+    },
+  )
+
+  it.each(['native', 'a2a'] as const)(
     'uses the same domain validation and flow over %s',
     async (mode) => {
       const agent = open()

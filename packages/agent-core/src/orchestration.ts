@@ -1,9 +1,9 @@
 import type { AgentId, BusinessCase, HumanTask } from '@durable-jev/contracts'
 import type { Decision, HumanAction } from '@durable-jev/human-tasks'
 import { type RuleOutcome, type RuleSet, scopeKey } from '@durable-jev/rule-engine'
-import { clearData, markPublished, type OutboxEvent, unpublishedEvents } from '@durable-jev/store'
+import type { OutboxEvent } from '@durable-jev/store'
 import type { CaseRuntime, CaseView } from './case-runtime.js'
-import type { CaseStore } from './case-store.js'
+import type { CaseRepository } from './ports.js'
 
 export interface AgentCaseState {
   caseRevision?: number
@@ -16,6 +16,10 @@ export interface AgentAvailability {
   available: boolean
 }
 
+/**
+ * The transport port: the one surface through which the coordinator drives an agent. Adapters
+ * are `LocalAgentClient`, `HttpAgentClient` and `A2aAgentClient`; see `ports.ts`.
+ */
 export interface AgentClient {
   readonly agentId: AgentId
   submit(data: BusinessCase): Promise<AgentCaseState>
@@ -39,7 +43,7 @@ export class LocalAgentClient<T extends BusinessCase = BusinessCase> implements 
   constructor(
     readonly agentId: AgentId,
     private readonly runtime: CaseRuntime<T>,
-    private readonly store: CaseStore<T>,
+    private readonly store: CaseRepository<T>,
   ) {}
 
   async submit(data: BusinessCase): Promise<AgentCaseState> {
@@ -65,15 +69,15 @@ export class LocalAgentClient<T extends BusinessCase = BusinessCase> implements 
   }
 
   async events(): Promise<OutboxEvent[]> {
-    return unpublishedEvents(this.store.db)
+    return this.store.pendingEvents()
   }
 
   async acknowledgeEvents(eventIds: readonly string[]): Promise<void> {
-    markPublished(this.store.db, eventIds)
+    this.store.acknowledgeEvents(eventIds)
   }
 
   async reset(caseId?: string): Promise<void> {
-    clearData(this.store.db, caseId)
+    this.store.clear(caseId)
   }
 }
 

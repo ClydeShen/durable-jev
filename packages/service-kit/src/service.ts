@@ -1,6 +1,6 @@
 import type { Server } from 'node:http'
 import { type Role, roleSchema } from '@durable-jev/contracts'
-import express, { type ErrorRequestHandler, type Express, type Request } from 'express'
+import express, { type ErrorRequestHandler, type Express } from 'express'
 import { type Logger, pino } from 'pino'
 import { ZodError } from 'zod'
 
@@ -19,7 +19,27 @@ export interface Actor {
   role: Role
 }
 
-export function actorOf(request: Request): Actor {
+/** The part of a request an identity provider reads. Express's `Request` satisfies it. */
+export interface IdentitySource {
+  header(name: string): string | undefined
+}
+
+/**
+ * Identity port: turns a request into the `Actor` who made it, or throws `HttpError(401)` when
+ * the request carries no valid identity. It decides who the actor is and which role they claim;
+ * what the role may do stays with the rule core's human gates. Adapter: {@link demoHeaderIdentity}.
+ */
+export interface IdentityProvider {
+  actorOf(request: IdentitySource): Actor
+}
+
+/**
+ * The demo adapter: the role is the `x-demo-role` header (401 when missing or not a role) and the
+ * id is `x-demo-user`, or `demo-<role>` when absent. It trusts the header; use it only in demos.
+ */
+export const demoHeaderIdentity: IdentityProvider = { actorOf }
+
+export function actorOf(request: IdentitySource): Actor {
   const role = roleSchema.safeParse(request.header('x-demo-role'))
   if (!role.success) throw new HttpError(401, 'x-demo-role must name a demo role')
   return { id: request.header('x-demo-user') ?? `demo-${role.data}`, role: role.data }

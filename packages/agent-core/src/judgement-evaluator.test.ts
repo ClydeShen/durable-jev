@@ -1,4 +1,10 @@
-import { JevJudge, type Judge, type Judgement, ScriptedJudge } from '@durable-jev/model-providers'
+import {
+  JevJudge,
+  type Judge,
+  type JudgeAnswer,
+  type Judgement,
+  ScriptedJudge,
+} from '@durable-jev/model-providers'
 import { type CaseFacts, evaluateRuleGraph, type RuleDefinition } from '@durable-jev/rule-engine'
 import { describe, expect, it } from 'vitest'
 import { judgementEvaluator } from './judgement-evaluator.js'
@@ -41,6 +47,18 @@ const facts: CaseFacts = {
     ],
   },
 }
+
+const answerOf = (judgement: Judgement): JudgeAnswer => ({
+  questionId: inspection.ruleId,
+  promptVersion: 'r18-v1',
+  provider: 'structured-output',
+  modelId: 'test',
+  inputHash: 'test',
+  judgement,
+  raw: null,
+  usage: 'unknown',
+  durationMs: 0,
+})
 
 async function evaluateWith(rule: RuleDefinition, judge: Judge) {
   const graph = await evaluateRuleGraph(
@@ -200,6 +218,28 @@ describe('provider substitution through the same rule graph (offline)', () => {
         ),
     })
     expect(await evaluateWith(rule, judge)).toMatchObject([{ status: 'ERROR' }])
+  })
+
+  it('gives the same outcomes through any Judge that gives the same answers', async () => {
+    const judgement: Judgement = { kind: 'choice', choice: 'no_risk' }
+    const scripted = new ScriptedJudge([{ questionId: inspection.ruleId, judgement }])
+    const custom: Judge = { provider: 'structured-output', ask: async () => answerOf(judgement) }
+    expect(await evaluateWith(inspection, custom)).toEqual(await evaluateWith(inspection, scripted))
+  })
+
+  it('turns a Judge that throws, or answers with malformed output, into ERROR', async () => {
+    const throwing: Judge = {
+      provider: 'structured-output',
+      ask: async () => {
+        throw new Error('provider down')
+      },
+    }
+    const malformed: Judge = {
+      provider: 'structured-output',
+      ask: async () => answerOf({ unexpected: true } as unknown as Judgement),
+    }
+    expect(await evaluateWith(inspection, throwing)).toMatchObject([{ status: 'ERROR' }])
+    expect(await evaluateWith(inspection, malformed)).toMatchObject([{ status: 'ERROR' }])
   })
 
   it.each<Judgement>([

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { fromMaterialRule, validateRuleSet } from '@durable-jev/rule-engine'
+import { type RuleConstraints, ruleSetInput, validateRuleSet } from '@durable-jev/rule-engine'
 import type { DomainDefinition } from './define-domain.js'
 import { type DomainIssue, issueAt } from './domain-issue.js'
 
@@ -12,21 +12,6 @@ function isObject(value: unknown): value is JsonObject {
 
 function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, 'utf8'))
-}
-
-/** Reads the rule pack of a domain the way the rule core does, in contract shape. */
-function ruleSetDocument(definition: DomainDefinition, rules: unknown): unknown {
-  if (!isObject(rules)) return rules
-  const { classification, rootScope } = definition.vocabulary
-  const selection = isObject(rules.selection)
-    ? { selection: { ...classification, ...rules.selection } }
-    : {}
-  return {
-    rootScope,
-    ...rules,
-    ...(Array.isArray(rules.rules) ? { rules: rules.rules.map(fromMaterialRule) } : {}),
-    ...selection,
-  }
 }
 
 function unreadable(file: string, error: unknown): DomainIssue[] {
@@ -64,26 +49,32 @@ export function rulePackIssues(definition: DomainDefinition): DomainIssue[] {
   const parameterNames =
     isObject(parameters) && isObject(parameters.parameters) ? parameters.parameters : {}
   const { vocabulary } = definition
-  const validation = validateRuleSet(ruleSetDocument(definition, rules), {
+  const constraints: RuleConstraints = {
+    rootScope: vocabulary.rootScope,
+    scopes: vocabulary.scopes,
+    agents: definition.agents.map((agent) => agent.id),
+    roles: vocabulary.roles,
+    invalidationTriggers: vocabulary.invalidationTriggers,
+    ...(vocabulary.classification ? { classification: vocabulary.classification } : {}),
+    ...(vocabulary.applicabilityDimensions
+      ? { applicabilityDimensions: vocabulary.applicabilityDimensions }
+      : {}),
+    ...(vocabulary.lookupTableCategories
+      ? { mixingCategories: vocabulary.lookupTableCategories }
+      : {}),
+    ...(vocabulary.requiresApplicability
+      ? { requiresApplicability: vocabulary.requiresApplicability }
+      : {}),
+  }
+  const validation = validateRuleSet(ruleSetInput(rules, constraints), {
     policyParameters: new Set(Object.keys(parameterNames)),
-    evaluatorRefs: new Set(definition.evaluators.map((evaluator) => evaluator.id)),
-    constraints: {
-      rootScope: vocabulary.rootScope,
-      scopes: vocabulary.scopes,
-      agents: definition.agents.map((agent) => agent.id),
-      roles: vocabulary.roles,
-      invalidationTriggers: vocabulary.invalidationTriggers,
-      ...(vocabulary.classification ? { classification: vocabulary.classification } : {}),
-      ...(vocabulary.applicabilityDimensions
-        ? { applicabilityDimensions: vocabulary.applicabilityDimensions }
-        : {}),
-      ...(vocabulary.lookupTableCategories
-        ? { mixingCategories: vocabulary.lookupTableCategories }
-        : {}),
-      ...(vocabulary.requiresApplicability
-        ? { requiresApplicability: vocabulary.requiresApplicability }
-        : {}),
-    },
+    evaluatorRefs: new Set(
+      definition.evaluators.flatMap((evaluator) => [
+        evaluator.id,
+        ...(evaluator.materialRefs ?? []),
+      ]),
+    ),
+    constraints,
   })
   return validation.issues.map((issue) => ({
     ...issueAt(

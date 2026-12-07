@@ -74,6 +74,55 @@ describe('validateDomain on seeded unknown references', () => {
     ])
   })
 
+  it('accepts a code rule whose ref is an alias of a declared evaluator', () => {
+    const aliased = {
+      ...minimal,
+      evaluators: [{ ...minimal.evaluators[0], materialRefs: ['ledger-lookup-v1'] }],
+    }
+    const changed = withMaterials((directory) =>
+      editJson(join(directory, 'rules.json'), (document) => {
+        const rules = document.rules as { evaluation?: { ref: string } }[]
+        for (const rule of rules)
+          if (rule.evaluation?.ref === 'ledger-lookup') rule.evaluation.ref = 'ledger-lookup-v1'
+      }),
+    )
+    expect(
+      issuesOf({ ...aliased, materialsDirectory: changed.materialsDirectory } as DomainDefinition),
+    ).toEqual([])
+  })
+
+  it('lists ids and aliases as valid values for an unknown ref', () => {
+    const aliased = {
+      ...minimal,
+      evaluators: [{ ...minimal.evaluators[0], id: 'ledger-search', materialRefs: ['R29'] }],
+    }
+    expect(issuesOf(aliased as DomainDefinition)).toEqual([
+      expect.objectContaining({ code: 'UNKNOWN_EVALUATOR', validValues: ['ledger-search', 'R29'] }),
+    ])
+  })
+
+  it('reports an alias that collides with another evaluator id', () => {
+    const other = { ...minimal.evaluators[0], id: 'audit-trail', materialRefs: ['ledger-lookup'] }
+    const changed = { ...minimal, evaluators: [minimal.evaluators[0], other] }
+    expect(issuesOf(changed as DomainDefinition)).toEqual([
+      {
+        code: 'DUPLICATE_ID',
+        contractType: 'EvaluatorDefinition',
+        path: 'evaluators[1].materialRefs',
+        message:
+          'alias ledger-lookup of evaluator audit-trail is already an id or alias of evaluator ledger-lookup',
+      },
+    ])
+  })
+
+  it('reports an alias shared by two evaluators', () => {
+    const first = { ...minimal.evaluators[0], materialRefs: ['R29'] }
+    const second = { ...minimal.evaluators[0], id: 'audit-trail', materialRefs: ['R29'] }
+    expect(issuesOf({ ...minimal, evaluators: [first, second] } as DomainDefinition)).toEqual([
+      expect.objectContaining({ code: 'DUPLICATE_ID', path: 'evaluators[1].materialRefs' }),
+    ])
+  })
+
   it('reports an agent that uses a tool nobody declared', () => {
     const [intake, review] = minimal.agents
     const changed = { ...minimal, agents: [{ ...intake, tools: ['read-claim-note'] }, review] }
