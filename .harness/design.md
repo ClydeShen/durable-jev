@@ -34,7 +34,7 @@ apps/
                             destination-compliance (extension demo) R41 + DEST-* extension rules
   web/                    Console and demo controls; depends only on `agent-api`
 packages/
-  agent-api/              The published HTTP API of the agents and the coordinator: wire types only, no runtime code; the coordinator builds its responses against it
+  agent-api/              The published HTTP API of the agents and the coordinator, declared once as zod schemas and endpoint data: the wire types are inferred from them, `openapi.json` is generated from them (`pnpm agent-api:openapi`, drift-tested), and the coordinator test parses its real responses against them; depends on `zod` only, no rule-core package or domain
   contracts/              Zod contracts: generic BusinessCase, identities, scopes, statuses and human tasks; no domain types
   domain-contract/        The only rule-core package a domain imports: defineDomain, defineTool, defineInvestigation, validateDomain, the guide and the API snapshot
   rule-engine/            Pure functions: validation, combinators, evaluation, invalidation, the extension rule index
