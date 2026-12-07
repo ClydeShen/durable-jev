@@ -1,0 +1,149 @@
+{
+  "description": "Classifies the _Avoid_ entries of the glossaries that scripts/check-vocabulary.mjs does not machine-check, the excluded paths and the file-specific exceptions. Every entry needs a reason.",
+  "reviewOnly": {
+    "core:shared execution path": "qualified: only retired as the name of the rule core",
+    "core:requirements": "qualified: ordinary English outside the policy text",
+    "core:ruleset": "qualified: retired only as the general name for a rule pack",
+    "core:durable jev agent": "qualified: historical label, still the name of the original product",
+    "core:dashboard": "qualified: ordinary English outside the Console name",
+    "core:case data": "qualified: retired only as the name for Facts",
+    "core:function": "qualified: ordinary programming word",
+    "core:judgement kind": "qualified: retired only for the general idea of an evaluation kind",
+    "core:matrix": "qualified: ordinary English and test matrices",
+    "core:evaluator": "qualified: legitimate for evaluator code that implements an evaluation kind",
+    "core:approval": "qualified: ordinary English; a human gate may still be an approval",
+    "core:semantic judge": "qualified: retired only as the general name for a Judge",
+    "core:approval result": "qualified: retired only as the general name for a Decision",
+    "core:claim": "qualified: ordinary English and the motor-insurance domain term",
+    "core:settlement": "qualified: ordinary English and a domain word",
+    "core:llm judge": "qualified: retired only as a noun for the judgement",
+    "logistics:shipment": "qualified: the policy text itself uses it as a synonym for order",
+    "logistics:dispatch": "qualified: retired only as the name of the release step",
+    "logistics:released": "qualified: retired only as the state name",
+    "logistics:completed": "qualified: ordinary English outside logistics wording",
+    "core:engine": "ordinary English and the rule-engine package name",
+    "core:framework": "ordinary English for third-party frameworks",
+    "core:mod": "ordinary English and the modulo operator",
+    "core:plugin": "third-party tool plugins (Biome, Vite) are legitimate; \"plugin API\" and \"domain pack\" stay checked",
+    "core:spec": "ordinary English and the name of .harness/spec.md",
+    "core:fixtures": "test fixtures are ordinary test vocabulary",
+    "core:test data": "ordinary test vocabulary",
+    "core:helper": "ordinary English for small utility code",
+    "core:assistant": "the LLM chat role name",
+    "core:payload": "ordinary transport vocabulary (message payload)",
+    "core:action": "ordinary English and UI/event vocabulary",
+    "core:ui": "ordinary abbreviation; Console names only the domain-agnostic interface",
+    "core:model provider": "names the model-providers package of LLM clients, which is not a Judge",
+    "core:decision": "Decision is itself a term; the avoided pairing is with Judgement only",
+    "core:judgement": "Judgement is itself a term; the avoided pairing is with Decision only",
+    "core:order": "ordinary English and the logistics term for its case",
+    "core:job": "ordinary English (background job)",
+    "core:dispatch": "ordinary English and a logistics word",
+    "core:release": "ordinary English (software release) and a logistics word",
+    "core:todo": "code TODO markers and ordinary English",
+    "core:ticket": "ordinary English"
+  },
+  "exclude": [
+    {
+      "pattern": "docs/archive/**",
+      "reason": "frozen archives keep the vocabulary of their time"
+    },
+    {
+      "pattern": "docs/baseline.md",
+      "reason": "frozen restoration instructions"
+    },
+    {
+      "pattern": "docs/demo-checkpoint.md",
+      "reason": "frozen restoration instructions"
+    },
+    {
+      "pattern": "docs/research/**",
+      "reason": "third-party names and quotations"
+    },
+    {
+      "pattern": "eval/materials/**",
+      "reason": "protected materials keep the old format by owner decision"
+    },
+    {
+      "pattern": ".harness/prd.md",
+      "reason": "protected product requirements"
+    },
+    {
+      "pattern": ".harness/*.jsonl",
+      "reason": "progress records and logs"
+    },
+    {
+      "pattern": "**/*-evidence.json",
+      "reason": "frozen evidence"
+    },
+    {
+      "pattern": ".agents/**",
+      "reason": "installed delivery-agent skills"
+    },
+    {
+      "pattern": ".claude/skills/**",
+      "reason": "installed delivery-agent skills"
+    },
+    {
+      "pattern": "**/node_modules/**",
+      "reason": "third-party code"
+    },
+    {
+      "pattern": "**/dist/**",
+      "reason": "build output"
+    },
+    {
+      "pattern": "pnpm-lock.yaml",
+      "reason": "generated lockfile"
+    },
+    {
+      "pattern": "skills-lock.json",
+      "reason": "installed-skill lock, third-party names"
+    },
+    {
+      "pattern": "lint/vocabulary.json",
+      "reason": "this configuration quotes the retired terms"
+    },
+    {
+      "pattern": "packages/rule-engine/src/material-format*.ts",
+      "reason": "names the old material format deliberately"
+    }
+  ],
+  "exceptions": [
+    {
+      "file": "docs/adr/0001-agent-means-rule-service.md",
+      "term": "rule service",
+      "reason": "the ADR is titled and argues \"rule service\"; it cites it as the industry meaning"
+    },
+    {
+      "file": "docs/agent-architecture.md",
+      "term": "rule service",
+      "reason": "the Agent definition and ADR 0001 define an agent as a \"durable rule service\""
+    },
+    {
+      "file": ".harness/design.md",
+      "term": "rule service",
+      "reason": "the Agent definition and ADR 0001 define an agent as a \"durable rule service\""
+    },
+    {
+      "file": ".harness/README.md",
+      "term": "rule service",
+      "reason": "links ADR 0001 by its title"
+    },
+    {
+      "file": ".harness/spec.md",
+      "term": "rule service",
+      "reason": "the Agent definition and ADR 0001 define an agent as a \"durable rule service\""
+    },
+    {
+      "file": ".harness/spec.md",
+      "term": "investigation agent",
+      "reason": "protected spec text from before the glossary; owner-only file"
+    },
+    {
+      "file": ".harness/spec.md",
+      "term": "domain agent",
+      "reason": "protected spec section title from before the glossary; owner-only file"
+    }
+  ]
+}
