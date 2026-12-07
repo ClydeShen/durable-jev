@@ -7,17 +7,16 @@ Every phase ends with something to demonstrate. The end of P2 gives an end-to-en
 
 ## Current execution order
 
-Use M1–M4 in [workflow-progress.md](../docs/workflow-progress.md) for milestone status and
-[branch-strategy.md](../docs/branch-strategy.md) for archive scope/policy. P0–P8 and task IDs below
+Use M1–M5 in [workflow-progress.md](../docs/workflow-progress.md) for milestone status and
+[branch-strategy.md](../docs/branch-strategy.md) for archive scope/policy. P0–P9 and task IDs below
 are stable delivery references; historical W labels identify evidence slices, not new milestones.
 
-Baseline cleanup is complete. Primary work verifies policy replacement, configurable decision
-providers, A2A operation/configuration and durable robustness, followed by bounded independent
-validation and motor-insurance policy replacement. Cost/authoring benchmarks are secondary
-under spec section 9; missing benchmark results do not by themselves block primary acceptance.
-Optional cross-domain A2A follows insurance. Detailed protocols and findings are linked from the
-progress index; do not infer whole-flow Pi integration or measured savings from completion marks.
-Live authorization belongs to spec section 17, consumed requests to `jev-allowance.jsonl`.
+Baseline cleanup is complete. Current work is P9: the durable agent rule core and its industry
+domains (direction in spec section 18). P9 replaces the earlier M1–M4 plan; the P7 and P8 tasks
+that served it are cancelled or folded there. Optional cross-domain A2A follows the insurance
+domain. Verification is in [verification-plan.md](../docs/verification-plan.md). Do not infer
+whole-flow Pi integration or measured savings from completion marks. Live authorization belongs
+to spec section 17, consumed requests to `jev-allowance.jsonl`.
 
 ## P0 Skeleton and technical spikes (PRD M0)
 
@@ -109,24 +108,24 @@ Live authorization belongs to spec section 17, consumed requests to `jev-allowan
 | Status | ID | Task | Done when | Depends on |
 |---|---|---|---|---|
 | [x] | T7.0 | Switch to live tuning: once the whole chain runs scripted, tune Jev's question wording, label descriptions, thresholds and the authoring agent's prompt on the development set; record measures before and after; the blind set takes no part | A tuning record; questions and threshold versions frozen before the blind test (3 rounds, see `docs/archive/tuning-log.md`; CUST-MEDI-5 became a human step, live replay 8/8, screening misses nothing; the blind set is not built) | T3.6, T4.3, T3.8 |
-| [ ] | T7.1 | Optional B1 Jev vs structured-output performance | Report macro-F1, cost, p95 | T4.2 |
-| [~] | T7.2 | Secondary B2 fixed workflow vs investigation helper | W2 supplies scripted strategy/checkpoint controls; live-model completion/invalid-call rates and a reviewed comparison remain open | T3.6, T4.6 |
+| [-] | T7.1 | Optional B1 Jev vs structured-output performance | Cancelled: no cost or provider comparison experiments (spec §18) | T4.2 |
+| [-] | T7.2 | Secondary B2 fixed workflow vs investigation helper | Cancelled: no cost comparison experiments; the W2 scripted strategy/checkpoint controls stay as archived evidence | T3.6, T4.6 |
 | [x] | T7.3 | B3 in-memory vs Pi Durable | Recovery success rate, repeated side effects (F01–F03 exit for real (137) in a child process and recover from the same file; F06 does not apply, as the console polls snapshots) | T5.3 |
-| [ ] | T7.4 | Optional B4 native vs A2A performance | Overhead and swap test | T5.2 |
-| [ ] | T7.6 | Secondary B7 Durable Jev Agent cost: share of hand-written code, share of rules carried by Jev and the authoring agent, time of a live policy change, cost per rule, selection accuracy and miss rate, Jev's share of the extension rules; with a map of the rule boundaries | Measured costs and all outcome categories reported, including wrong releases; zero wrong releases is a target, not a required finding | T3.1, T4.3, T8.4 |
+| [-] | T7.4 | Optional B4 native vs A2A performance | Cancelled: no cost comparison experiments; native/A2A parity stays under T5.2 and T9.2 | T5.2 |
+| [-] | T7.6 | Cancelled (no cost comparison experiments). Was: secondary B7 Durable Jev Agent cost: share of hand-written code, share of rules carried by Jev and the authoring agent, time of a live policy change, cost per rule, selection accuracy and miss rate, Jev's share of the extension rules; with a map of the rule boundaries | Measured costs and all outcome categories reported, including wrong releases; zero wrong releases is a target, not a required finding | T3.1, T4.3, T8.4 |
 | [x] | T7.7 | `docs/agent-architecture.md` (for a technical CEO) | Each section links to implementation and evidence (written on scripted evidence first; live measures added when available) | T5.2a, T6.3a |
-| [~] | T7.5 | `docs/demo-guide.md`, `docs/report.md`: H1–H5 and the Durable Jev Agent conclusions, component recommendations | Every hypothesis has evidence (`docs/demo-guide.md` written; `docs/report.md` waits for reviewed primary capability evidence) | T8.5, T8.8, T8.9, T8.6 |
-| [x] | T7.8 | Record the existing reuse boundary before generalization; reproducible schema probes and source hashes | `pnpm eval:portability` records fixed owners/scopes/roles/invalidation dimensions and discarded applicability keys; source audit and limits in `docs/evaluation-plan.md` (not migration or execution evidence) | T7.7 |
-| [~] | T7.9 | Secondary logistics authoring comparison and cost records | Owner-approved P1-P3 characterized in both activation modes; P2/P3 add 24 gate observations and synthetic authoring rehearsals. Independent generation/review costs, blind evaluation and other change families remain open | T7.8 |
+| [~] | T7.5 | `docs/demo-guide.md`, `docs/report.md`: H1–H5 and the agent conclusions, component recommendations | Every hypothesis has evidence (`docs/demo-guide.md` written; `docs/report.md` waits for reviewed primary capability evidence) | T9.2, T9.3, T9.4 |
+| [x] | T7.8 | Record the existing reuse boundary before generalization; reproducible schema probes and source hashes | `pnpm eval:portability` records fixed owners/scopes/roles/invalidation dimensions and discarded applicability keys; source audit and limits in `docs/archive/evaluation-plan.md` (not migration or execution evidence) | T7.7 |
+| [-] | T7.9 | Cancelled (no cost comparison experiments, no blind evaluation); evidence stays in `docs/archive/`. Was: secondary logistics authoring comparison and cost records | Owner-approved P1-P3 characterized in both activation modes; P2/P3 add 24 gate observations and synthetic authoring rehearsals. Independent generation/review costs, blind evaluation and other change families remain open | T7.8 |
 
 The first measured change experiment after baseline freeze is logistics policy adaptation. No
 specific incumbent engine has been nominated. Motor insurance claims are the selected second
-domain, to follow the logistics experiment with a bounded synthetic policy pack. Any synthetic
+domain, to follow the logistics experiment with a bounded synthetic rule pack. Any synthetic
 rewrite baseline remains to be agreed; neither experiment establishes enterprise migration cost.
+(Superseded by P9: the insurance domain is T9.4.)
 
-The goal is evidence about durable-agent capabilities, development effort, suitability and limits,
-not product delivery. Preserve failures as research findings; do not automatically turn coupling
-or missing capabilities into a generalization or productionization backlog.
+The earlier goal of cost and effort evidence is withdrawn (spec section 18). Preserve failures
+as research findings.
 
 ## P8 Baseline cleanup and domain experiments
 
@@ -140,20 +139,33 @@ Keep implementation slices small and preserve the current folder structure and c
 | [x] | T8.2 | Extract the smallest shared rule/fact contracts | Domain-owned vocabulary, constraints, facts and classifier configuration; legacy materials and scope keys preserved; generic record contract and logistics regression tests pass | T8.1 |
 | [x] | T8.3 | Align domain-agent runtime, durable ownership and A2A boundaries | Domain-validated CaseStore/CaseRuntime and native/A2A payloads; explicit SQLite/Pi/domain/transport ownership in `docs/baseline.md`; legacy stores resume; no new engine or package | T8.2 |
 | [x] | T8.4 | Freeze the experimental baseline | Original freeze `baseline-2026-10-24` remains at `25c7dbb`; current recovery `baseline-2026-10-24-r2` / `backup/baseline-2026-10-24-r2` aligns documentation only. Source/material baseline and cost boundary are unchanged. 157 tests, zero clones, replay/faults and native/A2A/browser regressions pass | T8.3 |
-| [~] | T8.5 | Verify logistics policy/engine contract and replacement | Reviewed boundary, P1/P2/P3 behavior and both activation modes; unsupported changes reported; costs secondary | T8.4 |
-| [ ] | T8.6 | Run the bounded motor-insurance claims experiment | Domain materials and necessary special logic use the shared agent execution path; complete post-baseline diff and limits reported; effort secondary | T8.5, T8.8 |
-| [ ] | T8.7 | Optional logistics vehicle-insurance collaboration over A2A | A bounded cross-domain task uses the same agent contracts without merging the two business models | T8.6 |
-| [~] | T8.8 | Verify configurable decision providers and A2A operation/configuration | Compatible provider substitution with Jev, validated outputs/failures, agent discovery/profile/task contracts and bounded recovery evidence | T8.4 |
-| [ ] | T8.9 | Independently validate bounded engine capabilities | Frozen candidate, independently held reviewed cases, failure/uncertainty outcomes and limits | T8.5, T8.8 |
+| [-] | T8.5 | Verify logistics policy/engine contract and replacement | Folded into P9: the logistics domain behavior parity of T9.2 | T8.4 |
+| [-] | T8.6 | Run the bounded motor-insurance claims experiment | Replaced by T9.4, the insurance domain on the domain contract | T8.5, T8.8 |
+| [ ] | T8.7 | Optional logistics vehicle-insurance collaboration over A2A | A bounded cross-domain task uses the same agent contracts without merging the two business models; domains stay self-contained and meet only through A2A | T9.4 |
+| [-] | T8.8 | Verify configurable decision providers and A2A operation/configuration | Folded into P9: judge and ports in T9.1, LLM judge in T9.3 | T8.4 |
+| [-] | T8.9 | Independently validate bounded engine capabilities | Cancelled: no independent blind evaluation (spec §18) | T8.5, T8.8 |
 
-Pre-baseline cleanup is preparation, excluded from policy-change and domain-migration cost
-measurements. Any further adaptation required after freeze is measured. Do not reset the baseline
-after seeing a costly change to erase that cost.
+Pre-baseline cleanup is preparation. The frozen baseline refs stay as they are.
 
-Existing open work stays relevant: T3.2a/T7.2 distinguish actual agent decisions from fixed
-orchestration. T8.8/T8.9 verify model/A2A contracts and robustness; optional T7.1/T7.4 benchmark
-provider/transport performance. T7.5 synthesizes demonstrated behavior; secondary cost studies
-remain open without becoming prerequisites for those core capability findings. Recheck the actual Pi Durable coverage
+Existing open work stays relevant: T3.2a distinguishes actual agent decisions from fixed
+orchestration. T7.5 synthesizes demonstrated behavior. Recheck the actual Pi Durable coverage
 behind T4.7/T7.3 instead of silently extending their historical completion claims. T6.2/T6.3/T6.3a
 should expose evidence needed by the demo; T5.5 and T6.4 are lower priority unless that evidence
 needs them. Do not expand the console or build SSE merely to close every old roadmap row.
+
+## P9 Durable agent rule core and domains
+
+Direction and constraints are in spec section 18, vocabulary in [GLOSSARY.md](../GLOSSARY.md),
+checks in [verification-plan.md](../docs/verification-plan.md). Each task ends in one archive
+branch named in [branch-strategy.md](../docs/branch-strategy.md). Folder structure, boundary
+rules and naming conventions are part of the task scope below.
+
+| Status | ID | Task | Done when | Depends on |
+|---|---|---|---|---|
+| [ ] | T9.1 | M1 domain contract: new package `domain-contract` (`@durable-jev/domain-contract`: `defineDomain`, `defineEvaluator`, `defineTool`, `validateDomain`, typed contract) with `guide.md` (at most 400 lines), `domains/AGENTS.md` (at most 20 lines), `pnpm domain:check <id>`, a generated API snapshot and drift tests (snapshot, guide coverage of every extension point and evaluation kind, `validateDomain` fed seeded invalid domains); a vocabulary check in `pnpm check`; ports (persistence, durable execution, judge, transport, identity); renames `SemanticJudge` → `Judge`, `semantic` → `judgement`, `decisionTable` → `lookupTable`, rule field `evaluator` → `evaluation`; generic names for logistics-worded case storage (`shipment_json`, `dispatched_at` → completion); the published API contract the console depends on instead of rule-core packages (`apps/web` imports no rule-core package; domain presentation is declared data); dependency-cruiser boundary rules; A2A Agent Card and `GET /agent/summary` report domain, domain version, rule packs and evaluation kinds | Drift and vocabulary checks pass; seeded invalid domains are reported exactly (contract type, rule id, valid values); boundary rules hold; judge and transport substitution with validated outputs and failures keep the folded T8.8 evidence | T8.4 |
+| [ ] | T9.2 | M2 logistics domain: move `packages/logistics` and `eval/materials` into `domains/logistics` (`@durable-jev/domain-logistics`; `src/evaluators/<id>.ts`, `src/tools/<id>.ts`, `src/agents/`, `materials/`), moving materials without content edits; move its glossary from `packages/logistics/GLOSSARY.md` and extend `docs:check` to `domains/*/GLOSSARY.md`; rename the completion step (`dispatchCase` → `releaseOrder`, `DispatchResult` → `ReleaseResult`; the role `dispatcher` and the state `dispatched` stay) and the case type `Shipment` → `Order`; move logistics presentation (order form, summary fields, labels) into declarations of the domain; the owner updates the materials lock, `.claude/settings.json` deny paths and `CODEOWNERS` | Replay 8/8, faults F01–F18, native/A2A and browser behavior unchanged (folded T8.5: logistics behavior and both activation modes); the rule core has no logistics import; `pnpm domain:check logistics` passes | T9.1 |
+| [ ] | T9.3 | M3 LLM judgement: LLM judge and judge capability declaration; rule status, rationale, citations and confidence; uncertain answers wait for a human decision, malformed output becomes ERROR; uses the existing provider stack | Scripted tests and fault cases pass; no real model calls without the owner's separate authorization (spec section 17) | T9.1 |
+| [ ] | T9.4 | M4 insurance domain: `domains/insurance` (`@durable-jev/domain-insurance`, same shape as logistics, its own glossary and case prefix) built on the domain contract, replacing T8.6 | The AI-nativeness acceptance test in [verification-plan.md](../docs/verification-plan.md) passes; rule-core changes it needed are recorded as domain-contract defects; `pnpm domain:check insurance` passes | T9.2, T9.3 |
+| [ ] | T9.5 | M5 cloud mapping: `docs/cloud-mapping.md` mapping every component to AWS and Azure (many-to-many, vendor-managed services preferred, custom parts marked, each service's status with source and verification date, design changes a migration forces) and `infra/terraform/{aws,azure}` capability modules with pinned providers; research evidence exists in `docs/research/` (herdr.md, aws-durable-agent.md, azure-durable-agent.md) | Every component mapped with sources; `terraform validate` passes; nothing is applied; unverified resources are marked | T9.1 |
+
+Optional after T9.4: T8.7, logistics–insurance collaboration over A2A.

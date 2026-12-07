@@ -1,5 +1,7 @@
 # Logistics P1: threshold policy change
 
+Status: archived evidence. Scope: the recorded study only.
+
 Status: scripted characterization of the approved P1 mutation. Shared method and mutation definitions
 are in [evaluation-plan.md](evaluation-plan.md). Results use synthetic development fixtures;
 authoring/review costs and independent business acceptance remain incomplete.
@@ -79,7 +81,7 @@ protected material, UI or package hierarchy changed. CI and knip register the ne
 | Old NZD 800 approved order re-evaluated | Prior approval remains passed | A new approval opens; the old approval is superseded |
 
 The relevant source path is `GraphState.inputsOf` in
-[evaluate-rule-graph.ts](../packages/rule-engine/src/evaluate-rule-graph.ts): human-gate
+[evaluate-rule-graph.ts](../../packages/rule-engine/src/evaluate-rule-graph.ts): human-gate
 applicability expressions and parameter values are not automatically included in that rule's
 input fingerprint. R35 has empty `inputPaths`; its threshold changes eligibility without changing
 the fingerprint unless the rule version changes. This explains why simply reloading a parameter

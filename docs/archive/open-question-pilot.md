@@ -1,5 +1,7 @@
 # Open-question investigation evidence
 
+Status: archived evidence. Scope: the recorded study only.
+
 This document owns the archived message-only pilot and the separate executable document-tool
 experiments. The pilot used three fresh delivery-agent conversations; the executable controls use
 authored direct/Pi strategies. All inputs are synthetic development material. Business review and
@@ -66,12 +68,12 @@ prior record; it does not demonstrate checkpoint recovery or autonomous invalida
 The OQ prompts describe proposed document requests, logger lookup and referrals; those operations
 are not implemented. Existing reroute `check_plan` also has a different signature from OQ-03.
 The separate document-read/draft adapters use the current contract in
-[design.md](../.harness/design.md#71-implemented-interface). None of these results establishes
+[design.md](../../.harness/design.md#71-implemented-interface). None of these results establishes
 model-selected tool execution, prompt-injection resistance or independent blind accuracy.
 
 ## Logistics document adapters and fixed control
 
-The [logistics adapter contract](../.harness/design.md#71-implemented-interface) defines current
+The [logistics adapter contract](../../.harness/design.md#71-implemented-interface) defines current
 case/document binding and draft persistence. This experiment composes those adapters without
 adding a browser route.
 
@@ -124,4 +126,4 @@ establish exhaustive parameter coverage or multi-tenant authentication.
 The process controls do not test arbitrary failure timing, OS kill signals or power loss.
 Human effort and delivery-agent costs are unknown. Experimental method and live-call rules are
 in [evaluation-plan.md](evaluation-plan.md); status and next work are maintained in the
-[progress index](workflow-progress.md) and [roadmap](../.harness/roadmap.md).
+[progress index](../workflow-progress.md) and [roadmap](../../.harness/roadmap.md).

@@ -37,6 +37,11 @@ lint → workspace-lint → typecheck → boundaries → architecture graph → 
 | Document inventory and local inline links/headings | `pnpm docs:check`; ownership and lifecycle in [.harness/README.md](../.harness/README.md) | Semantic accuracy and external URLs require review |
 | Vulnerable dependencies | `pnpm audit` (`pnpm security`) | — |
 
+Planned for M1, not yet enforced: a vocabulary check in `pnpm check` that fails when a retired
+term appears in current documents or source. [GLOSSARY.md](../GLOSSARY.md) owns the terms;
+third-party names such as `@vitejs/plugin-react` and Biome `plugins` are allowed, and frozen text
+(evidence, snapshots, archive, git history) is exempt.
+
 Run `mise install` once to get the pinned Node and gitleaks; without gitleaks the commit-time
 secret scan is skipped with a notice and CI still runs it.
 

@@ -1,5 +1,7 @@
 # Bounded live Jev semantic probe
 
+Status: archived evidence. Scope: the recorded probe only.
+
 Three real Jev requests succeeded on 2026-10-24. This is a hybrid integration probe of three
 previously used development inputs, not blind evaluation, independent policy generation or a
 fully live agent workflow. All other judgments remain scripted. NVIDIA was not invoked.
@@ -54,6 +56,6 @@ stops on the first error without retry and retains partial evidence and consumed
 Do not automatically rerun the archived batch. Prepare any later bounded selection against the
 current journal and the authorization limits in spec section 17.
 
-Recovery references are maintained in [branch-strategy.md](branch-strategy.md). The presenter
+Recovery references are maintained in [branch-strategy.md](../branch-strategy.md). The presenter
 script shows the committed report without network requests. Current work is tracked in
-[workflow-progress.md](workflow-progress.md); this frozen probe is not a running quota summary.
+[workflow-progress.md](../workflow-progress.md); this frozen probe is not a running quota summary.

@@ -1,8 +1,10 @@
 # Evaluation plan: configurable durable-agent rule engine
 
+Status: archived plan. Scope: the withdrawn evaluation plan; superseded by [verification-plan.md](../verification-plan.md).
+
 Status: experiment design and source audit, not a performance or cost result. The owner-approved
 experimental code/material baseline is frozen at `baseline-2026-10-24`; the current recovery
-`baseline-2026-10-24-r2` adds aligned documentation only. See [baseline.md](baseline.md).
+`baseline-2026-10-24-r2` adds aligned documentation only. See [baseline.md](../baseline.md).
 Evaluate logistics policy changes before motor insurance adaptation. There is
 no nominated incumbent engine; large real-world rule estates motivate the question, not a
 specific product comparison.
@@ -44,7 +46,7 @@ The frozen baseline records its accepted commit, material hashes and environment
 `docs/baseline-manifest.json`. Count all further adaptation, preparation, review and failed attempts
 required by each measured experiment. Do not move the baseline retrospectively to exclude costs.
 The documentation revision changes no implementation, materials or engineering configuration and
-does not reset that cost boundary. Continue on the active branch defined in [branch-strategy.md](branch-strategy.md).
+does not reset that cost boundary. Continue on the active branch defined in [branch-strategy.md](../branch-strategy.md).
 Historical pre-cleanup probes remain distinct from post-baseline characterization and blind results.
 The post-baseline characterization and full-flow recovery protocol are recorded in
 [policy-change-experiment.md](policy-change-experiment.md).
@@ -84,7 +86,7 @@ live authoring success, total implementation cost or production readiness.
 
 ## Baseline and source audit
 
-[baseline.md](baseline.md) owns the accepted structure and remaining coupling. Its manifest
+[baseline.md](../baseline.md) owns the accepted structure and remaining coupling. Its manifest
 records the frozen source/material boundary. The pre-cleanup audit remains in Git history;
 it is not a current implementation description.
 
@@ -127,7 +129,7 @@ measure a separately identified cumulative sequence; do not mix those costs.
 
 [P1 protocol and observations](policy-change-experiment.md),
 [P2/P3 protocol and observations](gate-change-experiment.md) and the
-[effort ledger](workflow-progress.md#effort-ledger) own experimental results and cost records.
+[effort ledger](../workflow-progress.md#effort-ledger) own experimental results and cost records.
 These are development characterizations; independent authoring/review and blind evidence remain open.
 
 ## Second domain: motor insurance claims
@@ -167,8 +169,8 @@ show that limitation instead of hiding it. This does not require a new applicati
 ### Adaptation boundary
 
 The frozen baseline already supplies domain-owned vocabulary, facts and validation through shared
-case/runtime/transport contracts. Use [baseline.md](baseline.md) for its accepted structure and
-[design.md](../.harness/design.md) for current interfaces. The insurance experiment must measure
+case/runtime/transport contracts. Use [baseline.md](../baseline.md) for its accepted structure and
+[design.md](../../.harness/design.md) for current interfaces. The insurance experiment must measure
 remaining domain adapters, application wiring, legacy DTO assumptions and any further shared-code
 changes. Pi checkpoints investigation; business transactions retain side-effect ownership.
 
@@ -277,7 +279,7 @@ not evidence of an LLM advantage. T7.2's reviewed live comparison and independen
 
 ## Live request procedure
 
-[Spec section 17](../.harness/spec.md#17-bounded-live-jev-authorization-2026-10-24) owns live Jev
+[Spec section 17](../../.harness/spec.md#17-bounded-live-jev-authorization-2026-10-24) owns live Jev
 authorization and per-step/total ceilings. `.harness/jev-allowance.jsonl` owns consumed reservations.
 [jev-probe.md](jev-probe.md) documents the guarded entrypoint and frozen probe evidence.
 

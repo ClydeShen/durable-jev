@@ -7,17 +7,17 @@ them. Numbers come from the current rule pack (`eval/materials/rules.json`) and 
 
 ## The idea in one paragraph
 
-A **Durable Jev Agent** is one business module packaged as a service: its rules are data (a rule
+An **agent** is one durable rule service: its rules are data (a rule
 graph), structured rules are evaluated as FEEL expressions, unstructured ones are questions to
 Jev, approvals and field work are human gates. Project SQLite persists business state and waiting;
-Pi Durable checkpoints the optional investigation helper. Modules talk over a common A2A contract.
+Pi Durable checkpoints the optional investigation. Agents talk over a common A2A contract.
 Instead of hand-coding thousands of rules into a
 rule engine and decision tables, a small team writes policy text, lets the authoring agent turn it
 into validated rule definitions, reviews the diff, and ships data. Code is kept for what code does
 best: one rule in 150 is code (R29, booking transport capacity).
 
 The frozen baseline shares validated case/runtime contracts across domains; logistics supplies
-its facts, vocabulary, tools and policy pack. See [baseline.md](baseline.md) for the exact shared
+its facts, vocabulary, tools and rule pack. See [baseline.md](baseline.md) for the exact shared
 boundary, recovery ownership, acceptance evidence and limits. This is capability research, not
 an established enterprise cost-saving or production-readiness claim.
 
@@ -27,7 +27,7 @@ an established enterprise cost-saving or production-readiness claim.
 |---|---|---|---|
 | Order coordination | Takes the order, aggregates every agent's verdict, release and dispatch | 7 (3 / 0 / 1 / 3 / 0) | Warehouse operator (loading), dispatcher |
 | Cargo assurance | Classification, controlled and cold-chain checks, documents, repack and retest | 16 (6 / 3 / 4 / 2 / 1 decision table) | Compliance and quality reviewers, warehouse operator |
-| Transport planning | Route, vehicle, carrier, transfer hubs, capacity booking; investigation helper when a carrier cancels | 9 (7 / 0 / 0 / 1 / 1 code) | Transport planner |
+| Transport planning | Route, vehicle, carrier, transfer hubs, capacity booking; investigation when a carrier cancels | 9 (7 / 0 / 0 / 1 / 1 code) | Transport planner |
 | Commercial control | Credit, quote, extra cost, customer contract terms | 44 (35 / 4 / 3 / 2 / 0) | Commercial manager |
 | Destination compliance *(added as the extension)* | Destination import requirements, commodity classification | 74 (48 / 25 / 0 / 1 / 0) | – |
 | **Total** | | **150 (99 / 32 / 8 / 9 / 2)** | 7 roles |
@@ -49,7 +49,7 @@ with the rules it depends on in other agents drawn as dashed boundary nodes.
                    │                                     ├─ human gates (approval chains, field work)
                    │                                     └─ code rules (only where code is better)
                    ├─ SQLite store: case, outcomes, human tasks, outbox events
-                   └─ investigation helper (optional, Pi Durable): proposes, never decides
+                   └─ investigation (optional, Pi Durable): proposes, never decides
 ```
 
 - **Unchanged eligible results are reused.** Every outcome carries an input fingerprint; unchanged
@@ -58,7 +58,7 @@ with the rules it depends on in other agents drawn as dashed boundary nodes.
   (`r2 (route, carrier, quote)` in LOG-004).
 - **Human work is part of the graph.** An approval chain of two or three roles, four-eyes,
   evidence requirements and expiry are rule configuration, not workflow code.
-- **The investigation helper** (transport planning) is the only part where a model chooses its
+- **The investigation** (transport planning) is the only part where a model chooses its
   next step. It can read, search and pre-check, and submit one proposal; a planner confirms it.
   Its limits are listed in [runtime-controls.md](runtime-controls.md).
 
@@ -70,7 +70,7 @@ with the rules it depends on in other agents drawn as dashed boundary nodes.
 - **The contract between agents is the rule graph and the business result**, nothing else: no
   shared database, no calls into each other's code. 9 rules depend on rules of another agent (22 dependencies in all); the
   overview draws these as edges (for example commercial → order coordination labelled "4").
-- **Peer collaboration in LOG-004:** transport's helper finds a replacement carrier → the planner
+- **Peer collaboration in LOG-004:** transport's investigation finds a replacement carrier → the planner
   confirms → the new revision invalidates cargo's compliance sign-off (two roles sign again) and
   triggers commercial's extra-cost approval, while customer checks are reused.
 - **Transport is swappable.** The same `AgentClient` interface runs over native HTTP or A2A (Agent
@@ -110,17 +110,17 @@ to human-gate applicability/parameters need an explicit rule-version bump to ret
 That can conservatively require another approval; policy-change experiments measure the outcome
 and work under both existing-case strategies rather than assume all changes are automatic.
 
-Policy-change protocols and results are in [policy-change-experiment.md](policy-change-experiment.md)
-and [gate-change-experiment.md](gate-change-experiment.md). Investigation controls are in
-[investigation-experiment.md](investigation-experiment.md) and
-[open-question-pilot.md](open-question-pilot.md). Current acceptance and remaining work belong to
+Policy-change protocols and results are in [policy-change-experiment.md](archive/policy-change-experiment.md)
+and [gate-change-experiment.md](archive/gate-change-experiment.md). Investigation controls are in
+[investigation-experiment.md](archive/investigation-experiment.md) and
+[open-question-pilot.md](archive/open-question-pilot.md). Current acceptance and remaining work belong to
 [workflow-progress.md](workflow-progress.md); this walkthrough does not maintain result counts.
 
 ## Reliability
 
 `pnpm faults` runs 18 failure scenarios: crashes mid-investigation, after a write and while a
 human approval is open (real process exits, then recovery from the same files), retried A2A
-requests, model timeouts, prompt injection in a document, a looping helper, unauthorised, expired
+requests, model timeouts, prompt injection in a document, a looping investigation, unauthorised, expired
 and late approvals, missing evidence, concurrent confirmations, broken rule configuration, a
 failing cargo item and a release racing a new revision. All hold except F06, which does not apply
 yet (the console polls snapshots; there is no SSE).
@@ -134,11 +134,10 @@ live model quality, application-level provider configuration or cache invalidati
 change. Providers without probability distributions do not supply Jev-equivalent multi-label
 behavior; compatible capabilities must be checked when wiring a configurable provider.
 
-- Live runs: all 8 demo cases replay with live Jev and the live investigation helper, three runs
-  in a row, and screening has no missed rule; see [tuning-log.md](archive/tuning-log.md). These are
-  development-set numbers; there is no blind set yet, and the benchmarks (Jev vs structured
-  output, fixed workflow vs helper, native vs A2A, cost per rule) are still to run.
+- Live runs: all 8 demo cases replay with live Jev and the live investigation, three runs in a
+  row, and screening has no missed rule; see [tuning-log.md](archive/tuning-log.md). These are
+  development-set numbers. Blind evaluation and cost comparisons are withdrawn (spec section 18).
 - Draft materials: the screening samples' expected groups and the Schedule G and H recordings need a
   reviewer.
-- Trace propagation across agents and a restart cap for the helper are open (see
+- Trace propagation across agents and a restart cap for the investigation are open (see
   [runtime-controls.md](runtime-controls.md)).

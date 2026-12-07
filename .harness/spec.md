@@ -33,7 +33,10 @@ any conflict.
   owner agreements; protected files retain their existing restrictions.
 - `docs/`: documents for the user (getting started, demo guide, runtime controls, M0 findings, final
   report).
-- `eval/`: test materials, answer keys, fault scenarios, benchmark runner.
+- `eval/`: test materials, fault scenarios, replay runner. Protected materials move to
+  `domains/logistics/materials` in milestone M2 without content edits (owner decision, section 18);
+  the owner runs `pnpm materials:lock` and updates the `.claude/settings.json` deny paths and
+  `CODEOWNERS`.
 
 ## 3. The runtime harness is a design thread
 
@@ -77,128 +80,114 @@ checks the interface shape and records that honestly in `docs/archive/m0-finding
   2026-10-21; with `MODEL_MODE=scripted` the scripted models (pi-ai faux provider) are still used.
 - No other LLM besides Jev and NVIDIA.
 
-## 8. Core concept: the Durable Jev Agent (2026-10-21)
+## 8. Core concept: the durable agent (2026-10-21, redirected 2026-12-07)
 
-The primary goal is a rule engine composed of durable domain agents, with policies isolated from
-shared execution through a validated, versioned policy/domain contract. Decision providers such
-as Jev are configurable through explicit interfaces. A2A standardizes agent discovery, capabilities,
-task exchange and configuration. The POC evaluates policy replacement, model substitution and
-execution robustness on synthetic logistics and bounded motor-insurance cases.
+The primary goal is a rule core that is industry-agnostic, with each industry supplied as a domain.
+A domain's policy, rule packs, facts, evaluators, tools, roles and agents are validated against the
+domain contract. Judges such as Jev are configurable through explicit interfaces. A2A standardizes
+agent discovery, capabilities, task exchange and configuration. Vocabulary is owned by
+[GLOSSARY.md](../GLOSSARY.md); the direction is in section 18. "Durable Jev Agent" is only a
+historical label and does not restrict the judge interface to Jev. Current Pi/SQLite ownership is
+stated in section 12, not inferred from the label.
 
-Development/code-effort savings are a secondary measurement. They are recorded where observable
-but do not gate acceptance of the primary capabilities. Existing cost records, unknown values
-and the frozen baseline boundary remain valid.
-"Durable Jev Agent" remains the project's historical label; it does not restrict the provider
-interface to Jev. Current Pi/SQLite ownership is stated in section 12, not inferred from the label.
-
-- One business module = one Durable Jev Agent: a rule graph (declarative configuration:
-  dependencies, applicability, state, invalidation) + leaf evaluators + human gates + Pi Durable
-  persistence, exposed as an A2A agent.
+- One agent belongs to one domain: a rule graph (declarative configuration: dependencies,
+  applicability, state, invalidation) + evaluators + human gates + durable persistence, exposed as
+  an A2A agent.
 - Optional rule authoring (a generative model) writes the rules from the policy text: the rule
-  graph, the expressions of structured rules, Jev's questions for unstructured rules; they take
+  graph, the expressions of structured rules, Jev's questions for judgement rules; they take
   effect after human review. When authoring is used, the path is policy text → generation → review
-  → replay. Reviewed direct rule-data changes also satisfy policy-replacement experiments.
-- At run time: Jev answers the unstructured rules (descriptions, notes, documents, customer
+  → replay. Reviewed direct rule-data changes are equivalent.
+- At run time: judges answer the judgement rules (descriptions, notes, documents, customer
   instructions); structured rules (weights, times, amounts, matrices) deterministically run the
   expressions the authoring agent generated, doing what code does best.
 - Grounds: in the probe of 2026-10-21, writing structured rules directly as Jev Noul questions got
   4 of 12 cases consistently wrong, all of them wrong releases (overload, over credit, temperature
   excursion, forbidden mixing).
-- Each module owns its human tasks; the coordinator only aggregates the modules' states and runs
-  the final release transaction.
-- The investigation helper (a generative model + Pi Durable, an optional part inside an agent) is
-  used only when the rules cannot reach a result and evidence or an alternative must be found.
-  "Agent" means a Durable Jev Agent only.
-- The agents: order coordination, cargo assurance, transport planning, commercial control, plus the
-  destination compliance agent for the extension demo. They collaborate in three ways: dispatch and
-  aggregation, peer requests, change notifications.
+- Each agent owns its human tasks; the coordinator only aggregates the agents' states and runs
+  the final completion transaction.
+- An investigation (a generative model + Pi Durable, an optional part inside an agent) is used
+  only when the rules cannot reach a result and evidence or an alternative must be found.
+- The logistics agents: order coordination, cargo assurance, transport planning, commercial
+  control, plus the destination compliance agent for the extension demo. They collaborate in three
+  ways: dispatch and aggregation, peer requests, change notifications.
 - The console has an overview: zoomed out to agent level, it shows each agent's basics and their
   relations at a glance; the same graph form zooms in to an agent's own rule flow.
 - `docs/agent-architecture.md`, for a technical CEO: the agents and their responsibilities,
   collaboration patterns, how to extend, maintenance and operations, known limits.
-- Secondary measures for the CEO: the share of hand-written code; the share of rules
-  Jev carries at run time and the share the authoring agent generated; the time one policy change
-  takes; the cost of implementing one rule. Small-sample unit costs do not establish enterprise-scale
-  savings. Wrong releases and other validation failures are primary robustness findings;
-  zero wrong releases is a target, not a result to manufacture.
+- Wrong releases and other validation failures are primary robustness findings; zero wrong
+  releases is a target, not a result to manufacture.
 
-## 9. Evaluation priority: configurable policy-driven durable agents
+## 9. Evaluation priority: a durable rule core with domains
 
 Primary acceptance concerns:
 
-- Policy isolation: use a versioned rule graph, typed facts, parameters and registered domain
-  evaluators/tools as the engine input contract. Replace policies without embedding their terms
-  in shared execution code. Validate policy changes and both existing-order activation modes.
-- Model configuration: use a declared decision-provider contract, with Jev as the priority real
-  provider. Verify compatible substitution, output validation, uncertainty and failure behavior;
-  do not assume all providers expose identical capabilities.
+- Domain isolation: a domain supplies its policy, versioned rule packs, typed facts, parameters,
+  evaluators and tools through the domain contract. The rule core contains no domain terms.
+  Policy changes are validated and both existing-case activation modes work.
+- Judges: a declared judge contract, with Jev as the priority real judge and the LLM judge added
+  in this direction. Verify compatible substitution, output validation, uncertainty and failure
+  behavior; do not assume all judges expose identical capabilities.
 - A2A operation/configuration: verify discovery, capability/task contracts, agent identity,
   endpoint/profile configuration and receiving-domain validation. A2A standardizes agent exchange,
   not the policy language or all industries' fact schemas.
 - Stability and robustness: identify actual state/checkpoint owners; verify waiting, restart,
-  idempotent side effects, stale decisions, invalid inputs and bounded failures in the rule-engine
-  use case. Preserve observed limitations and distinguish scripted controls from model decisions.
-- Flexibility: change policies within logistics, then execute a bounded motor-insurance policy
-  through the same shared path. Show all materials, domain adapters, wiring and shared-code changes.
+  idempotent side effects, stale decisions, invalid inputs and bounded failures. Preserve observed
+  limitations and distinguish scripted controls from model judgements.
+- AI-nativeness: a clean-context agent can write a domain from the core alone (section 18).
+- Flexibility: logistics runs as the first domain and motor insurance as the second, both through
+  the same rule core, with the complete diff and limits shown.
 
-Secondary measurements include code work, authoring/review/repair effort, model cost and fixed-flow
-effort comparisons. Record failures and unknowns honestly; do not manufacture savings or delay a
-primary milestone solely for an optional cost benchmark. Large model/provider performance matrices,
-automatic policy authoring comparisons and cross-domain A2A are optional extensions.
-
-The agreed pre-baseline cleanup remains outside later adaptation measurements; work after freeze
-remains attributable. No nominated incumbent engine exists. Synthetic results do not establish
-enterprise migration pricing, production readiness or a universal savings factor. Untested work is
-incomplete, not a design deviation; deviation requires implemented behavior that conflicts with an
-accepted contract.
+Record failures and unknowns honestly. Large provider performance matrices and cross-domain A2A are
+optional extensions. Synthetic results do not establish enterprise migration pricing, production
+readiness or a universal savings factor. Untested work is incomplete, not a design deviation;
+deviation requires implemented behavior that conflicts with an accepted contract.
 
 ## 10. Research scope: capability, suitability and limits
 
-- This is a capability-exploration POC, not a product delivery or a general-purpose engine build.
-  Existing coupling and synthetic logistics materials are acknowledged experimental conditions.
-- Record observable policy interpretation, rule generation, review and repair effort alongside runtime
-  investigation, tool use, collaboration, human waiting and recovery. Distinguish authored workflow
-  logic from decisions the agent actually makes; an automated fixed path is not evidence of dynamic planning.
+- This is a capability-exploration POC, not a product delivery. Completing the capabilities in the
+  direction of section 18 is in scope; synthetic logistics materials remain an acknowledged
+  experimental condition.
+- Record observable runtime investigation, tool use, collaboration, human waiting and recovery.
+  Distinguish authored workflow logic from judgements the agent actually makes; an automated fixed
+  path is not evidence of dynamic planning.
 - Record unsuccessful attempts, unsupported changes, unsafe outcomes and manual interventions as
   findings. A negative result or a narrow useful capability is a valid research outcome.
-- Do not automatically turn observed limitations into implementation requirements. Make only the
-  changes needed for an agreed experiment, preserving the original baseline and accounting for effort.
-- A domain-agnostic kernel, production policy routing and a production-readiness checklist are not
-  prerequisites for answering the current questions. Do not extrapolate synthetic results into
-  enterprise-scale savings or an order-of-magnitude cost claim without supporting measurements.
+- Do not turn observed limitations into implementation requirements unless they block a milestone
+  in the roadmap. Preserve the original baseline.
+- Production policy routing and a production-readiness checklist are not prerequisites. Do not
+  extrapolate synthetic results into enterprise-scale savings or cost claims.
 
 ## 11. Extension shape: minimal SOLID
 
-- Keep the repository small. Target a second-domain material pack plus only the domain-specific
-  fact shapes, evaluators or tools the experiment actually needs, using the existing execution path.
-- Do not duplicate the engine, runtime, services or console for insurance. Do not introduce a
-  plugin framework, speculative abstraction layers or new packages for each minor responsibility.
-- Extract only the smallest shared boundary required by demonstrated differences between the two
-  domains. Keep business concepts in the domain pack; do not scatter domain-name conditionals
-  throughout shared execution code or hide business logic inside generic configuration.
-- The CEO-facing source walkthrough must show the complete migration diff: added materials,
-  domain-specific logic, wiring and any shared-code changes relative to the frozen experimental
-  baseline. Document pre-baseline cleanup separately, without charging it to later migration
-  measurements. A small extension is the target to test, not a claim to manufacture.
+- Keep the repository small. A second domain adds its own policy, rule packs, facts, evaluators
+  and tools, using the existing rule core.
+- Do not duplicate the rule core, runtime, services or console for insurance. The domain contract
+  and its ports (persistence, durable execution, judge, transport, identity) are in scope, with no
+  abstraction beyond what the two domains need and no new packages for minor responsibilities.
+- Keep business concepts in the domain; do not scatter domain-name conditionals throughout the
+  rule core or hide business logic inside generic configuration.
+- The CEO-facing source walkthrough must show the complete diff for adding a domain: added
+  materials, domain logic, wiring and any rule-core changes. A small extension is the target to
+  test, not a claim to manufacture.
 
 ## 12. Shared concept: domain agents with a common execution contract
 
 - Necessary decoupling of the current implementation is in scope. Minimal SOLID does not mean
   preserving logistics-specific assumptions inside shared rule, runtime or transport contracts.
-- Each domain supplies its agent responsibilities, policy/rule materials, typed business facts,
-  tools and any special evaluators. A domain may contain several collaborating agents; keep the
+- Each domain supplies its agent responsibilities, policy and rule packs, typed facts, tools
+  and evaluators. A domain may contain several collaborating agents; keep the
   existing logistics agents rather than forcing one agent per industry.
 - Share rule evaluation, agent lifecycle, durable execution integration and A2A task contracts.
-  Structured rules, semantic judgments, human gates and tool-based investigation are capabilities
-  of the same domain-agent concept, not separate industry-specific execution stacks.
+  Every evaluation kind and the investigation are capabilities of the same agent concept, not
+  separate industry-specific execution stacks.
 - A2A standardizes discovery, task exchange and status, not business fact schemas. Validate those
   with the receiving domain's contract; do not obtain flexibility by removing validation.
-- The current business runtime persists through its own SQLite store; Pi Durable checkpoints the
-  investigation helper. Unifying the execution concept must explicitly identify checkpoint,
-  resume and side-effect ownership. Do not claim that the whole flow runs on Pi Durable merely
-  because the helper does, or maintain competing owners for the same workflow transition.
+- Durable execution is a port of the rule core. The local adapters are the project SQLite store
+  for case state and waiting, and Pi Durable for investigations. Identify checkpoint, resume and
+  side-effect ownership explicitly; keep one owner per workflow transition. Do not claim that the
+  whole flow runs on Pi Durable merely because investigations do.
 - Use the two concrete domains to drive the smallest shared contracts in existing packages.
-  Keep declarative evaluation deterministic; agentic planning does not replace exact calculations
+  Keep declarative evaluation deterministic; an LLM does not replace exact calculations
   or authorization checks. Preserve existing logistics outcomes throughout the extraction.
 
 ## 13. Checkpoint, cleanup and measurement order
@@ -220,17 +209,18 @@ The r2 recovery revision aligns documentation with the same accepted code/materi
 It does not reset costs or replace original evidence. Reference identities and retired-branch
 mappings belong to [branch-strategy.md](../docs/branch-strategy.md).
 
-## 16. Post-baseline workflow implementation (2026-10-24)
+## 16. Post-baseline workflow implementation (2026-10-24, revised 2026-12-07)
 
-- Continue the durable agentic workflow POC on the active work branch; no automatic PR or merge.
-- Use the four milestone scopes in the branch strategy and task acceptance in the roadmap.
-- Keep a complete post-baseline diff and effort ledger. Technical review examines contracts,
-  state ownership and reuse; business review examines policy effects, effort and limitations.
+- Continue on the active work branch; no automatic PR or merge.
+- Use the five milestones in the branch strategy and task acceptance in the roadmap.
+- Keep a complete post-baseline diff. Technical review examines contracts, state ownership and
+  reuse; business review examines policy effects and limitations.
+- The effort ledger is closed. From now on only the split between rule-core code and domain code
+  and data is observed; it is never a target (owner decision E).
 - Approved logistics mutations are P1 (threshold), P2 (second sign-off) and P3 (inspection report),
-  defined in [evaluation-plan.md](../docs/evaluation-plan.md#first-experiment-logistics-policy-changes).
+  defined in [evaluation-plan.md](../docs/archive/evaluation-plan.md#first-experiment-logistics-policy-changes).
   Validate both old-policy retention and new-policy re-evaluation. Approval covers those synthetic
   mutations, not all surrounding labels or edits to protected source materials.
-- Clean-context experimental method and custody are defined in the evaluation plan.
 - Every milestone archive includes current evidence, handoff and presenter actions. Current docs
   record accepted scope, observable state and reproducible evidence; discussion and implementation
   chronology remain in Git. Document ownership is defined in [README.md](README.md).
@@ -253,3 +243,148 @@ mappings belong to [branch-strategy.md](../docs/branch-strategy.md).
 - Five calls per step support bounded probes, not statistical accuracy, savings or scale claims.
   Blind inputs/answers require independent custody; all existing protected-material restrictions
   remain. Earlier historical calls are outside this newly granted allowance.
+
+## 18. Direction: durable agent rule core and domains (owner-accepted 2026-12-07)
+
+[GLOSSARY.md](../GLOSSARY.md) owns the vocabulary and [ADR 0001](../docs/adr/0001-agent-means-rule-service.md)
+the meaning of "agent". Milestones are in [branch-strategy.md](../docs/branch-strategy.md) and
+tasks in [roadmap.md](roadmap.md).
+
+### 18.1 Direction
+
+1. **Intent.** Follow the industry durable-agent direction: durable execution combined with
+   agents, human-in-the-loop and standard agent protocols (MCP for tools, A2A between agents).
+   Industry examples appear only in the cloud migration document and are not runtime
+   dependencies. Where the industry makes an LLM-driven loop durable, this project makes the
+   agent, a deterministic rule service, durable; LLM loops support it but are never agents.
+2. **Rule core and domains.** The rule core is industry-agnostic. Each industry is a domain that
+   supplies its policy, rule packs, facts, evaluators, tools, roles and agents. Logistics is the
+   first domain; motor insurance is the second.
+3. **AI-native core.** An agent with no prior context learns from the core alone how to write a
+   domain and how to use the core's capabilities, following the principles in 18.2. There is no
+   sandbox.
+4. **Evaluation kinds and judges.** Each rule has one evaluation kind: expression, code, lookup
+   table, judgement, human gate or combinator. A judgement rule names its judge: scripted, Jev or
+   the LLM judge. LLM judgements answer open-ended questions and return a rule status, a
+   rationale, citations and a confidence. When one is uncertain, the rule waits for a human
+   decision; malformed output becomes ERROR. Only people make decisions. The LLM never plans the
+   main flow and holds no authority over approvals, plans or completion.
+5. **Durable execution is a core port.** One owner per workflow transition (section 12).
+6. **Code where code belongs.** Choose code, rule data or an LLM judgement by stability,
+   determinism and testability. Less hand-written code may result; it is not a goal or an
+   acceptance criterion.
+7. **No cost comparison experiments and no independent answer-key evaluation.**
+8. **The console is decoupled.** The UI is a client of the agents' published API, not of rule-core
+   internals, and it knows no domain. Domain-specific presentation is data the domain declares
+   (field labels, case summary fields, entry-form schema) that the console renders generically;
+   domains ship no UI code.
+
+Unchanged: the tech stack, the scripted-development rule and live-call authorization (sections 1
+and 17; LLM judgements use the existing provider stack and are scripted during development),
+frozen baselines and evidence, and the pre-push gates.
+
+### 18.2 AI-native design
+
+The principles draw on the [herdr research](../docs/research/herdr.md), in this project's terms;
+the size budget is this project's own.
+
+| Principle | Project form |
+|---|---|
+| The typed contract is the manual | `domain-contract` exports are fully typed; JSDoc states limits, defaults, failure modes and an example; `guide.md` says the types are the truth |
+| The manual is generated from the real registry | Evaluation kinds, extension points and statuses are declared once in `domain-contract`; the API snapshot, the guide's coverage check and the tool descriptions given to investigations derive from that declaration |
+| Layered entry: short, then concept, then detail | `domains/AGENTS.md` points to `guide.md`, which points to the contract types |
+| Fast, exact feedback | `pnpm domain:check <id>` validates a domain and runs its cases; errors name the contract type, rule id and valid values |
+| The running system describes itself | The A2A Agent Card and `GET /agent/summary` report each agent's domain, version, rule packs and evaluation kinds |
+| Drift tests | In `pnpm check`: the API snapshot is regenerated and compared; the guide covers every extension point and evaluation kind; every domain passes `domain:check`; the validator rejects seeded invalid domains |
+| Real examples | Logistics is the reference domain; insurance is the second |
+| Size budget | `guide.md` at most 400 lines; `domains/AGENTS.md` at most 20 |
+
+Acceptance test for AI-nativeness: a clean-context agent gets only `domains/AGENTS.md` and the
+task "write the insurance domain". It must produce a domain that passes `pnpm domain:check
+insurance`. Any rule-core change it needs is recorded as a domain-contract defect.
+
+### 18.3 Cloud migration document and Terraform example
+
+- `docs/cloud-mapping.md` maps every component to AWS and Azure, many-to-many, preferring
+  vendor-managed services. It marks what stays custom (the rule core), gives each service's status
+  with source and verification date, and lists the design changes a migration would force.
+- `infra/terraform/{aws,azure}` holds capability-based modules with pinned providers. Only
+  `terraform validate` runs; nothing is ever applied. Unverified resources are marked.
+- Cloud services appear only in these two places.
+
+### 18.4 Protected materials (owner decision D)
+
+Protected `eval/materials` move to `domains/logistics/materials` in M2 without content edits. The
+owner runs `pnpm materials:lock` and updates the `.claude/settings.json` deny paths and
+`CODEOWNERS`; the lock and edit protection then cover `domains/*/materials/**`.
+
+### 18.5 Domain layout, boundaries and naming
+
+```
+packages/
+  domain-contract/                 @durable-jev/domain-contract: the only rule-core package a domain imports
+    src/
+      index.ts                     Named exports: defineDomain, defineEvaluator, defineTool and contract types
+      define-domain.ts             The typed domain definition, the single source of a domain's metadata
+      validate-domain.ts           Validation of a domain: rule graph, references, types, ids
+    guide.md                       How to write and validate a domain, for agents and people
+    domain-contract.api.d.ts       Generated snapshot of the public declarations; drift-checked
+  rule-engine/ agent-core/ contracts/ human-tasks/ store/ agent-transport/
+  model-providers/ agent-harness/ service-kit/
+                                   Rule-core packages: they depend on domain-contract, never on a domain
+domains/
+  AGENTS.md                        Short pointer for agents working on a domain: read the guide, then the contract
+  logistics/                       @durable-jev/domain-logistics (moved from packages/logistics and eval/materials)
+    package.json
+    README.md                      Coverage, agents, roles, known limits
+    GLOSSARY.md                    The domain's own words; self-contained, listed in GLOSSARY-MAP.md
+    src/
+      index.ts                     export default defineDomain({ ... })
+      evaluators/<evaluator-id>.ts One file per evaluator; file name = id used in the rule pack
+      tools/<tool-id>.ts           One file per tool; file name = tool id
+      agents/                      Agent assembly, release transaction, reroute investigation
+    materials/                     Protected source material, same layout as today's eval/materials
+      policy-v1.md  rules.json  policy-parameters.json  facts-catalog.md
+      cases/  mock-data/  screening/  authoring/
+  insurance/                       @durable-jev/domain-insurance, same shape
+docs/
+  cloud-mapping.md
+infra/
+  terraform/README.md  aws/  azure/
+```
+
+Why this shape:
+
+- **No manifest file.** `defineDomain` in `src/index.ts` is typed, so the domain's metadata is
+  checked by the same types that serve as its manual. A separate JSON manifest would duplicate it.
+- **No CLI.** Domains are workspace packages in the same repository. Validation runs through
+  `pnpm` scripts like the project's other actions, and the running system already describes
+  itself through the A2A Agent Card and `GET /agent/summary`.
+- **One protected folder per domain.** `materials/` keeps the project's existing name for
+  protected source material. The lock and edit protection then cover `domains/*/materials/**`.
+- **No released-API floor.** Domains compile in the same workspace, so `pnpm typecheck` already
+  catches breaking contract changes. The committed snapshot exists to make every contract change
+  visible in review.
+
+Boundary rules (enforced by dependency-cruiser):
+
+- A domain imports only `@durable-jev/domain-contract` and its own declared third-party
+  dependencies.
+- Rule-core packages never import a domain. Apps compose domains at the edge: the configured
+  domain ids are imported dynamically by package name, `@durable-jev/domain-<id>`.
+- `domain-contract` depends only on pure packages (`contracts`, `rule-engine` types).
+- Domains never import each other or rely on each other's terms; cross-domain work goes through A2A. Each domain stays self-contained: its folder holds everything it needs besides the rule core.
+- The console (`apps/web`) imports no rule-core or domain package. It depends only on the published HTTP API contract and renders domain-specific content from what a domain declares. Its current coupling to rule-core packages and logistics words is removed in M1 and M2.
+
+Naming conventions:
+
+| Item | Convention | Checked by |
+|---|---|---|
+| Domain id | kebab-case; equals the folder name under `domains/` | `validateDomain` |
+| Package name | `@durable-jev/domain-<id>` | sherif, `validateDomain` |
+| Domain entry | `src/index.ts` default-exports `defineDomain({...})` | typecheck |
+| Evaluator and tool ids | kebab-case. A rule references an id, and `src/evaluators/<id>.ts` or `src/tools/<id>.ts` defines it, so a reference leads straight to its file | `validateDomain` |
+| Rule ids | Unique within a domain; the rule core qualifies them as `<domainId>/<ruleId>`. Existing ids (R01, CUST-*, DEST-*) are kept | `validateDomain` |
+| Case files | `materials/cases/<CASE-ID>.json` (e.g. `LOG-001.json`); insurance gets its own prefix | `validateDomain` |
+| Agent ids | kebab-case, unique across the configured domains (e.g. `cargo-assurance`) | `validateDomain` at startup |
+| Generated files | First line states the generator and "do not edit" | drift test |

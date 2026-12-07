@@ -159,4 +159,4 @@ Neither compatibility nor the record contract fixture establishes full industry 
 
 After freeze: logistics policy changes and reviewed authoring comparisons first, then bounded motor
 insurance claims; logistics vehicle insurance over A2A is the optional final bonus. See
-[evaluation-plan.md](evaluation-plan.md) and `.harness/roadmap.md`.
+[evaluation-plan.md](archive/evaluation-plan.md) and `.harness/roadmap.md`.

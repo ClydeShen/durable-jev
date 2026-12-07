@@ -10,7 +10,13 @@ const markdown = (directory) =>
     if (entry.isDirectory()) return markdown(path)
     return path.endsWith('.md') ? [path] : []
   })
-const files = ['README.md', 'AGENTS.md'].map((path) => join(root, path))
+const files = [
+  'README.md',
+  'AGENTS.md',
+  'GLOSSARY.md',
+  'GLOSSARY-MAP.md',
+  'packages/logistics/GLOSSARY.md',
+].map((path) => join(root, path))
 files.push(...markdown(join(root, 'docs')), ...markdown(join(root, '.harness')))
 const standard = join(root, '.harness/README.md')
 const register = read(standard).split('## Document ownership')[1]?.split('## Lifecycle')[0] ?? ''

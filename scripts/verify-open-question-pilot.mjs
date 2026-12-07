@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const directory = process.argv[2] ?? fileURLToPath(new URL('../docs/', import.meta.url))
+const directory = process.argv[2] ?? fileURLToPath(new URL('../docs/archive/', import.meta.url))
 const read = (name) => readFileSync(join(directory, name), 'utf8').replaceAll('\r\n', '\n')
 const hash = (value) => createHash('sha256').update(value).digest('hex')
 const json = (value) => JSON.stringify(value, null, 2)

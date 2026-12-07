@@ -11,6 +11,10 @@ Each Markdown document has one registered responsibility and an event that justi
 | Document | Type | Owns | Update when |
 |---|---|---|---|
 | [README](../README.md) | entry | Repository navigation and quick start | An entry, command or document moves |
+| [Glossary map](../GLOSSARY-MAP.md) | agreement | Vocabulary contexts and how they relate | A context is added or a relationship changes |
+| [Glossary](../GLOSSARY.md) | agreement | Rule-core vocabulary: one term per concept, terms to avoid | The owner resolves a rule-core term |
+| [Logistics glossary](../packages/logistics/GLOSSARY.md) | agreement | Logistics domain vocabulary | The owner resolves a logistics term |
+| [ADR 0001](../docs/adr/0001-agent-means-rule-service.md) | agreement | Why an agent is a durable rule service, not an LLM loop | Owner supersedes the decision |
 | [AGENTS](../AGENTS.md) | entry | Delivery instructions, verification self-check and skill handling | Delivery rules change |
 | [Documentation standard](README.md) | standard | This register, lifecycle and writing rules | A responsibility or maintenance rule changes |
 | [PRD](prd.md) | agreement | Original protected requirements | Owner supplies an approved replacement |
@@ -24,13 +28,17 @@ Each Markdown document has one registered responsibility and an event that justi
 | [Agent architecture](../docs/agent-architecture.md) | guide | Technical source walkthrough | Architecture exposed to reviewers changes |
 | [Runtime controls](../docs/runtime-controls.md) | guide | Control-to-source/evidence mapping | A control or evidence link changes |
 | [Branch strategy](../docs/branch-strategy.md) | agreement | Branch/archive rules and reference mapping | Owner changes strategy or accepts an archive |
-| [Evaluation plan](../docs/evaluation-plan.md) | plan | Shared method, mutation definitions and custody | Protocol or approved mutation changes |
+| [Evaluation plan](../docs/archive/evaluation-plan.md) | archive | Withdrawn evaluation plan and source audit | A sourced historical correction is required |
+| [Verification plan](../docs/verification-plan.md) | plan | Checks that accept each P9 milestone | A milestone check changes |
 | [Progress](../docs/workflow-progress.md) | status | Milestone status, evidence index and effort ledger | Acceptance, evidence availability or effort changes |
-| [P1 experiment](../docs/policy-change-experiment.md) | evidence | P1 reproduction, findings and limits | A separately identified P1 run changes evidence |
-| [P2/P3 experiment](../docs/gate-change-experiment.md) | evidence | Gate-change reproduction, findings and limits | A separately identified gate-change run changes evidence |
-| [Investigation controls](../docs/investigation-experiment.md) | evidence | Offer-strategy and checkpoint controls | A separately identified investigation run changes evidence |
-| [Open-question evidence](../docs/open-question-pilot.md) | evidence | Message-only drafts and separate document-tool controls | A separately identified trial/control changes evidence |
-| [Jev probe](../docs/jev-probe.md) | evidence | Frozen semantic probe and guarded execution procedure | A correction or identified probe needs documentation |
+| [P1 experiment](../docs/archive/policy-change-experiment.md) | archive | P1 reproduction, findings and limits | A sourced historical correction is required |
+| [P2/P3 experiment](../docs/archive/gate-change-experiment.md) | archive | Gate-change reproduction, findings and limits | A sourced historical correction is required |
+| [Investigation controls](../docs/archive/investigation-experiment.md) | archive | Offer-strategy and checkpoint controls | A sourced historical correction is required |
+| [Open-question evidence](../docs/archive/open-question-pilot.md) | archive | Message-only drafts and separate document-tool controls | A sourced historical correction is required |
+| [Jev probe](../docs/archive/jev-probe.md) | archive | Frozen semantic probe and guarded execution procedure | A sourced historical correction is required |
+| [herdr research](../docs/research/herdr.md) | evidence | Verified herdr practices behind the AI-native principles | Re-verified against a newer herdr version |
+| [AWS research](../docs/research/aws-durable-agent.md) | evidence | Dated AWS service and Terraform mapping evidence | Re-verified for the cloud migration document |
+| [Azure research](../docs/research/azure-durable-agent.md) | evidence | Dated Azure service and Terraform mapping evidence | Re-verified for the cloud migration document |
 | [Baseline](../docs/baseline.md) | snapshot | Frozen baseline acceptance and restoration | Restore guidance needs correction; accepted facts stay fixed |
 | [Demo checkpoint](../docs/demo-checkpoint.md) | snapshot | Frozen runnable demo and restoration | Restore guidance needs correction; accepted facts stay fixed |
 | [Architecture graph](../docs/architecture-graph.md) | generated | Generated package graph | Regenerated from source |

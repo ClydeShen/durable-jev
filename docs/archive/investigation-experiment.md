@@ -1,5 +1,7 @@
 # W2: investigation strategies and checkpoint continuity
 
+Status: archived evidence. Scope: the recorded study only.
+
 This is a scripted engineering experiment on `feat/durable-policy-workflow`, after W1 checkpoint
 `workflow-policy-continuity-2026-10-24` (`160dc02`). It adds no production runtime, domain package
 or UI. The full post-baseline diff still starts at `baseline-2026-10-24-r2`.
@@ -83,7 +85,7 @@ independent blind evaluation or an enterprise savings estimate. Jev answers and 
 remain scripted/draft. Failure timing is one boundary, not arbitrary crash coverage. The existing
 tool-budget reset and uncapped-restart limits remain. Native/A2A transport comparison is separate.
 
-Current continuation work is tracked in [workflow-progress.md](workflow-progress.md).
+Current continuation work is tracked in [workflow-progress.md](../workflow-progress.md).
 
 ## Draft model comparison protocol
 
@@ -126,6 +128,6 @@ or general superiority. This protocol has no completed model arm or independent 
 All fixture preparation, the controller adapter, process/evidence runner, regression work and demo
 script corrections are post-baseline effort. Human active time and delivery-agent tokens/cost are
 unmeasured; runtime model calls are zero. No labor-saving estimate is calculated.
-Recovery references are maintained in [branch-strategy.md](branch-strategy.md). Generated
+Recovery references are maintained in [branch-strategy.md](../branch-strategy.md). Generated
 databases/reports are local, reproducible artifacts; the retained snapshot contains the code,
 evidence description and presenter script.

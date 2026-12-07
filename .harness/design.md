@@ -1,8 +1,8 @@
 # Design
 
 Current architecture and contracts. Scope decisions are in `spec.md`; frozen baseline acceptance
-is in `../docs/baseline.md`. Experiment protocols/results are linked from `../docs/workflow-progress.md`. M0 spikes are feasibility evidence, not proof that their interfaces or
-whole-module Pi Durable scheduling are integrated into the business runtime.
+is in `../docs/baseline.md`. Vocabulary is owned by [GLOSSARY.md](../GLOSSARY.md). Experiment protocols/results are linked from `../docs/workflow-progress.md`. M0 spikes are feasibility evidence, not proof that their interfaces or
+whole-agent Pi Durable scheduling are integrated into the business runtime.
 
 ## 1. Tech stack
 
@@ -28,7 +28,7 @@ apps/
   coordinator/            Order coordination agent (R01, R02, R08, R37–R40, dispatcher confirmation) + orchestrator + gateway (API, static pages)
   agent/                  Shared service entry point with logistics assembly, started by AGENT_ID as:
                             cargo-assurance     R03, R04, R09–R15, R17–R23; compliance, quality and warehouse tasks
-                            transport-planning  R05–R07, R16, R24–R26, R29, R30; investigation helper, planner confirmation
+                            transport-planning  R05–R07, R16, R24–R26, R29, R30; investigation, planner confirmation
                             commercial-control  R27, R31–R36 + CUST-* extension rules; commercial approvals
                             destination-compliance (extension demo) R41 + DEST-* extension rules
   web/                    Console and demo controls
@@ -37,11 +37,11 @@ packages/
   rule-engine/            Pure functions: validation, combinators, evaluation, invalidation, the extension rule index
   store/                  SQLite connection, migrations, idempotent operations, outbox (the coordinator collects events into the observation store)
   model-providers/        The SemanticJudge interface: jev, structured-output, scripted
-  agent-core/             Durable Jev Agent runtime: rule pack, case evaluation, human gates, AgentClient and CaseOrchestrator
+  agent-core/             Agent runtime: rule pack, case evaluation, human gates, AgentClient and CaseOrchestrator
   agent-transport/        Two transports for AgentClient: native/ (HTTP client and agent routes), a2a/ (Agent Card, business task ↔ A2A Task)
   human-tasks/            Human task state machine and approval chains
   logistics/              Reference data, case files, fact building, logistics agent assembly, release transaction, reroute investigation (reroute/)
-  agent-harness/          Investigation helper runtime: DurableInvestigator on Pi Durable and its controls (tool budget, data isolation)
+  agent-harness/          Investigation runtime: DurableInvestigator on Pi Durable and its controls (tool budget, data isolation)
   service-kit/            Service boilerplate: Express, pino logs, health checks, demo role headers, error handling
 tools/
   launcher/               One-command start; kill and restart processes by name (used by the demo controls)
@@ -49,8 +49,7 @@ tools/
 spikes/                   One-off P0 checks, not depended on by the product code
 eval/
   materials/              policy-v1.md, rules.json, cases/, mock-data/, screening/, authoring/ (authoring recordings)
-  blind/                  Blind-test answer keys, read only by the runner (to be built)
-  runner/                 Replay, screening, faults, policy continuity and investigation controls; not independent blind evidence
+  runner/                 Replay, screening, faults, policy continuity and investigation controls
 docs/                     User documents
 var/                      Runtime data and logs, gitignored
 ```
@@ -79,7 +78,7 @@ Automated gates and review conventions are distinguished in
 | `pnpm demo:reset` | Clear the stores and load LOG-001 to LOG-008 |
 | `pnpm check` | Lint, workspace, full types, boundaries, architecture graph, materials lock, knip, zero production clones and tests |
 | `pnpm replay` / `pnpm screening` / `pnpm faults` | Replay, screening, fault scenarios; reports in `var/reports/` |
-| `pnpm eval:portability` / `pnpm eval:policy-change` / `pnpm eval:investigation` | Source/schema probes, policy continuity and investigation strategy/checkpoint controls; cost and blind comparisons remain unmeasured |
+| `pnpm eval:portability` / `pnpm eval:policy-change` / `pnpm eval:investigation` | Source/schema probes, policy continuity and investigation strategy/checkpoint controls; cost comparisons are not run |
 
 `.env.example` offers `MODEL_MODE=scripted|live`, `TYPESAFE_API_KEY`, `NVIDIA_API_KEY`. The
 default is `scripted`, so the demo runs fully without keys.
@@ -238,9 +237,9 @@ the policy parameters. On failure the service refuses to start a release.
 
 ## 6. Services and flow
 
-- Terms: "agent" means only a Durable Jev Agent (an A2A identity outside + Jev + Pi Durable + a rule
-  pack inside). An LLM loop that chooses its own tools is the "investigation helper", an optional
-  part inside an agent.
+- Terms follow [GLOSSARY.md](../GLOSSARY.md): an agent is a durable rule service (an A2A identity
+  outside, a rule pack and judges inside). An LLM loop that chooses its own tools is an
+  investigation, an optional part inside an agent.
 - Collaboration uses interchangeable native HTTP or A2A adapters. Coordinator propagation of
   revised facts and foreign outcomes triggers commercial/cargo work after a reroute; it is not
   autonomous peer planning. A2A creates one terminal task per capability call; business human
@@ -253,16 +252,16 @@ the policy parameters. On failure the service refuses to start a release.
   on use, and R40 gains one dependency. Logistics profiles validate its identity. Existing agent
   business implementations are reused. Agents are split by responsibility, approvers, release
   cadence and data ownership, not by rule count.
-- Each business module owns its rule outcomes and human waiting in project SQLite. Pi Durable
+- Each agent owns its rule outcomes and human waiting in project SQLite. Pi Durable
   owns the optional investigation conversation and completed tool checkpoints. Domain transactions
   own proposals, reservations and dispatch side effects. There are no competing owners for a
-  business transition. Module-wide Pi scheduling was demonstrated separately in the T0.8 spike;
+  business transition. Agent-wide Pi scheduling was demonstrated separately in the T0.8 spike;
   it is not integrated into the current business runtime.
 - Structured leaves use FEEL expressions, the mixing decision table or registered domain code;
   unstructured leaves use a semantic judge. Each definition has one evaluator kind. A comparison
   can substitute an evaluator/provider experimentally, not execute two kinds from one definition.
 - The coordinator owns the order revisions and the order-level aggregation (R08, R37–R40), and gets
-  the modules' results over A2A or the native interface; dependency scheduling is a deterministic
+  the agents' results over A2A or the native interface; dependency scheduling is a deterministic
   state machine.
 - Propagation across agents: every agent loads the whole rule pack and runs only the rules it owns;
   other agents' results come from the orchestrator (unreported means UNKNOWN). Each round
@@ -273,8 +272,8 @@ the policy parameters. On failure the service refuses to start a release.
   in-process implementation for the replay runner, an HTTP one at run time, and an A2A one from P5.
 - Business services expose a native HTTP task interface; `agent-transport`'s a2a/ wraps an A2A
   server around it (the B4 comparison).
-- Human tasks are owned by their module (reusing the state machine in `packages`); the web gathers
-  the modules' task queues. Role identity is
+- Human tasks are owned by their agent (reusing the state machine in `packages`); the web gathers
+  the agents' task queues. Role identity is
   simulated by the `x-demo-role` header, and the server checks permissions.
 - Release: when the dispatcher confirms, the current revision and stored R40 outcome are checked
   in one SQLite transaction after synchronization; only a valid pass writes DISPATCHED.
@@ -331,8 +330,8 @@ claim of exactly-once telemetry. The execution budget does not cap provider requ
 
 ### 7.3 Investigation evidence
 
-[Investigation strategy controls](../docs/investigation-experiment.md) and
-[document investigation controls](../docs/open-question-pilot.md) own the protocols and findings.
+[Investigation strategy controls](../docs/archive/investigation-experiment.md) and
+[document investigation controls](../docs/archive/open-question-pilot.md) own the protocols and findings.
 The generic harness and domain transaction boundary above are shared; experiments do not imply
 whole-business-flow Pi ownership or model reasoning.
 
@@ -368,7 +367,7 @@ The total rule graph retains its existing layout without agent-region background
 
 | Level | Nodes | Edges | Node card (no inner detail) |
 |---|---|---|---|
-| Overview (agents) | Each Durable Jev Agent | Rule dependencies between agents, with A2A call counts | Name, responsibilities, availability, rule pack/version and evaluator counts, case count, open tasks by role, Agent Card link |
+| Overview (agents) | Each agent | Rule dependencies between agents, with A2A call counts | Name, responsibilities, availability, rule pack/version and evaluator counts, case count, open tasks by role, Agent Card link |
 | Inside an agent (rules) | Rules, human gates (approval chains included), boundary nodes for other agents' rules | `dependsOn` | Rule id and title, how it is evaluated (code / Jev / human), status in the selected case and blockedBy |
 | Node details | — | — | Rule policy text, expression/question, dependency and current result; the timeline exposes recorded semantic/investigation events. Complete call-tree/trace navigation remains T6.2/T6.3 |
 

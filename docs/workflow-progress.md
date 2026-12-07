@@ -2,30 +2,33 @@
 
 All work here is measured after the frozen [baseline](baseline.md). Branch and archive identities
 are maintained in [branch-strategy.md](branch-strategy.md); task-level acceptance is in
-[the roadmap](../.harness/roadmap.md). This file owns current milestone status and the effort ledger.
+[the roadmap](../.harness/roadmap.md). This file owns current milestone status and the effort ledger history.
 
 ## Milestone status
 
+Milestone scope and acceptance are owned by [branch-strategy.md](branch-strategy.md); direction by
+[spec.md, section 18](../.harness/spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07).
+
 | Milestone | Status | Remaining acceptance work |
 |---|---|---|
-| M1 logistics policy contract | In progress | Review policy/engine boundary, existing-order behavior and known invalidation limits |
-| M2 configurable durable agents | In progress | Model substitution, A2A configuration/task semantics and bounded robustness evidence |
-| M3 independent validation | Not started | Independent custody, frozen candidate/labels and bounded failure evaluation |
-| M4 insurance policy replacement | Not started | Bounded reviewed policy, shared-path execution and complete migration diff/limits |
+| M1 domain contract | Not started | Drift and vocabulary checks pass; seeded invalid domains reported exactly; boundary rules hold |
+| M2 logistics domain | Not started | Replay 8/8, faults F01-F18, native/A2A and browser behavior unchanged; rule core has no logistics import; materials moved without content edits |
+| M3 LLM judgement | Not started | Scripted tests and fault cases pass; no real calls without authorization |
+| M4 insurance domain | Not started | AI-native acceptance test passes; rule-core changes recorded as contract defects |
+| M5 cloud mapping | Not started | Every component mapped with sources; `terraform validate` passes |
+| Optional: logistics-insurance A2A collaboration | Not started | - |
 
-No milestone has been accepted for archiving. Optional cross-domain A2A follows M4.
-Code-effort and authoring-cost comparisons are secondary measurements under spec section 9;
-their incomplete records do not alone block primary capability acceptance.
+No milestone has been accepted for archiving.
 
 ## Evidence index
 
 | Evidence | Owner | Boundary |
 |---|---|---|
-| P1 threshold changes and order continuity | [policy-change-experiment.md](policy-change-experiment.md) | Scripted policy/recovery characterization |
-| P2/P3 approval/evidence changes | [gate-change-experiment.md](gate-change-experiment.md) | Scripted migration and synthetic authoring rehearsals |
-| Offer investigation strategies | [investigation-experiment.md](investigation-experiment.md) | Authored strategies, Pi memory/SQLite recovery controls |
-| Selected real semantic judgments | [jev-probe.md](jev-probe.md) | Bounded development probes; no blind accuracy or authoring-cost conclusion |
-| Open-question drafts and document tools | [open-question-pilot.md](open-question-pilot.md) | Delivery-agent drafts plus separate scripted tool/process-recovery evidence |
+| P1 threshold changes and order continuity | [policy-change-experiment.md](archive/policy-change-experiment.md) | Scripted policy/recovery characterization |
+| P2/P3 approval/evidence changes | [gate-change-experiment.md](archive/gate-change-experiment.md) | Scripted migration and synthetic authoring rehearsals |
+| Offer investigation strategies | [investigation-experiment.md](archive/investigation-experiment.md) | Authored strategies, Pi memory/SQLite recovery controls |
+| Selected real semantic judgments | [jev-probe.md](archive/jev-probe.md) | Bounded development probes; no blind accuracy or authoring-cost conclusion |
+| Open-question drafts and document tools | [open-question-pilot.md](archive/open-question-pilot.md) | Delivery-agent drafts plus separate scripted tool/process-recovery evidence |
 
 Technical review follows the source contracts, full post-baseline diff and state ownership in
 these reports. Business review follows policy effects, repeated work, manual intervention and
@@ -33,8 +36,8 @@ measured effort. The reports state where evidence is scripted, live, draft or in
 
 ## Effort ledger
 
-Record work even when timing or price is unavailable. Unknown is not zero. Delivery-session elapsed
-time is not active human labor. Keep setup, runtime latency, owner review and model use separate.
+The ledger is closed: effort is no longer a measure, and only the split between rule-core code and
+domain code and data is observed, never as a target (spec section 16). Entries below are history.
 
 | Entry | Scope | Evidence | Human active minutes | Delivery/model cost |
 |---|---|---|---|---|

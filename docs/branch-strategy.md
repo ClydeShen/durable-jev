@@ -7,7 +7,7 @@ a tag and backup branch for every experiment slice. Historical evidence and comm
 
 | Branch | Purpose | Policy |
 |---|---|---|
-| `feat/durable-policy-workflow` | The only active experiment branch | Continue all four milestones here; use small commits for intermediate progress |
+| `feat/durable-policy-workflow` | The only active experiment branch | Continue all five milestones here; use small commits for intermediate progress |
 | `main` | Integration mainline | Not necessarily the latest experiment; PR and merge require owner direction |
 | `backup/demo-2026-10-24` | Original runnable demo, `0265a05` | Frozen historical reference |
 | `backup/baseline-2026-10-24-r2` | Official documented baseline, `57373a8` | Frozen comparison and recovery reference |
@@ -16,25 +16,28 @@ Do not rename the two historical reference branches just for naming symmetry. Th
 tags and documented identities remain valid. The original baseline `25c7dbb` remains recoverable
 through tag `baseline-2026-10-24`; r2 is the single normal baseline entry point.
 
-## Four numbered milestone archives
+## Five numbered milestone archives
 
 | Branch to create only after acceptance | Scope | Acceptance boundary |
 |---|---|---|
-| `milestone/01-logistics-policy` | Logistics policy contract and replacement | Validated policy/engine boundary and both existing-order activation modes; behavior and limits reviewed |
-| `milestone/02-durable-workflow` | Decision-model configuration, A2A and durable execution | Compatible model substitution, standardized agent configuration/task exchange, recovery and failure evidence with state owners identified |
-| `milestone/03-blind-evaluation` | Independent validation and capability limits | Frozen candidate and bounded independently held cases; invalid inputs, uncertainty and failures reported |
-| `milestone/04-insurance-migration` | Bounded motor-insurance policy replacement | Shared execution path with complete materials/domain/wiring/core diff and limitations |
+| `milestone/01-domain-contract` | Domain contract, `validateDomain`, ports, vocabulary check, published API contract | Drift and vocabulary checks pass; seeded invalid domains reported exactly; boundary rules hold |
+| `milestone/02-logistics-domain` | Logistics moved into `domains/logistics` | Replay 8/8, faults F01–F18, native/A2A and browser behavior unchanged; the rule core has no logistics import |
+| `milestone/03-llm-judgement` | LLM judge and judge capability declaration | Scripted tests and fault cases pass; no real model calls without authorization |
+| `milestone/04-insurance-domain` | Second domain on the domain contract | The AI-nativeness acceptance test passes; rule-core changes recorded as contract defects |
+| `milestone/05-cloud-mapping` | `docs/cloud-mapping.md` and `infra/terraform` | Every component mapped with sources; `terraform validate` passes |
 
-Current acceptance status is maintained in [workflow-progress.md](workflow-progress.md).
+Tasks and dependencies are in [roadmap.md](../.harness/roadmap.md) (P9); checks are in
+[verification-plan.md](verification-plan.md). Current acceptance status is maintained in
+[workflow-progress.md](workflow-progress.md).
 Completion requires the agreed evidence, passing checks,
 synchronized handoff and demo script, and owner confirmation. Create one frozen branch per
 completed milestone from the accepted commit; never develop on or move it. Do not pre-create
-four empty branches. Optional cross-domain A2A is a bonus, not a fifth required milestone.
+five empty branches. Optional logistics–insurance A2A collaboration is a bonus, not a sixth
+required milestone.
 
 Small steps use commits and progress notes, not new branches or tags. All milestones share the
 working branch; the numbered names classify accepted snapshots, not parallel workstreams.
-Primary and secondary goals are defined in spec section 9. Code/authoring cost comparisons are
-secondary evidence, not archive gates. NVIDIA authoring is optional. Live authorization is in
+Scope and priorities are defined in spec sections 9 and 18. Live authorization is in
 spec section 17; consumed Jev reservations are in
 `.harness/jev-allowance.jsonl`. Restoring code never refunds requests.
 
@@ -63,6 +66,8 @@ Unrelated remote branches `ClydeShen-patch-1`, `ClydeShen-patch-2`, `claude/happ
 remain untouched pending separate PR/unique-commit review. Local `work` and
 `backup/pr17-before-ci-fix` also remain untouched. Their presence does not designate active work.
 
-Earlier W1/W2 labels remain evidence-slice identifiers under M1/M2. Earlier planned W3 insurance
-maps to M4; W4 synthesis/blind work maps to M3 plus final reporting and optional A2A. Use M1–M4
-for current milestone status, not the historical W numbering.
+Earlier W1/W2 labels remain evidence-slice identifiers under the former M1/M2 plan (logistics
+policy and durable workflow), which `milestone/01-logistics-policy`, `milestone/02-durable-workflow`,
+`milestone/03-blind-evaluation` and `milestone/04-insurance-migration` named; none of those
+branches were created, and the five milestones above replace them. Use M1–M5 for current
+milestone status, not the historical W numbering.

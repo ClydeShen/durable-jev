@@ -1,5 +1,7 @@
 # Approval-chain and evidence policy changes
 
+Status: archived evidence. Scope: the recorded study only.
+
 This completes a bounded P2/P3 logistics characterization, not the authoring-cost or blind-test
 study. The owner approved both synthetic rules and both old-order activation modes on 2026-10-24.
 The surrounding case labels remain draft. No live model is called and no protected material changes.
@@ -80,9 +82,9 @@ No new package, dependency, business engine/runtime change, UI change or directo
 For the complete migration boundary, compare `baseline-2026-10-24-r2..HEAD`, not only candidate JSON.
 
 Preparation, failed attempts, review and validation count as post-baseline work in the
-[effort ledger](workflow-progress.md#effort-ledger). Active human time and delivery-agent cost
+[effort ledger](../workflow-progress.md#effort-ledger). Active human time and delivery-agent cost
 were not measured. No runtime defect was patched to make this experiment succeed.
-Recovery references are maintained in [branch-strategy.md](branch-strategy.md).
+Recovery references are maintained in [branch-strategy.md](../branch-strategy.md).
 
 The scenario ordering, mutation mappings and report shape have regression coverage. The
 readability revision preserved all 24 observations, task records, candidate hashes and authoring
