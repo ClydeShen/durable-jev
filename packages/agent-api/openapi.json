@@ -246,7 +246,7 @@
     "/cases/{caseId}/complete": {
       "post": {
         "operationId": "postCasesCaseIdComplete",
-        "summary": "Dispatches a ready case; needs the actor headers.",
+        "summary": "Completes a ready case; needs the actor headers.",
         "parameters": [
           {
             "name": "caseId",

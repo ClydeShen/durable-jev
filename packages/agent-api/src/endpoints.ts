@@ -75,7 +75,7 @@ export const endpoints: { [Key in keyof Endpoints]: Endpoint<Endpoints[Key]> } =
     response: caseSummarySchema,
   }),
   'POST /cases/:caseId/complete': endpoint({
-    summary: 'Dispatches a ready case; needs the actor headers.',
+    summary: 'Completes a ready case; needs the actor headers.',
     actor: true,
     response: caseSummarySchema,
   }),
