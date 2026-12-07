@@ -287,6 +287,38 @@ export interface EntryForm<TEntry = object, TOptions = object> {
   options: TOptions
 }
 
+/** How a proposal value is shown; `checks` lists rule results and `reasoning` is quoted. */
+type ProposalFormat = 'text' | 'chip' | 'money' | 'time' | 'checks' | 'reasoning'
+
+/** What the console renders of a domain: the words and the form, never code. */
+export interface DomainView {
+  domainId: string
+  caseName: { singular: string; plural: string }
+  fieldLabels: Record<string, string>
+  summaryFields: string[]
+  statusLabels: Record<string, string>
+  roleLabels: Record<Role, string>
+  entryFields: {
+    path: string
+    label: string
+    type: 'text' | 'number' | 'date' | 'choice'
+    choices?: string[]
+    required?: boolean
+  }[]
+  caseFacts: { label: string; path: string; unit?: string }[]
+  /** The completion: the role that confirms it and the words of its action. */
+  completion?: { role: Role; label: string; nextStep: string; doneLabel: string }
+  /** The investigation: who decides it and how its incident and proposal read. */
+  investigation?: {
+    deciderRole: Role
+    agentLabel: string
+    lead: string
+    confirmLabel: string
+    nextStep: string
+    proposalFields: { path: string; label: string; format?: ProposalFormat }[]
+  }
+}
+
 /** The body of `POST /orders`. */
 export interface NewEntry<TEntry = object> {
   sampleId: string
@@ -336,6 +368,8 @@ export interface Endpoints {
   'POST /cases/:caseId/incidents/:index': IncidentReported
   /** `POST /investigations/:investigationId/decision` with `{ type: 'confirm' | 'reject' }`. */
   'POST /investigations/:investigationId/decision': CaseSummary
+  /** `GET /domain`: what the console renders of the domain. */
+  'GET /domain': DomainView
   /** `GET /order-form`: the new-case form. */
   'GET /order-form': EntryForm
   /** `POST /orders` (201) with a {@link NewEntry}: submits a new case. */

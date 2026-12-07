@@ -182,6 +182,30 @@ function orderRoutes(router: Router, dependencies: CoordinatorDependencies, case
     entry: z.custom<BusinessCase>((value) => domain.caseSchema.parse(value) !== undefined),
   })
 
+  router.get('/domain', (_request, response) => {
+    const { presentation, completion, investigations, id } = domain
+    const investigation = investigations[0]
+    response.json({
+      domainId: id,
+      caseName: presentation.caseName,
+      fieldLabels: presentation.fieldLabels,
+      summaryFields: presentation.summaryFields,
+      statusLabels: presentation.statusLabels,
+      roleLabels: presentation.roleLabels,
+      entryFields: presentation.entryForm?.fields ?? [],
+      caseFacts: presentation.caseFacts ?? [],
+      completion: presentation.completionAction && {
+        role: completion.role,
+        ...presentation.completionAction,
+      },
+      investigation: investigation &&
+        presentation.investigation && {
+          deciderRole: investigation.deciderRole,
+          ...presentation.investigation,
+        },
+    } satisfies Endpoints['GET /domain'])
+  })
+
   router.get('/order-form', (_request, response) => {
     response.json({
       samples: [...catalog.values()].map((sample) => ({
