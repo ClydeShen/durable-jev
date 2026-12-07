@@ -172,18 +172,7 @@ export interface DomainPresentation {
   /** The words a person sees for each role of `vocabulary.roles`. */
   roleLabels: Record<string, string>
   /** The form for entering a new case. The console offers none when omitted. */
-  entryForm?: {
-    /** Reference choices the form is built from; served unchanged with the form. */
-    options?: object
-    fields: {
-      path: string
-      label: string
-      type: 'text' | 'number' | 'date' | 'choice'
-      /** The options of a `choice` field. */
-      choices?: string[]
-      required?: boolean
-    }[]
-  }
+  entryForm?: EntryForm
   /** Facts shown in a case's header: an array path shows its length as a count of `unit`. */
   caseFacts?: { label: string; path: string; unit?: string }[]
   /** The words of the completion action: its button, its next-step line and the done state. */
@@ -203,7 +192,134 @@ export interface DomainPresentation {
       label: string
       format?: 'text' | 'chip' | 'money' | 'time' | 'checks' | 'reasoning'
     }[]
+    /** The words for each investigation status the domain shows; the key is the status. */
+    statusLabels: Partial<Record<InvestigationStatusKey, string>>
   }
+  /** Per scope kind of the rule pack: how a rule that runs once for each instance is named. */
+  scopes?: Record<string, ScopeWords>
+  /** Names for the entity versions a change can name, such as `route`. */
+  changeLabels?: Record<string, string>
+  /** Texts for refusal codes that need the domain's words; the console words the other codes. */
+  refusalTexts?: Record<string, string>
+  /** Sentences for domain events, by event type; see {@link EventText}. */
+  eventTexts?: Record<string, EventText>
+  /** Explanations of domain-specific rule checks, by check name. */
+  checkNotes?: Record<string, string>
+  /** The person who acts in each role in the demo, and the role the console starts as. */
+  operators?: { byRole: Record<string, string>; initialRole: string }
+}
+
+type InvestigationStatusKey =
+  | 'RUNNING'
+  | 'PROPOSED'
+  | 'ESCALATED'
+  | 'CONFIRMED'
+  | 'REJECTED'
+  | 'STALE'
+
+/** How a scope kind reads: `{rule}` of a rule, `{name} {id}` of one instance. */
+export interface ScopeWords {
+  /** After "checked once", e.g. `for each item`. */
+  rule: string
+  /** The noun of one instance, lower case. */
+  name: string
+  /** The scope's field that identifies the instance. */
+  idPath: string
+}
+
+/**
+ * A sentence for an event: `{path}` is replaced by that path of the event payload. `short` is the
+ * timeline line; `narration` the longer playback line (default: `short`).
+ */
+export interface EventText {
+  short: string
+  narration?: string
+  /** The event's name in the timeline, and the message after the person's own action. */
+  label?: string
+  toast?: string
+}
+
+type Choice = { value: string; label: string; group?: string; note?: string }
+
+/**
+ * One input of the entry form, over `path` of the case data. Numbers are stored in base units:
+ * the input shows `stored / scale` and writes `round(shown * scale)`.
+ */
+export type EntryInput = { path: string; label: string; required?: boolean; wide?: boolean } & (
+  | {
+      type: 'text'
+      multiline?: boolean
+      uppercase?: boolean
+      pattern?: string
+      maxLength?: number
+    }
+  | { type: 'number'; scale?: number; step?: number; min?: number; suffixPath?: string }
+  | { type: 'time' }
+  | {
+      type: 'choice'
+      choices: Choice[]
+      /** Sibling path: only choices whose `group` equals its value are offered. */
+      groupBy?: string
+      /** Shown under the input with the selected choice's `note`. */
+      noteLabel?: string
+    }
+  | { type: 'tags'; choices: Choice[] }
+  | { type: 'range'; toPath: string; scale?: number; step?: number }
+)
+
+export interface EntrySection {
+  title: string
+  hint?: string
+  fields?: EntryInput[]
+  /** One card of `fields` for each item of the array at `path`; items are edited, not added. */
+  repeat?: {
+    path: string
+    idPath: string
+    headline?: { fromPath: string; toPath: string }
+    fields: EntryInput[]
+  }
+  /** A read-only list of the array at `path`. */
+  list?: {
+    path: string
+    titlePath: string
+    titleLabels?: Record<string, string>
+    tagPath: string
+    textPath: string
+    empty: string
+  }
+}
+
+/** One line of the entry summary: `count` totals an array, `route` lists its places. */
+export interface EntrySummaryRow {
+  label: string
+  path: string
+  format?: 'text' | 'time' | 'money' | 'count' | 'route'
+  /** `money`: the path of the currency code. */
+  currencyPath?: string
+  /** `count`: the noun of one item and an optional sum over the items. */
+  unit?: string
+  total?: { path: string; scale: number; unit: string }
+  /** `route`: the paths of each item's start and end. */
+  fromPath?: string
+  toPath?: string
+}
+
+export interface EntrySampleTag {
+  path: string
+  /** Display words per value; a value without one is not shown. */
+  labels?: Record<string, string>
+  /** An array path counted instead: shown with `unit` from this many items. */
+  minCount?: number
+  unit?: string
+}
+
+export interface EntryForm {
+  /** Reference choices the form is built from; served unchanged with the form. */
+  options?: object
+  sections: EntrySection[]
+  summary: EntrySummaryRow[]
+  /** Tags on a sample card; a path through arrays collects every value. */
+  sampleTags?: EntrySampleTag[]
 }
 
 /**

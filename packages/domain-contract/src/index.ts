@@ -12,7 +12,14 @@ export {
   type DomainPresentation,
   type DomainVocabulary,
   defineDomain,
+  type EntryForm,
+  type EntryInput,
+  type EntrySampleTag,
+  type EntrySection,
+  type EntrySummaryRow,
+  type EventText,
   type RulePackFiles,
+  type ScopeWords,
 } from './define-domain.js'
 export {
   type DurableOnce,
