@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fromMaterialRule, toMaterialRule } from './material-rule.js'
+import { fromMaterialRule, toMaterialRule } from './material-format.js'
 
 const materialJudgement = {
   ruleId: 'R18',

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  fromMaterialRule,
   type PolicyParameters,
   type RuleConstraints,
   type RuleSet,
@@ -8,7 +9,7 @@ import {
   validateRuleSet,
 } from '@durable-jev/rule-engine'
 import { z } from 'zod'
-import { fromMaterialRule } from './material-rule.js'
+
 import {
   type PolicyClause,
   type PolicyDocument,

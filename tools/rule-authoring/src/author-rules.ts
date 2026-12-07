@@ -1,5 +1,5 @@
-import { fromMaterialRule } from '@durable-jev/agent-core'
 import {
+  fromMaterialRule,
   type PolicyParameters,
   type RuleConstraints,
   type RuleDefinition,

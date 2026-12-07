@@ -3,8 +3,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { loadRulePack, toMaterialRule } from '@durable-jev/agent-core'
+import { loadRulePack } from '@durable-jev/agent-core'
 import { logisticsRuleConstraints } from '@durable-jev/logistics'
+import { toMaterialRule } from '@durable-jev/rule-engine'
 import { createModels, type JsonValue } from '@earendil-works/pi-ai'
 import {
   fauxAssistantMessage,

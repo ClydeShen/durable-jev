@@ -9,6 +9,7 @@ export {
 export { type CaseFacts, type Facts, scopeKey } from './facts.js'
 export { feelContext, judgementState, type PolicyParameters } from './feel.js'
 export { type EntityChange, invalidateDependentsOf } from './invalidation.js'
+export { fromMaterialRule, toMaterialRule } from './material-format.js'
 export {
   type HumanGate,
   type JudgementRule,
