@@ -1,25 +1,23 @@
 import type { AgentStatus as AgentStatusWire, CaseSummary, Endpoints } from '@durable-jev/agent-api'
 import {
   type AgentSummary,
+  type CaseCatalog,
   type CaseOrchestrator,
   type CaseRuntime,
   type CaseStore,
   type CaseView,
   caseStatusOf,
+  catalogCaseOf,
   completeCase,
+  enteredCase,
+  newCaseId,
   type RulePack,
+  reviseCase,
   rolesWaitedOn,
 } from '@durable-jev/agent-core'
-import { type OrderOptions, type Shipment, shipmentSchema } from '@durable-jev/contracts'
+import type { BusinessCase } from '@durable-jev/contracts'
+import type { DomainDefinition } from '@durable-jev/domain-contract'
 import type { HumanAction } from '@durable-jev/human-tasks'
-import {
-  applyRevision,
-  type CaseCatalog,
-  caseFileOf,
-  logisticsCompletion,
-  logisticsRoleSchema,
-  newOrderId,
-} from '@durable-jev/logistics'
 import { HttpError, type IdentityProvider } from '@durable-jev/service-kit'
 import { Router } from 'express'
 import { z } from 'zod'
@@ -32,10 +30,10 @@ export type AgentStatus = Omit<AgentStatusWire, 'summary'> & { summary?: AgentSu
 export interface CoordinatorDependencies {
   /** The identity port; the app edge chooses the adapter. */
   identity: IdentityProvider
-  coordination: { runtime: CaseRuntime<Shipment>; store: CaseStore<Shipment> }
+  domain: DomainDefinition
+  coordination: { runtime: CaseRuntime; store: CaseStore }
   orchestrator: CaseOrchestrator
   catalog: CaseCatalog
-  orderOptions: OrderOptions
   rulePack: RulePack
   investigations: InvestigationClient
   agentStatuses(): Promise<AgentStatus[]>
@@ -44,7 +42,7 @@ export interface CoordinatorDependencies {
   timeline(caseId: string): TimelineEntry[]
   now(): string
   /** Keeps an order entered in the console as first submitted. */
-  recordOrder(shipment: Shipment): void
+  recordOrder(entered: BusinessCase): void
   resetDemo(): Promise<void>
   /** Starts one case over from its order as first submitted. */
   resetCase(caseId: string): Promise<void>
@@ -59,49 +57,30 @@ const decisionSchema = z.discriminatedUnion('type', [
   }),
 ])
 
-function storyOf(catalog: CaseCatalog, caseId: string): string {
-  const caseFile = caseFileOf(catalog, caseId)
-  if (!caseFile) return ''
-  const sampleId = caseFile.shipment.caseId
-  return sampleId === caseId
-    ? caseFile.story
-    : `A new order based on ${sampleId}. ${caseFile.story}`
+function storyOf(domain: DomainDefinition, catalog: CaseCatalog, caseId: string): string {
+  const sample = catalogCaseOf(catalog, caseId)
+  if (!sample) return ''
+  return sample.caseId === caseId
+    ? sample.story
+    : `A new ${domain.presentation.caseName.singular} based on ${sample.caseId}. ${sample.story}`
 }
 
-function summaryOf(view: CaseView<Shipment>, catalog: CaseCatalog): CaseSummary {
-  const { data: shipment } = view.record
+function summaryOf(view: CaseView, { domain, catalog }: CoordinatorDependencies): CaseSummary {
+  const { data } = view.record
   return {
-    caseId: shipment.caseId,
-    story: storyOf(catalog, shipment.caseId),
-    status: caseStatusOf(view, logisticsCompletion),
-    caseRevision: shipment.caseRevision,
+    caseId: data.caseId,
+    story: storyOf(domain, catalog, data.caseId),
+    status: caseStatusOf(view, domain.completion),
+    caseRevision: data.caseRevision,
     waitingOn: rolesWaitedOn(view),
     updatedAt: view.record.updatedAt,
   }
 }
 
-function scriptedRevisions(catalog: CaseCatalog, caseId: string) {
-  return (caseFileOf(catalog, caseId)?.events ?? []).flatMap((event) =>
-    event.kind === 'revise' ? [event] : [],
-  )
-}
-
-/** What a scripted change touches: the entities whose version it raises, and documents. */
-function changedEntities(patch: Record<string, unknown>): string[] {
-  const entities = Object.keys((patch.entityVersions as Record<string, unknown>) ?? {})
-  return 'documents' in patch ? [...entities, 'documents'] : entities
-}
-
-function scriptedIncidents(catalog: CaseCatalog, caseId: string) {
-  return (caseFileOf(catalog, caseId)?.events ?? []).flatMap((event) =>
-    event.kind === 'incident' ? [event] : [],
-  )
-}
-
 const actorHeaderNames = ['x-demo-role', 'x-demo-user']
 
 function caseViews({ coordination, orchestrator }: CoordinatorDependencies) {
-  return async (caseId: string): Promise<CaseView<Shipment>> => {
+  return async (caseId: string): Promise<CaseView> => {
     const record = coordination.store.caseRecord(caseId)
     if (!record) throw new HttpError(404, `case ${caseId} does not exist`)
     const { outcomes, tasks } = await orchestrator.state(caseId)
@@ -112,38 +91,41 @@ function caseViews({ coordination, orchestrator }: CoordinatorDependencies) {
 type CaseViewOf = ReturnType<typeof caseViews>
 
 function caseRoutes(router: Router, dependencies: CoordinatorDependencies, caseView: CaseViewOf) {
-  const { coordination, orchestrator, catalog, investigations } = dependencies
+  const { coordination, orchestrator, catalog, domain, investigations } = dependencies
 
   router.get('/cases', async (_request, response) => {
     const views = await Promise.all(
       coordination.store.cases().map((record) => caseView(record.data.caseId)),
     )
-    response.json(views.map((view) => summaryOf(view, catalog)) satisfies Endpoints['GET /cases'])
+    response.json(
+      views.map((view) => summaryOf(view, dependencies)) satisfies Endpoints['GET /cases'],
+    )
   })
 
   router.get('/cases/:caseId', async (request, response) => {
     const view = await caseView(request.params.caseId)
-    const { data: shipment } = view.record
+    const { data: current } = view.record
+    const sample = catalogCaseOf(catalog, current.caseId)
     response.json({
-      ...summaryOf(view, catalog),
-      caseData: shipment,
+      ...summaryOf(view, dependencies),
+      caseData: current,
       outcomes: view.outcomes,
       tasks: view.tasks,
-      revisions: scriptedRevisions(catalog, shipment.caseId).map((revision, index) => ({
+      revisions: (sample?.revisions ?? []).map((revision, index) => ({
         index,
         label: revision.label,
         situation: revision.situation,
         outcome: revision.outcome,
-        changes: changedEntities(revision.patch),
-        applied: shipment.caseRevision >= Number(revision.patch.caseRevision ?? 0),
+        changes: revision.changes ?? [],
+        applied: current.caseRevision >= Number(revision.patch.caseRevision ?? 0),
       })),
-      incidents: scriptedIncidents(catalog, shipment.caseId).map((incident, index) => ({
+      incidents: (sample?.incidents ?? []).map((incident, index) => ({
         index,
         label: incident.label,
         situation: incident.situation,
         outcome: incident.outcome,
       })),
-      investigations: await investigations.ofCase(shipment.caseId).catch(() => []),
+      investigations: await investigations.ofCase(current.caseId).catch(() => []),
     } satisfies Endpoints['GET /cases/:caseId'])
   })
 
@@ -157,17 +139,17 @@ function caseRoutes(router: Router, dependencies: CoordinatorDependencies, caseV
   })
 
   router.post('/cases/:caseId/revisions/:index', async (request, response) => {
-    const { data: shipment } = (await caseView(request.params.caseId)).record
-    const revision = scriptedRevisions(catalog, shipment.caseId)[Number(request.params.index)]
+    const { data: current } = (await caseView(request.params.caseId)).record
+    const revision = catalogCaseOf(catalog, current.caseId)?.revisions[Number(request.params.index)]
     if (!revision) throw new HttpError(404, `no scripted revision ${request.params.index}`)
-    await orchestrator.submit(applyRevision(shipment, revision.patch))
-    response.json(summaryOf(await caseView(shipment.caseId), catalog))
+    await orchestrator.submit(reviseCase(domain, current, revision.patch))
+    response.json(summaryOf(await caseView(current.caseId), dependencies))
   })
 
   router.post('/cases/:caseId/reset', async (request, response) => {
     const { caseId } = (await caseView(request.params.caseId)).record.data
     await dependencies.resetCase(caseId)
-    response.json(summaryOf(await caseView(caseId), catalog))
+    response.json(summaryOf(await caseView(caseId), dependencies))
   })
 
   router.post('/cases/:caseId/dispatch', async (request, response) => {
@@ -176,7 +158,7 @@ function caseRoutes(router: Router, dependencies: CoordinatorDependencies, caseV
     const result = await completeCase(
       orchestrator,
       coordination.store,
-      logisticsCompletion,
+      domain.completion,
       caseId,
       dependencies.identity.actorOf(request),
       dependencies.now,
@@ -185,46 +167,43 @@ function caseRoutes(router: Router, dependencies: CoordinatorDependencies, caseV
       response.status(result.reason === 'ROLE_NOT_ALLOWED' ? 403 : 409).json(result)
       return
     }
-    response.json(summaryOf(await caseView(caseId), catalog))
+    response.json(summaryOf(await caseView(caseId), dependencies))
   })
 }
 
-const newOrderSchema = z.object({ sampleId: z.string().min(1), entry: shipmentSchema })
-
 /**
- * The order entry point: the form starts from a sample order, and a submitted order becomes a new
- * case that every agent evaluates from the start.
+ * The entry point for a new case: the form starts from a sample case, and a submitted case
+ * becomes a new case that every agent evaluates from the start.
  */
 function orderRoutes(router: Router, dependencies: CoordinatorDependencies, caseView: CaseViewOf) {
-  const { coordination, orchestrator, catalog, orderOptions } = dependencies
+  const { coordination, orchestrator, catalog, domain } = dependencies
+  const newCaseSchema = z.object({
+    sampleId: z.string().min(1),
+    entry: z.custom<BusinessCase>((value) => domain.caseSchema.parse(value) !== undefined),
+  })
 
   router.get('/order-form', (_request, response) => {
     response.json({
-      samples: [...catalog.values()].map((caseFile) => ({
-        sampleId: caseFile.shipment.caseId,
-        story: caseFile.story,
-        entry: caseFile.shipment,
+      samples: [...catalog.values()].map((sample) => ({
+        sampleId: sample.caseId,
+        story: sample.story,
+        entry: sample.data,
       })),
-      options: orderOptions,
+      options: domain.presentation.entryForm?.options ?? {},
     } satisfies Endpoints['GET /order-form'])
   })
 
   router.post('/orders', async (request, response) => {
-    const { sampleId, entry: shipment } = newOrderSchema.parse(request.body)
-    if (!catalog.has(sampleId)) throw new HttpError(404, `no sample order ${sampleId}`)
-    const caseId = newOrderId(
+    const { sampleId, entry } = newCaseSchema.parse(request.body)
+    if (!catalog.has(sampleId)) throw new HttpError(404, `no sample ${sampleId}`)
+    const caseId = newCaseId(
       sampleId,
       coordination.store.cases().map((record) => record.data.caseId),
     )
-    const order = {
-      ...shipment,
-      caseId,
-      correlationId: `corr-${caseId}`,
-      shipmentId: `SHP-${caseId}`,
-    }
-    dependencies.recordOrder(order)
-    await orchestrator.submit(order)
-    response.status(201).json(summaryOf(await caseView(caseId), catalog))
+    const entered = enteredCase(domain, entry, caseId)
+    dependencies.recordOrder(entered)
+    await orchestrator.submit(entered)
+    response.status(201).json(summaryOf(await caseView(caseId), dependencies))
   })
 }
 
@@ -233,11 +212,11 @@ function investigationRoutes(
   dependencies: CoordinatorDependencies,
   caseView: CaseViewOf,
 ) {
-  const { orchestrator, catalog, investigations } = dependencies
+  const { orchestrator, catalog, domain, investigations } = dependencies
 
   router.post('/cases/:caseId/incidents/:index', async (request, response) => {
     const { caseId } = (await caseView(request.params.caseId)).record.data
-    const scripted = scriptedIncidents(catalog, caseId)[Number(request.params.index)]
+    const scripted = catalogCaseOf(catalog, caseId)?.incidents[Number(request.params.index)]
     if (!scripted) throw new HttpError(404, `no scripted incident ${request.params.index}`)
     response
       .status(202)
@@ -258,16 +237,18 @@ function investigationRoutes(
       }),
     )
     const result = await investigations.decide(request.params.investigationId, type, headers)
-    const { data: shipment } = (await caseView(result.investigation.caseId)).record
-    if (result.patch) await orchestrator.submit(applyRevision(shipment, result.patch))
-    response.json(summaryOf(await caseView(shipment.caseId), catalog))
+    const { data: current } = (await caseView(result.investigation.caseId)).record
+    if (result.patch) await orchestrator.submit(reviseCase(domain, current, result.patch))
+    response.json(summaryOf(await caseView(current.caseId), dependencies))
   })
 }
 
-function taskRoutes(router: Router, { orchestrator, identity }: CoordinatorDependencies) {
+function taskRoutes(router: Router, { orchestrator, identity, domain }: CoordinatorDependencies) {
   router.get('/tasks', async (request, response) => {
     const role =
-      request.query.role === undefined ? undefined : logisticsRoleSchema.parse(request.query.role)
+      request.query.role === undefined
+        ? undefined
+        : z.enum(domain.vocabulary.roles).parse(request.query.role)
     const tasks = await orchestrator.openTasks()
     response.json(
       tasks.filter(

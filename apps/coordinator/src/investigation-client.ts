@@ -3,9 +3,12 @@ import { HttpError } from '@durable-jev/service-kit'
 
 type ConfirmedDecision = Extract<DecisionResult, { ok: true }>
 
-/** Calls the transport planning agent's incident desk. */
+/** Calls the incident desk of the agent that owns the investigation. */
 export class InvestigationClient {
-  constructor(private readonly baseUrl: string) {}
+  constructor(
+    private readonly baseUrl: string,
+    private readonly agentId: string,
+  ) {}
 
   report(caseId: string, incident: unknown): Promise<Investigation> {
     return this.call('', { method: 'POST', body: { caseId, incident } })
@@ -36,7 +39,7 @@ export class InvestigationClient {
       headers: init ? { 'content-type': 'application/json', ...init.headers } : undefined,
       body: init ? JSON.stringify(init.body) : undefined,
     }).catch((error: unknown) => {
-      throw new HttpError(503, `transport-planning is unavailable: ${String(error)}`)
+      throw new HttpError(503, `${this.agentId} is unavailable: ${String(error)}`)
     })
     const body = (await response.json()) as T & { error?: string }
     if (!response.ok) throw new HttpError(response.status, body.error ?? response.statusText)

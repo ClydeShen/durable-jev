@@ -15,12 +15,6 @@
       "path": "../../packages/agent-transport"
     },
     {
-      "path": "../../packages/contracts"
-    },
-    {
-      "path": "../../packages/logistics"
-    },
-    {
       "path": "../../packages/model-providers"
     },
     {

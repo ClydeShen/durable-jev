@@ -3,10 +3,14 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { A2aAgentCard } from '@durable-jev/agent-api'
 import {
-  agentSummary,
+  agentDeclarationOf,
+  assembleAgent,
   CaseOrchestrator,
-  CaseStore,
-  LocalAgentClient,
+  coordinatorIdOf,
+  domainIdsOf,
+  loadCaseCatalog,
+  loadDomains,
+  scriptedJudgementsOf,
 } from '@durable-jev/agent-core'
 import {
   A2aAgentClient,
@@ -15,15 +19,7 @@ import {
   forgetRequests,
   HttpAgentClient,
 } from '@durable-jev/agent-transport'
-import { type AgentId, type OrderOptions, shipmentSchema } from '@durable-jev/contracts'
-import {
-  agentProfiles,
-  createLogisticsRuntime,
-  loadCaseCatalog,
-  logisticsAgentIdSchema,
-  logisticsDomain,
-  scriptedJudgementsOf,
-} from '@durable-jev/logistics'
+import type { BusinessCase } from '@durable-jev/contracts'
 import { JevJudge, type Judge, ScriptedJudge } from '@durable-jev/model-providers'
 import { createService, demoHeaderIdentity, HttpError } from '@durable-jev/service-kit'
 import express from 'express'
@@ -34,52 +30,41 @@ import { OrderBook } from './order-book.js'
 import { type AgentStatus, coordinatorRoutes } from './routes.js'
 
 const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url))
-const materials = process.env.MATERIALS_DIR ?? join(repositoryRoot, 'domains/logistics/materials')
 const dataDirectory = process.env.DATA_DIR ?? join(repositoryRoot, 'var/data')
 const webDist = process.env.WEB_DIST ?? join(repositoryRoot, 'apps/web/dist')
 const port = Number(process.env.PORT ?? 4100)
 const now = () => new Date().toISOString()
 
-function agentEndpoints(setting: string | undefined): Map<AgentId, string> {
+function agentEndpoints(setting: string | undefined): Map<string, string> {
   if (!setting) throw new Error('AGENT_ENDPOINTS is required; start the demo with pnpm start')
   return new Map(
     setting.split(',').map((entry) => {
       const [agentId, url] = entry.split('=')
-      return [logisticsAgentIdSchema.parse(agentId), url ?? '']
+      return [agentId ?? '', url ?? '']
     }),
   )
 }
 
-const catalog = loadCaseCatalog(join(materials, 'cases'))
-const store = CaseStore.open(join(dataDirectory, 'order-coordination.sqlite'), shipmentSchema.parse)
+const [domain, ...otherDomains] = await loadDomains(
+  domainIdsOf(process.env.DOMAINS),
+  (name) => import(name),
+)
+if (!domain || otherDomains.length > 0) throw new Error('the coordinator hosts exactly one domain')
+const catalog = loadCaseCatalog(domain)
 const liveJudge: Judge | undefined = process.env.MODEL_MODE === 'live' ? new JevJudge() : undefined
-const { runtime, rulePack, reference } = createLogisticsRuntime({
-  agentId: 'order-coordination',
-  materialsDirectory: materials,
-  store,
-  judgeFor: (shipment) =>
-    liveJudge ?? new ScriptedJudge(scriptedJudgementsOf(catalog, shipment.caseId)),
+const coordinatorId = coordinatorIdOf(domain)
+const coordinator = assembleAgent({
+  domain,
+  agentId: coordinatorId,
+  databasePath: join(dataDirectory, `${coordinatorId}.sqlite`),
+  judgeFor: (caseData) =>
+    liveJudge ?? new ScriptedJudge(scriptedJudgementsOf(catalog, caseData.caseId)),
   now,
 })
-const orderOptions: OrderOptions = {
-  customers: [...reference.customers.values()].map((customer) => ({
-    customerId: customer.customerId,
-    name: customer.name,
-    restrictions: customer.restrictionsText,
-  })),
-  carriers: [...reference.carriers.values()].map(({ carrierId, name }) => ({ carrierId, name })),
-  vehicles: [...reference.vehicles.values()].map(
-    ({ vehicleId, carrierId, temperatureControlled }) => ({
-      vehicleId,
-      carrierId,
-      temperatureControlled,
-    }),
-  ),
-  locations: [...reference.locations.keys()],
-}
+const { store, runtime, rulePack } = coordinator
 const endpoints = agentEndpoints(process.env.AGENT_ENDPOINTS)
 const transport = process.env.AGENT_TRANSPORT === 'a2a' ? 'a2a' : 'native'
-const a2aTasks = new Map<AgentId, number>()
+const a2aTasks = new Map<string, number>()
 const remotes = [...endpoints].map(([agentId, url]) => {
   const native = new HttpAgentClient(agentId, url)
   const business =
@@ -90,20 +75,23 @@ const remotes = [...endpoints].map(([agentId, url]) => {
       : native
   return { agentId, url, native, business }
 })
-const transportUrl = endpoints.get('transport-planning')
-if (!transportUrl) throw new Error('AGENT_ENDPOINTS must include transport-planning')
-const coordinationClient = new LocalAgentClient('order-coordination', runtime, store)
+const investigationOwner = domain.investigations[0]?.owner
+const investigationUrl = investigationOwner ? endpoints.get(investigationOwner) : undefined
+if (!investigationUrl) throw new Error('AGENT_ENDPOINTS must include the investigation owner')
+const coordinationClient = coordinator.client
 const agents = [coordinationClient, ...remotes.map((remote) => remote.business)]
 const eventLog = EventLog.open(join(dataDirectory, 'observability.sqlite'))
-const orderBook = OrderBook.open(join(dataDirectory, 'orders.sqlite'))
+const orderBook = OrderBook.open(
+  join(dataDirectory, 'orders.sqlite'),
+  (input) => domain.caseSchema.parse(input) as BusinessCase,
+)
 const orchestrator = new CaseOrchestrator(
   agents,
   rulePack.ruleSet,
   (caseId) => store.caseRecord(caseId)?.data,
 )
 
-const coordinationSummary = () =>
-  agentSummary('order-coordination', rulePack, store, logisticsDomain)
+const coordinationSummary = () => coordinator.summary()
 
 async function cardOf(url: string): Promise<AgentStatus['card']> {
   const card = (await (await fetch(`${url}/.well-known/agent-card.json`)).json()) as {
@@ -116,7 +104,7 @@ async function cardOf(url: string): Promise<AgentStatus['card']> {
 /** An agent's full A2A Agent Card, as any A2A client discovers it. */
 async function agentCardOf(agentId: string): Promise<A2aAgentCard> {
   const url =
-    agentId === 'order-coordination'
+    agentId === coordinatorId
       ? `http://localhost:${port}`
       : [...endpoints].find(([id]) => id === agentId)?.[1]
   if (!url) throw new HttpError(404, `no agent ${agentId}`)
@@ -127,13 +115,15 @@ async function agentCardOf(agentId: string): Promise<A2aAgentCard> {
   }
 }
 
+const declarationOf = (agentId: string) => agentDeclarationOf(domain, agentId)
+
 async function agentStatuses(): Promise<AgentStatus[]> {
   const local: AgentStatus = {
-    agentId: 'order-coordination',
+    agentId: coordinatorId,
     available: true,
     summary: coordinationSummary(),
-    card: { ...agentProfiles['order-coordination'], url: `http://localhost:${port}` },
-    responsibilities: agentProfiles['order-coordination'].responsibilities,
+    card: { ...declarationOf(coordinatorId), url: `http://localhost:${port}` },
+    responsibilities: declarationOf(coordinatorId).responsibilities,
     transport,
     a2aTasks: 0,
   }
@@ -145,15 +135,15 @@ async function agentStatuses(): Promise<AgentStatus[]> {
           available: true,
           summary,
           card,
-          responsibilities: agentProfiles[logisticsAgentIdSchema.parse(agentId)].responsibilities,
+          responsibilities: declarationOf(agentId).responsibilities,
           transport,
           a2aTasks: a2aTasks.get(agentId) ?? 0,
         }),
         (): AgentStatus => ({
           agentId,
           available: false,
-          card: { ...agentProfiles[logisticsAgentIdSchema.parse(agentId)], url },
-          responsibilities: agentProfiles[logisticsAgentIdSchema.parse(agentId)].responsibilities,
+          card: { ...declarationOf(agentId), url },
+          responsibilities: declarationOf(agentId).responsibilities,
           transport,
           a2aTasks: 0,
         }),
@@ -182,11 +172,11 @@ async function resetDemo() {
   forgetRequests(coordinationClient)
   eventLog.clear()
   orderBook.clear()
-  for (const caseFile of catalog.values()) await orchestrator.submit(caseFile.shipment)
+  for (const sample of catalog.values()) await orchestrator.submit(sample.data)
 }
 
 async function resetCase(caseId: string) {
-  const original = orderBook.original(caseId) ?? catalog.get(caseId)?.shipment
+  const original = orderBook.original(caseId) ?? catalog.get(caseId)?.data
   if (!original) throw new HttpError(404, `${caseId} has no original order to start over from`)
   await startStoppedAgents()
   await orchestrator.reset(caseId)
@@ -202,13 +192,13 @@ async function waitForAgents(deadline = Date.now() + 30_000) {
   }
 }
 
-const service = createService('order-coordination')
+const service = createService(coordinatorId)
 const cardSummary = coordinationSummary()
 service.app.use(
   a2aRoutes(
     coordinationClient,
     agentCard(
-      agentProfiles['order-coordination'],
+      coordinator.declaration,
       `http://localhost:${port}`,
       cardSummary.rulePackVersion,
       cardSummary,
@@ -219,18 +209,18 @@ service.app.use(
   '/api',
   coordinatorRoutes({
     identity: demoHeaderIdentity,
+    domain,
     coordination: { runtime, store },
     orchestrator,
     catalog,
-    orderOptions,
     rulePack,
-    investigations: new InvestigationClient(transportUrl),
+    investigations: new InvestigationClient(investigationUrl, investigationOwner ?? ''),
     agentStatuses,
     agentCardOf,
     controlUrl,
     timeline: (caseId) => eventLog.timeline(caseId),
     now,
-    recordOrder: (shipment) => orderBook.put(shipment),
+    recordOrder: (entered) => orderBook.put(entered),
     resetDemo,
     resetCase,
   }),

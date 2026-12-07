@@ -21,10 +21,10 @@
       "path": "../../packages/contracts"
     },
     {
-      "path": "../../packages/human-tasks"
+      "path": "../../packages/domain-contract"
     },
     {
-      "path": "../../packages/logistics"
+      "path": "../../packages/human-tasks"
     },
     {
       "path": "../../packages/model-providers"

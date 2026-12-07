@@ -1,4 +1,4 @@
-import { type Shipment, shipmentSchema } from '@durable-jev/contracts'
+import type { BusinessCase } from '@durable-jev/contracts'
 import { type Db, type Migration, migrate, openDatabase } from '@durable-jev/store'
 
 export const orderBookMigrations: readonly Migration[] = [
@@ -21,25 +21,28 @@ export const orderBookMigrations: readonly Migration[] = [
 
 /** The orders entered in the console, as first submitted, so a case can start over from them. */
 export class OrderBook {
-  private constructor(private readonly db: Db) {}
+  private constructor(
+    private readonly db: Db,
+    private readonly parse: (input: unknown) => BusinessCase,
+  ) {}
 
-  static open(path: string): OrderBook {
+  static open(path: string, parse: (input: unknown) => BusinessCase): OrderBook {
     const db = openDatabase(path)
     migrate(db, orderBookMigrations)
-    return new OrderBook(db)
+    return new OrderBook(db, parse)
   }
 
-  put(shipment: Shipment) {
+  put(entered: BusinessCase) {
     this.db
       .prepare('INSERT INTO orders (case_id, case_json) VALUES (?, ?)')
-      .run(shipment.caseId, JSON.stringify(shipment))
+      .run(entered.caseId, JSON.stringify(entered))
   }
 
-  original(caseId: string): Shipment | undefined {
+  original(caseId: string): BusinessCase | undefined {
     const row = this.db
       .prepare<[string], { case_json: string }>('SELECT case_json FROM orders WHERE case_id = ?')
       .get(caseId)
-    return row && shipmentSchema.parse(JSON.parse(row.case_json))
+    return row && this.parse(JSON.parse(row.case_json))
   }
 
   clear() {

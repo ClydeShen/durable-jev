@@ -16,15 +16,19 @@
     },
     "packages/domain-contract": {
       "project": ["src/**/*.ts"],
-      "ignoreIssues": { "src/**": ["types"] }
+      "ignoreIssues": {
+        "src/**": ["types"]
+      }
     },
     "apps/agent": {
       "entry": ["src/main.ts"],
-      "project": ["src/**/*.ts"]
+      "project": ["src/**/*.ts"],
+      "ignoreDependencies": ["@durable-jev/domain-logistics"]
     },
     "apps/coordinator": {
       "entry": ["src/main.ts"],
-      "project": ["src/**/*.ts"]
+      "project": ["src/**/*.ts"],
+      "ignoreDependencies": ["@durable-jev/domain-logistics"]
     },
     "apps/web": {
       "entry": ["src/main.tsx"],

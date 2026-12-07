@@ -8,12 +8,14 @@ export interface ServiceDefinition {
 
 export const controlPort = 4199
 
+const domains = process.env.DOMAINS ?? 'logistics'
+
 const agentService = (name: string, port: number): ServiceDefinition => ({
   name,
   entry: 'apps/agent/dist/main.js',
   port,
   controllable: true,
-  env: { AGENT_ID: name },
+  env: { AGENT_ID: name, DOMAINS: domains },
 })
 
 const agents = [
@@ -29,6 +31,7 @@ const coordinator: ServiceDefinition = {
   port: 4100,
   controllable: false,
   env: {
+    DOMAINS: domains,
     CONTROL_URL: `http://localhost:${controlPort}`,
     AGENT_ENDPOINTS: agents
       .map((agent) => `${agent.name}=http://localhost:${agent.port}`)
