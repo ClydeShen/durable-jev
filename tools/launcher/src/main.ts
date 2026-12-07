@@ -1,9 +1,9 @@
 import { controlServer } from './control-server.js'
 import { openBrowser, readyBanner, waitUntilReady } from './ready.js'
-import { consoleUrl, controlPort, services } from './services.js'
+import { consoleUrl, controlPort, loadServices } from './services.js'
 import { Supervisor } from './supervisor.js'
 
-const supervisor = new Supervisor(services)
+const supervisor = new Supervisor(await loadServices())
 supervisor.startAll()
 controlServer(supervisor).listen(controlPort, 'localhost')
 const modelMode = process.env.MODEL_MODE ?? 'scripted'

@@ -1,3 +1,6 @@
+import { coordinatorIdOf, domainIdsOf, loadDomains } from '@durable-jev/agent-core'
+import type { DomainDefinition } from '@durable-jev/domain-contract'
+
 export interface ServiceDefinition {
   name: string
   entry: string
@@ -7,38 +10,45 @@ export interface ServiceDefinition {
 }
 
 export const controlPort = 4199
+export const coordinatorPort = 4100
+export const consoleUrl = `http://localhost:${coordinatorPort}`
 
-const domains = process.env.DOMAINS ?? 'logistics'
-
-const agentService = (name: string, port: number): ServiceDefinition => ({
-  name,
-  entry: 'apps/agent/dist/main.js',
-  port,
-  controllable: true,
-  env: { AGENT_ID: name, DOMAINS: domains },
-})
-
-const agents = [
-  agentService('cargo-assurance', 4101),
-  agentService('transport-planning', 4102),
-  agentService('commercial-control', 4103),
-  agentService('destination-compliance', 4104),
-]
-
-const coordinator: ServiceDefinition = {
-  name: 'order-coordination',
-  entry: 'apps/coordinator/dist/main.js',
-  port: 4100,
-  controllable: false,
-  env: {
-    DOMAINS: domains,
-    CONTROL_URL: `http://localhost:${controlPort}`,
-    AGENT_ENDPOINTS: agents
-      .map((agent) => `${agent.name}=http://localhost:${agent.port}`)
-      .join(','),
-  },
+export function servicesOf(
+  domain: DomainDefinition,
+  domains: string,
+): readonly ServiceDefinition[] {
+  const coordinatorId = coordinatorIdOf(domain)
+  const agents = domain.agents
+    .filter((agent) => agent.id !== coordinatorId)
+    .map(
+      (agent, index): ServiceDefinition => ({
+        name: agent.id,
+        entry: 'apps/agent/dist/main.js',
+        port: coordinatorPort + 1 + index,
+        controllable: true,
+        env: { AGENT_ID: agent.id, DOMAINS: domains },
+      }),
+    )
+  const coordinator: ServiceDefinition = {
+    name: coordinatorId,
+    entry: 'apps/coordinator/dist/main.js',
+    port: coordinatorPort,
+    controllable: false,
+    env: {
+      DOMAINS: domains,
+      CONTROL_URL: `http://localhost:${controlPort}`,
+      AGENT_ENDPOINTS: agents
+        .map((agent) => `${agent.name}=http://localhost:${agent.port}`)
+        .join(','),
+    },
+  }
+  return [...agents, coordinator]
 }
 
-export const services: readonly ServiceDefinition[] = [...agents, coordinator]
-
-export const consoleUrl = `http://localhost:${coordinator.port}`
+export async function loadServices(
+  setting: string = process.env.DOMAINS ?? 'logistics',
+): Promise<readonly ServiceDefinition[]> {
+  const [domain, ...others] = await loadDomains(domainIdsOf(setting), (name) => import(name))
+  if (!domain || others.length > 0) throw new Error('the launcher runs exactly one domain')
+  return servicesOf(domain, setting)
+}

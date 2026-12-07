@@ -588,7 +588,17 @@ importers:
         specifier: workspace:*
         version: link:../../packages/model-providers
 
-  tools/launcher: {}
+  tools/launcher:
+    dependencies:
+      '@durable-jev/agent-core':
+        specifier: workspace:*
+        version: link:../../packages/agent-core
+      '@durable-jev/domain-contract':
+        specifier: workspace:*
+        version: link:../../packages/domain-contract
+      '@durable-jev/domain-logistics':
+        specifier: workspace:*
+        version: link:../../domains/logistics
 
   tools/rule-authoring:
     dependencies:
