@@ -21,7 +21,7 @@ export interface PolicyDocument {
 export interface PolicyClause {
   /** The heading the clause sits under, for example "Part A. Order and cargo basics". */
   section: string
-  /** The clause paragraph, followed by any later amendment such as "R40 additionally requires R41". */
+  /** The clause paragraph, followed by any later amendment such as "R10 additionally requires R11". */
   paragraphs: string[]
 }
 

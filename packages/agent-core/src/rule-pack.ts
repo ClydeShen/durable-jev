@@ -45,17 +45,24 @@ function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, 'utf8'))
 }
 
+/** The rule pack's file names within the materials; the defaults are the contract's. */
+export interface RulePackFileNames {
+  rules?: string
+  parameters?: string
+}
+
 export function loadRulePack(
   materialsDirectory: string,
   codeEvaluatorRefs: ReadonlySet<string>,
   constraints: RuleConstraints = {},
+  files: RulePackFileNames = {},
 ): RulePack {
   const policy = policyParametersSchema.parse(
-    readJson(join(materialsDirectory, 'policy-parameters.json')),
+    readJson(join(materialsDirectory, files.parameters ?? 'policy-parameters.json')),
   )
   const document = z
     .record(z.string(), z.unknown())
-    .parse(readJson(join(materialsDirectory, 'rules.json')))
+    .parse(readJson(join(materialsDirectory, files.rules ?? 'rules.json')))
   const validation = validateRuleSet(ruleSetInput(document, constraints), {
     constraints,
     policyParameters: new Set(Object.keys(policy.parameters)),

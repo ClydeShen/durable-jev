@@ -1,48 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { humanTaskSchema } from './human-task.js'
-import { shipmentSchema } from './shipment.js'
 import { isPendingCheckStatus } from './statuses.js'
 
 const entityVersions = { cargo: 1, route: 1, carrier: 1, quote: 1 }
-
-function leg(sequence: number) {
-  return {
-    legId: `LEG-${sequence}`,
-    sequence,
-    origin: 'Warehouse A',
-    destination: 'Hub B',
-    carrierId: 'CAR-1',
-    vehicleId: 'VEH-1',
-    plannedDeparture: '2026-11-02T08:00:00Z',
-    plannedArrival: '2026-11-02T12:00:00Z',
-  }
-}
-
-const shipment = {
-  caseId: 'LOG-001',
-  correlationId: 'corr-LOG-001',
-  shipmentId: 'SHP-001',
-  customerId: 'CUS-1',
-  destinationCountry: 'NZ',
-  caseRevision: 1,
-  entityVersions,
-  cargoItems: [
-    {
-      cargoItemId: 'ITEM-1',
-      description: 'Office chairs, flat packed',
-      declaredCategories: ['general'],
-      quantity: 20,
-      weightGrams: 180_000,
-      dimensionsMillimetres: { length: 1200, width: 800, height: 1000 },
-    },
-  ],
-  legs: [leg(1)],
-  deliveryWindow: { from: '2026-11-02T10:00:00Z', to: '2026-11-02T18:00:00Z' },
-  handover: 'dock',
-  quote: { amountCents: 120_000, extraCostCents: 0, currency: 'NZD' },
-  documents: [],
-  warehouseRecords: [],
-}
 
 const approvalTask = {
   humanTaskId: 'HT-1',
@@ -65,24 +25,6 @@ const decision = {
   decidedBy: 'demo-compliance',
   decidedAt: '2026-11-01T09:00:00Z',
 }
-
-describe('shipmentSchema', () => {
-  it('accepts a complete order', () => {
-    expect(shipmentSchema.safeParse(shipment).success).toBe(true)
-  })
-
-  it('allows at most three legs in sequence order', () => {
-    const fourLegs = { ...shipment, legs: [leg(1), leg(2), leg(3), leg(4)] }
-    expect(shipmentSchema.safeParse(fourLegs).success).toBe(false)
-    expect(shipmentSchema.safeParse({ ...shipment, legs: [leg(2)] }).success).toBe(false)
-  })
-
-  it('keeps weights in integer grams', () => {
-    const [item] = shipment.cargoItems
-    const fractional = { ...shipment, cargoItems: [{ ...item, weightGrams: 180.5 }] }
-    expect(shipmentSchema.safeParse(fractional).success).toBe(false)
-  })
-})
 
 describe('humanTaskSchema', () => {
   it('requires a matching decision to be approved', () => {

@@ -5,8 +5,8 @@ import { type ExpressionContext, evaluateExpression } from './evaluate-expressio
 import { allOf, and, anyOf, type Expression, feel, ifThen, not, or, ref } from './expression.js'
 
 function scopeKey(scope: CheckScope): string {
-  if (scope.kind === 'cargoItem') return scope.cargoItemId
-  if (scope.kind === 'leg') return scope.legId
+  if (scope.kind === 'cargoItem') return scope.cargoItemId ?? ''
+  if (scope.kind === 'leg') return scope.legId ?? ''
   return 'order'
 }
 
@@ -23,8 +23,11 @@ function contextWith(
     observedValueOf: () => undefined,
     feel: (expression: string) => feelValues[expression] ?? null,
     membersOf: (scope) =>
-      (members[scope] ?? []).map((id) =>
-        scope === 'cargoItem' ? { kind: 'cargoItem', cargoItemId: id } : { kind: 'leg', legId: id },
+      (members[scope] ?? []).map(
+        (id): CheckScope => ({
+          kind: scope,
+          [scope === 'cargoItem' ? 'cargoItemId' : 'legId']: id,
+        }),
       ),
   }
 }
