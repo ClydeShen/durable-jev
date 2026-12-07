@@ -9,9 +9,8 @@ history remain in Git.
 
 Use the active work branch defined in [branch-strategy.md](../docs/branch-strategy.md).
 The direction is [spec.md, section 18](spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07):
-a durable rule core with industry domains. Milestone M1 (roadmap T9.1) is delivered on the
-working branch and awaits owner acceptance; after acceptance, archive it as
-`milestone/01-domain-contract` and start M2 (T9.2), the logistics domain.
+a durable rule core with industry domains. Milestone M1 (roadmap T9.1) is accepted and archived as
+`milestone/01-domain-contract`. Next is M2 (T9.2), the logistics domain.
 
 ## Open items for M2
 
