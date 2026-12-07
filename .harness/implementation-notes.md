@@ -44,7 +44,14 @@ The materials are at `domains/logistics/materials` (moved and relocked). Work pa
    them; the coordinator hosts the agent that owns the completion gate rule. The console renders
    the served presentation (entry form, summary fields, labels, tool activity) and loses
    `order-entry.ts` and the tool-name switch in `timeline-text.ts`; screens stay the same.
-5. **Close.** Design, presenter script, evidence; replay, faults, native/A2A and browser behaviour
+5. **Published API from one declaration.** `agent-api` wire shapes become zod schemas that
+   generate the TypeScript types and an OpenAPI 3.1 document, with a drift test; this replaces the
+   hand-kept mirror and its type assertions in `apps/coordinator/src/api-contract.test.ts`.
+6. **Rule-core structure.** Split `agent-core` by role (ports, services, adapters; the
+   investigation desk and tool runtime possibly as their own package) so its entry tells an agent
+   what to implement and what to call; no behaviour change. Remove comments outside the public
+   contract types that names, types or tests already carry.
+7. **Close.** Design, presenter script, evidence; replay, faults, native/A2A and browser behaviour
    unchanged; `pnpm domain:check logistics` passes.
 
 Remaining open items:
@@ -52,6 +59,9 @@ Remaining open items:
 - The rule engine still names the lookup table `mixing` / `mixingMatrix`; the contract calls its
   categories `lookupTableCategories`.
 - R29 keeps its material reference through `materialRefs` (spec 18.4).
+- M3: `packages/model-providers/src/structured-output-judge.ts` names logistics in its system
+  prompt; the domain must supply that description.
+- The investigation desk has no direct test with a synthetic domain; replay and faults cover it.
 
 ## Execution constraints
 
