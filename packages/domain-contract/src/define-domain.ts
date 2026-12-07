@@ -1,7 +1,7 @@
 import type { CaseFacts } from '@durable-jev/rule-engine'
 import type { EvaluatorDefinition } from './define-evaluator.js'
 import type { InvestigationDefinition } from './define-investigation.js'
-import type { ToolDefinition } from './define-tool.js'
+import type { JsonMergePatch, ToolDefinition } from './define-tool.js'
 import type { Migration } from './migration.js'
 import type { CaseStatus } from './registry.js'
 
@@ -64,15 +64,63 @@ export interface RulePackFiles {
 }
 
 /**
+ * A scripted change the console offers on a case, such as a customer amending an order. The core
+ * applies `patch` to the case data as a revision.
+ *
+ * @example
+ * { label: 'Customer changes the amount', situation: 'The claimant revises', outcome: ['Rules re-run'], patch: { caseRevision: 2 } }
+ */
+export interface CaseRevisionScene {
+  label: string
+  /** What happened, as told to the audience. */
+  situation: string
+  /** What the rule core does about it, one sentence per entry. */
+  outcome: string[]
+  patch: JsonMergePatch
+  /** The entities the change touches, shown on the console's button. */
+  changes?: string[]
+}
+
+/**
+ * A scripted incident the console offers on a case. The core starts an investigation for
+ * `incident`, which must match the `incident` schema of the investigation named by
+ * `investigation` (the domain's first investigation when omitted).
+ *
+ * @example
+ * { label: 'Carrier cancels', situation: 'The carrier withdraws', outcome: ['An investigation starts'], incident: { legId: 'LEG-1' } }
+ */
+export interface CaseIncidentScene {
+  label: string
+  situation: string
+  outcome: string[]
+  incident: unknown
+  investigation?: string
+}
+
+/** What `cases.read` returns for one case file. */
+export interface CaseFileContent<Case> {
+  data: Case
+  /** The answers a scripted judge replays for this case. */
+  scriptedJudgements?: unknown[]
+  /** A sentence telling what the case demonstrates, shown in the console. */
+  story?: string
+  revisions?: CaseRevisionScene[]
+  incidents?: CaseIncidentScene[]
+}
+
+/**
  * How a domain reads its case files. `idPrefix` fixes the file names: `<idPrefix>-<digits>.json`
  * in `directory` (default `cases`), for example `LOG-001.json`. `read` turns the parsed JSON of one
- * file into the case data and the answers a scripted judge replays; it may throw, and the error is
- * reported with the file path.
+ * file into the case data, the answers a scripted judge replays and the console's story and
+ * scripted changes; it may throw, and the error is reported with the file path. `identify` gives a
+ * case entered in the console its own ids after the core has set `caseId` and `correlationId`.
  */
 export interface CaseFiles<Case> {
   idPrefix: string
   directory?: string
-  read(file: unknown): { data: Case; scriptedJudgements?: unknown[] }
+  read(file: unknown): CaseFileContent<Case>
+  /** Called with an entered case and its new case id; returns the case with any further own ids. */
+  identify?(entered: Case, caseId: string): Case
 }
 
 /**
@@ -125,6 +173,8 @@ export interface DomainPresentation {
   roleLabels: Record<string, string>
   /** The form for entering a new case. The console offers none when omitted. */
   entryForm?: {
+    /** Reference choices the form is built from; served unchanged with the form. */
+    options?: object
     fields: {
       path: string
       label: string

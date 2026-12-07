@@ -226,17 +226,21 @@ The roles of the people who decide human gates, declared in `vocabulary.roles` (
 ### `cases`
 
 Case files in `materials/cases/`, one per case, named `<idPrefix>-<digits>.json`, for example
-`CLM-001.json`. `cases.read` turns the parsed file into `{ data, scriptedJudgements? }`;
-`scriptedJudgements` are the answers a scripted judge replays for `judgement` rules, so a case runs
-without a model. `caseSchema.parse` validates `data`; `factsOf` must accept it. Cases are
-materials: add the case, do not edit existing ones.
+`CLM-001.json`. `cases.read` turns the parsed file into `{ data, scriptedJudgements?, story?,
+revisions?, incidents? }`; `scriptedJudgements` are the answers a scripted judge replays for
+`judgement` rules, so a case runs without a model. `story`, `revisions` (scripted changes, each a
+merge `patch`) and `incidents` (each the `incident` of an investigation) are what the console
+offers on the case. `identify(entered, caseId)` gives a case entered in the console its own ids.
+`caseSchema.parse` validates `data`; `factsOf` must accept it. Cases are materials: add the case,
+do not edit existing ones.
 
 ### `presentation`
 
 Data the console renders generically; a domain ships no UI code: `caseName` (singular, plural),
 `fieldLabels` (label per path), `summaryFields` (paths for a case's summary row, each must be a key
 of `fieldLabels`) and an optional `entryForm` (fields with `path`, `label`, `type` of `text`,
-`number`, `date` or `choice`, `choices`, `required`), `statusLabels` (a label for every `caseStatuses`
+`number`, `date` or `choice`, `choices`, `required`, and `options` for reference data the form is
+built from), `statusLabels` (a label for every `caseStatuses`
 value: `SUBMITTED`, `EVALUATING`, `ON_HOLD`, `AWAITING_HUMAN`, `READY`, `COMPLETED`,
 `TECHNICAL_FAILURE`) and `roleLabels` (a label for every role of `vocabulary.roles`).
 

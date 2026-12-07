@@ -43,6 +43,31 @@ export function ruleIdsOf(definition: DomainDefinition): string[] | undefined {
 }
 
 /**
+ * The rule engine's constraints for a domain: its vocabulary plus the agent ids it declares.
+ * The rule core loads and validates the rule pack with the same constraints.
+ */
+export function ruleConstraintsOf(definition: DomainDefinition): RuleConstraints {
+  const { vocabulary } = definition
+  return {
+    rootScope: vocabulary.rootScope,
+    scopes: vocabulary.scopes,
+    agents: definition.agents.map((agent) => agent.id),
+    roles: vocabulary.roles,
+    invalidationTriggers: vocabulary.invalidationTriggers,
+    ...(vocabulary.classification ? { classification: vocabulary.classification } : {}),
+    ...(vocabulary.applicabilityDimensions
+      ? { applicabilityDimensions: vocabulary.applicabilityDimensions }
+      : {}),
+    ...(vocabulary.lookupTableCategories
+      ? { mixingCategories: vocabulary.lookupTableCategories }
+      : {}),
+    ...(vocabulary.requiresApplicability
+      ? { requiresApplicability: vocabulary.requiresApplicability }
+      : {}),
+  }
+}
+
+/**
  * Validates the domain's rule pack with the rule engine, against the domain's vocabulary, its
  * agent ids, its evaluator ids and the parameter names in its parameters file. Every rule engine
  * issue becomes an issue of contract type `RuleDefinition` that carries the rule id.
@@ -64,24 +89,7 @@ export function rulePackIssues(definition: DomainDefinition): DomainIssue[] {
   }
   const parameterNames =
     isObject(parameters) && isObject(parameters.parameters) ? parameters.parameters : {}
-  const { vocabulary } = definition
-  const constraints: RuleConstraints = {
-    rootScope: vocabulary.rootScope,
-    scopes: vocabulary.scopes,
-    agents: definition.agents.map((agent) => agent.id),
-    roles: vocabulary.roles,
-    invalidationTriggers: vocabulary.invalidationTriggers,
-    ...(vocabulary.classification ? { classification: vocabulary.classification } : {}),
-    ...(vocabulary.applicabilityDimensions
-      ? { applicabilityDimensions: vocabulary.applicabilityDimensions }
-      : {}),
-    ...(vocabulary.lookupTableCategories
-      ? { mixingCategories: vocabulary.lookupTableCategories }
-      : {}),
-    ...(vocabulary.requiresApplicability
-      ? { requiresApplicability: vocabulary.requiresApplicability }
-      : {}),
-  }
+  const constraints = ruleConstraintsOf(definition)
   const validation = validateRuleSet(ruleSetInput(rules, constraints), {
     policyParameters: new Set(Object.keys(parameterNames)),
     evaluatorRefs: new Set(definition.evaluators.flatMap(evaluatorRefs)),

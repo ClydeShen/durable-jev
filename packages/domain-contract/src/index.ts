@@ -2,7 +2,10 @@ export type { CheckScope, CheckStatus, EvaluationKind } from '@durable-jev/contr
 export type { CaseFacts, Facts, RuleDefinition, RuleOutcome } from '@durable-jev/rule-engine'
 export {
   type AgentDeclaration,
+  type CaseFileContent,
   type CaseFiles,
+  type CaseIncidentScene,
+  type CaseRevisionScene,
   caseDirectoryOf,
   type DomainCompletion,
   type DomainDefinition,
@@ -63,3 +66,4 @@ export {
   ruleStatuses,
 } from './registry.js'
 export { type ValidateDomainOptions, validateDomain } from './validate-domain.js'
+export { ruleConstraintsOf } from './validate-rule-pack.js'
