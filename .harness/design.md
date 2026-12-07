@@ -36,7 +36,7 @@ packages/
   contracts/              Zod contracts: generic BusinessCase, identities, scopes and human tasks; legacy logistics DTOs remain here for compatibility
   rule-engine/            Pure functions: validation, combinators, evaluation, invalidation, the extension rule index
   store/                  SQLite connection, migrations, idempotent operations, outbox (the coordinator collects events into the observation store)
-  model-providers/        The SemanticJudge interface: jev, structured-output, scripted
+  model-providers/        The Judge interface: jev, structured-output, scripted
   agent-core/             Agent runtime: rule pack, case evaluation, human gates, AgentClient and CaseOrchestrator
   agent-transport/        Two transports for AgentClient: native/ (HTTP client and agent routes), a2a/ (Agent Card, business task ↔ A2A Task)
   human-tasks/            Human task state machine and approval chains
@@ -94,7 +94,7 @@ services.
 `PASS | FAIL | UNKNOWN | NOT_APPLICABLE | ERROR | BLOCKED_DEPENDENCY | WAITING_HUMAN | INVALIDATED`
 
 Each outcome keeps `observedValue` (a fact, such as "an excursion exists") separate from `status`
-(the gate's conclusion). The semantic evaluator maps the observation to that status.
+(the gate's conclusion). The judgement evaluator maps the observation to that status.
 
 ### 5.2 Rule definition
 
@@ -108,7 +108,7 @@ type RuleDefinition = {
   applicability?: Record<string, string[]>
   appliesWhen?: Expression
   dependsOn: string[]
-  evaluator: { kind: 'expression' | 'code' | 'decisionTable' | 'semantic' | 'humanGate' | 'combinator'; ref: string }
+  evaluation: { kind: 'expression' | 'code' | 'lookupTable' | 'judgement' | 'humanGate' | 'combinator'; ref: string }
   combiner?: Expression
   unknownPolicy: 'block' | 'escalateToHuman'
   inputPaths: string[]
@@ -135,11 +135,11 @@ Leaf evaluation:
 | kind | Configuration | Run by | Written by |
 |---|---|---|---|
 | `expression` | `expression.passWhen` (FEEL; true/false/null → PASS/FAIL/UNKNOWN), optional `observe` | Built into rule-engine | The authoring agent, reviewed by a person |
-| `semantic` | `semantic`: the question (choice / noul), `state` (FEEL values), `passWhen` (choiceIn / probabilityAtLeast / probabilityAtMost / selectChoicesAtLeast) | The agent layer, with a SemanticJudge (Jev) | The authoring agent |
+| `judgement` | `judgement`: the question (choice / noul), `state` (FEEL values), `passWhen` (choiceIn / probabilityAtLeast / probabilityAtMost / selectChoicesAtLeast) | The agent layer, with a Judge (Jev) | The authoring agent |
 | `humanGate` | `humanGate`: steps, mode, four eyes, `evidenceRequirements`, `expiresAfterHours` | The agent layer, with the human task state machine | The authoring agent |
 | `combinator` | A `combiner` expression tree | Built into rule-engine | The authoring agent |
-| `code` | `evaluator.ref` names a registered function | Domain code registered in the agent layer | A person; counts towards hand-written implementation |
-| `decisionTable` | `mixing.categories`, `mixing.qualifications` and the pack's `mixingMatrix` | Built-in deterministic mixing evaluator; vocabulary supplied by the domain | Reviewed rule data plus the shared evaluator implementation |
+| `code` | `evaluation.ref` names a registered function | Domain code registered in the agent layer | A person; counts towards hand-written implementation |
+| `lookupTable` | `mixing.categories`, `mixing.qualifications` and the pack's `mixingMatrix` | Built-in deterministic mixing evaluator; vocabulary supplied by the domain | Reviewed rule data plus the shared evaluator implementation |
 
 FEEL (Friendly Enough Expression Language) evaluates deterministic business expressions. Context
 aliases are supplied by the domain: logistics supplies `order`, `cargoItems`, `legs` and current
@@ -148,7 +148,7 @@ The FEEL filter syntax `list[condition]` is not used (feelin 8.2 returns an empt
 list in these cases, which makes `every` vacuously true); write
 `every i in list satisfies (not(applies) or condition)` instead. Condition trees can use a `feel`
 leaf for a numeric or factual condition; `allOf`/`anyOf` work in any scope as long as they are not
-nested within the same scope (a leg rule may read "any item is controlled"). `decisionTable` is
+nested within the same scope (a leg rule may read "any item is controlled"). `lookupTable` is
 currently the mixing matrix: two FEEL values `mixing.categories` / `mixing.qualifications` decided
 by the rule pack's `mixingMatrix`, with the offending mixes as the observed value. Any `params.X`
 in an expression must be declared in the rule's `parameters` and exist among the policy
@@ -198,7 +198,7 @@ the policy parameters. On failure the service refuses to start a release.
 
 ### 5.5 Invalidation and incremental evaluation
 
-- Each check fingerprints its rule id/version, declared or extracted expression/semantic inputs,
+- Each check fingerprints its rule id/version, declared or extracted expression/judgement inputs,
   relevant entity versions and upstream fingerprints. Human-gate parameter/applicability edits
   require explicit rule-version discipline: the P1 stale-task observation remains a known limit.
 - An entity change → `invalidationTriggers` find the directly affected rules → propagated
@@ -229,7 +229,7 @@ the policy parameters. On failure the service refuses to start a release.
   finds the affected rules, a `result.invalidated` event is written, and re-evaluated results carry
   `invalidatedBy` so the UI can show which change invalidated them; a document's version is a short
   hash of the document and warehouse record contents and changes only when the content does;
-  `evaluateRuleGraph(..., { previous })` reuses code / decisionTable / semantic results whose
+  `evaluateRuleGraph(..., { previous })` reuses code / lookupTable / judgement results whose
   fingerprint is unchanged (Jev is not called again), while human gates and combined rules are
   evaluated every time. Entity versions are order-level, so changing one leg evaluates every leg
   under the same trigger again: conservative for that entity-change path, not a guarantee about
@@ -257,9 +257,9 @@ the policy parameters. On failure the service refuses to start a release.
   own proposals, reservations and dispatch side effects. There are no competing owners for a
   business transition. Agent-wide Pi scheduling was demonstrated separately in the T0.8 spike;
   it is not integrated into the current business runtime.
-- Structured leaves use FEEL expressions, the mixing decision table or registered domain code;
-  unstructured leaves use a semantic judge. Each definition has one evaluator kind. A comparison
-  can substitute an evaluator/provider experimentally, not execute two kinds from one definition.
+- Structured leaves use FEEL expressions, the mixing lookup table or registered domain code;
+  unstructured leaves use a judge. Each definition has one evaluation kind. A comparison
+  can substitute an judge or provider experimentally, not execute two kinds from one definition.
 - The coordinator owns the order revisions and the order-level aggregation (R08, R37–R40), and gets
   the agents' results over A2A or the native interface; dependency scheduling is a deterministic
   state machine.
@@ -338,9 +338,9 @@ whole-business-flow Pi ownership or model reasoning.
 ## 8. Model adapters
 
 ```ts
-interface SemanticJudge {
+interface Judge {
   readonly provider: 'jev' | 'structured-output' | 'scripted'
-  ask(question: SemanticQuestion, state: SemanticState): Promise<SemanticAnswer>
+  ask(question: JudgeQuestion, state: JudgeState): Promise<JudgeAnswer>
 }
 ```
 
@@ -349,8 +349,8 @@ Implementations: `JevJudge` (official SDK, `jev-1.14.0`), `StructuredOutputJudge
 schema), `ScriptedJudge` (replays by questionId + input hash, falling back to the question's
 default entry). Jev rate-limit backoff is not configured; a failure blocks as ERROR rather than
 being approved. A
-`SemanticAnswer` keeps the provider's raw fields and the business mapping.
-The shared semantic evaluator validates the judgement kind, declared choice labels and finite
+`JudgeAnswer` keeps the provider's raw fields and the business mapping.
+The shared judgement evaluator validates the judgement kind, declared choice labels and finite
 probabilities/confidence in [0, 1] before mapping an answer to a gate. Invalid output raises a
 provider error and graph evaluation records ERROR. Choice distributions/confidence remain
 optional; a provider without distributions is not equivalent for multi-label classification.
@@ -369,7 +369,7 @@ The total rule graph retains its existing layout without agent-region background
 |---|---|---|---|
 | Overview (agents) | Each agent | Rule dependencies between agents, with A2A call counts | Name, responsibilities, availability, rule pack/version and evaluator counts, case count, open tasks by role, Agent Card link |
 | Inside an agent (rules) | Rules, human gates (approval chains included), boundary nodes for other agents' rules | `dependsOn` | Rule id and title, how it is evaluated (code / Jev / human), status in the selected case and blockedBy |
-| Node details | — | — | Rule policy text, expression/question, dependency and current result; the timeline exposes recorded semantic/investigation events. Complete call-tree/trace navigation remains T6.2/T6.3 |
+| Node details | — | — | Rule policy text, expression/question, dependency and current result; the timeline exposes recorded judgement/investigation events. Complete call-tree/trace navigation remains T6.2/T6.3 |
 
 - With a case selected, both levels are coloured by that case: the overview shows its state in each
   agent, the inner view the rule statuses. Without a case, the overview shows the architecture and

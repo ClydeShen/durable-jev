@@ -12,7 +12,7 @@ graph), structured rules are evaluated as FEEL expressions, unstructured ones ar
 Jev, approvals and field work are human gates. Project SQLite persists business state and waiting;
 Pi Durable checkpoints the optional investigation. Agents talk over a common A2A contract.
 Instead of hand-coding thousands of rules into a
-rule engine and decision tables, a small team writes policy text, lets the authoring agent turn it
+rule engine and lookup tables, a small team writes policy text, lets the authoring agent turn it
 into validated rule definitions, reviews the diff, and ships data. Code is kept for what code does
 best: one rule in 150 is code (R29, booking transport capacity).
 
@@ -26,7 +26,7 @@ an established enterprise cost-saving or production-readiness claim.
 | Agent | Business it owns | Rules (expression / Jev / human / combinator / other) | People it works with |
 |---|---|---|---|
 | Order coordination | Takes the order, aggregates every agent's verdict, release and dispatch | 7 (3 / 0 / 1 / 3 / 0) | Warehouse operator (loading), dispatcher |
-| Cargo assurance | Classification, controlled and cold-chain checks, documents, repack and retest | 16 (6 / 3 / 4 / 2 / 1 decision table) | Compliance and quality reviewers, warehouse operator |
+| Cargo assurance | Classification, controlled and cold-chain checks, documents, repack and retest | 16 (6 / 3 / 4 / 2 / 1 lookup table) | Compliance and quality reviewers, warehouse operator |
 | Transport planning | Route, vehicle, carrier, transfer hubs, capacity booking; investigation when a carrier cancels | 9 (7 / 0 / 0 / 1 / 1 code) | Transport planner |
 | Commercial control | Credit, quote, extra cost, customer contract terms | 44 (35 / 4 / 3 / 2 / 0) | Commercial manager |
 | Destination compliance *(added as the extension)* | Destination import requirements, commodity classification | 74 (48 / 25 / 0 / 1 / 0) | – |
@@ -44,8 +44,8 @@ with the rules it depends on in other agents drawn as dashed boundary nodes.
 ```
            policy text ──► authoring agent ──► validated rule definitions (data)
                                                          │
- A2A / HTTP ──► CaseRuntime ── evaluates its rule graph ─┼─ FEEL expressions, decision tables
-                   │                                     ├─ Jev questions (semantic rules)
+ A2A / HTTP ──► CaseRuntime ── evaluates its rule graph ─┼─ FEEL expressions, lookup tables
+                   │                                     ├─ Jev questions (judgement rules)
                    │                                     ├─ human gates (approval chains, field work)
                    │                                     └─ code rules (only where code is better)
                    ├─ SQLite store: case, outcomes, human tasks, outbox events
@@ -53,7 +53,7 @@ with the rules it depends on in other agents drawn as dashed boundary nodes.
 ```
 
 - **Unchanged eligible results are reused.** Every outcome carries an input fingerprint; unchanged
-  code, decision-table and semantic results can be reused. Expressions, human gates and combinators
+  code, lookup-table and judgement results can be reused. Expressions, human gates and combinators
   are evaluated again. Affected non-reused outcomes carry the invalidating change label
   (`r2 (route, carrier, quote)` in LOG-004).
 - **Human work is part of the graph.** An approval chain of two or three roles, four-eyes,
