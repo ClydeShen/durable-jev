@@ -31,6 +31,16 @@ When planning and writing code, ask: "How do we make this change fully verifiabl
 - Treat this as a standing self-check, not a demand for a new framework or exhaustive proof.
   Do not claim full verification where evidence is missing. Existing pre-push gates still apply.
 
+# Progress manifest
+
+On multi-agent or long tasks, each delivery agent appends one line to the git-ignored
+`.harness/manifest.jsonl` when it starts, finishes, gets blocked or fails a task:
+`pnpm manifest add <by> <task> <status> "<note>" [ref]`, or append the same JSON line with `echo`
+(`{"at","by","task","status","note","ref"}`). Status is `started`, `progress`, `done`, `blocked`
+or `failed`; the note is at most 200 characters, with no reasoning. Never rewrite earlier lines.
+The orchestrator reads the latest status per task with `pnpm manifest`. The manifest only points
+to work; results belong in their owning documents.
+
 # Delivery agent skills
 
 Installed skills in `.agents/skills/` and `.claude/skills/` are tools for the delivery

@@ -45,7 +45,8 @@ Each Markdown document has one registered responsibility and an event that justi
 | [M0 findings](../docs/archive/m0-findings.md) | archive | Historical spike evidence for recorded versions | A sourced historical correction is required |
 | [Tuning log](../docs/archive/tuning-log.md) | archive | Historical development-set tuning evidence | A sourced historical correction is required |
 
-Non-Markdown artifacts retain their existing contracts: the Jev journal is append-only; evidence
+Non-Markdown artifacts retain their existing contracts: the Jev journal is append-only; the
+git-ignored delivery manifest `manifest.jsonl` holds append-only progress pointers ([AGENTS](../AGENTS.md)); evidence
 JSON, manifests and protected materials retain their hashes, review status and edit restrictions.
 Do not copy consumed quota into current prose; read the authoritative journal.
 
