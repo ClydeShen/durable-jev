@@ -40,7 +40,7 @@ packages/
   rule-engine/            Pure functions: validation, combinators, evaluation, invalidation, the extension rule index
   store/                  SQLite connection, migrations, idempotent operations, outbox (the coordinator collects events into the observation store)
   model-providers/        The Judge interface: jev, structured-output, scripted
-  agent-core/             Agent runtime: rule pack, case evaluation, human gates, AgentClient and CaseOrchestrator; assembles agents from a validated domain (`assembleAgent`, `createLocalAgents`), completion, case status, revision, the investigation desk and the case catalog
+  agent-core/             Agent runtime, folders by role (subpath exports). `ports/` (`@durable-jev/agent-core/ports`): what a host implements, `CaseRepository`, `DurableExecution`, `Judge`, `AgentClient`. `adapters/` (`…/adapters`): `CaseStore` and `sqliteDurableExecution`, plus internal read-only database and recording judge. `services/` (root entry): rule pack, case runtime, human gates, completion, case status, revision, `CaseOrchestrator`, `LocalAgentClient`, case catalog, domain loading, agent summary. `investigation/` (root entry): the investigation desk, result tool and tool runtime. `assembly/` (root entry): `assembleAgent`, `createLocalAgents`. Imports point down only: ports, then adapters, then services, then investigation, then assembly (dependency-cruiser enforces it)
   agent-transport/        Two transports for AgentClient: native/ (HTTP client and agent routes), a2a/ (Agent Card, business task ↔ A2A Task)
   human-tasks/            Human task state machine and approval chains
   agent-harness/          Investigation runtime: DurableInvestigator on Pi Durable and its controls (tool budget, data isolation)
