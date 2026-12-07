@@ -86,7 +86,15 @@ export function createLocalAgents(
     view,
     status: async (caseId) => caseStatusOf(await view(caseId), domain.completion),
     complete: (caseId, actor) =>
-      completeCase(orchestrator, coordinator.store, domain.completion, caseId, actor, options.now),
+      completeCase(
+        orchestrator,
+        coordinator.store,
+        domain.completion,
+        domain.presentation.roleLabels,
+        caseId,
+        actor,
+        options.now,
+      ),
     close: () => {
       for (const agent of agents.values()) agent.store.db.close()
     },

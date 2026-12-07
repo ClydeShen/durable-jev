@@ -45,6 +45,7 @@ export async function completeCase(
   orchestrator: CaseOrchestrator,
   store: CaseStore,
   completion: DomainCompletion,
+  roleLabels: Readonly<Record<string, string>>,
   caseId: string,
   actor: { id: string; role: Role },
   now: () => string,
@@ -53,7 +54,7 @@ export async function completeCase(
     return {
       ok: false,
       reason: 'ROLE_NOT_ALLOWED',
-      message: `only the ${completion.role} completes a case`,
+      message: `only the ${roleLabels[completion.role] ?? completion.role} completes a case`,
     }
   }
   const reviewedRevision = store.caseRecord(caseId)?.data.caseRevision

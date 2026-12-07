@@ -227,6 +227,26 @@ describe('published API contract', () => {
     refused(await call('GET', '/tasks?role=nobody'), 400)
   })
 
+  it('names the declared role labels in the refusal messages', async () => {
+    const owner = domain.investigations[0]?.owner ?? ''
+    const ownDesk = await local.agent(owner).openDesk({ storage: 'memory', now })
+    const incidentCase = [...catalog.values()].find((sample) => sample.incidents.length > 0)
+    const incident = incidentCase?.incidents[0]
+    if (!ownDesk || !incidentCase || !incident) throw new Error('no incident case')
+    const investigation = await ownDesk.report(incidentCase.caseId, incident.incident)
+    await ownDesk.settled(investigation.investigationId)
+    expect(
+      ownDesk.decide(investigation.investigationId, {
+        type: 'confirm',
+        actor: { id: 'eve', role: 'dispatcher' },
+      }),
+    ).toMatchObject({ ok: false, message: 'only Transport planner can decide on a proposal' })
+    const refusal = await call('POST', `/cases/${caseIds[0]}/dispatch`, {
+      role: 'transportPlanner',
+    })
+    expect(refusal.body).toMatchObject({ message: 'only the Dispatcher completes a case' })
+  })
+
   it('loads the case, refuses the dispatch until then and completes it', async () => {
     const caseId = ready
     const early = await call('POST', `/cases/${caseId}/dispatch`, { role: domain.completion.role })

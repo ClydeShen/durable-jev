@@ -160,6 +160,7 @@ export function assembleAgent(options: AssembleAgentOptions): AssembledAgent {
             definition: investigation,
             tools: domain.tools,
             cases: store,
+            roleLabels: domain.presentation.roleLabels,
             runtime,
             materialsDirectory,
             applyRevision: (caseData, patch) => reviseCase(domain, caseData, patch),

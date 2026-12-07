@@ -159,6 +159,7 @@ function caseRoutes(router: Router, dependencies: CoordinatorDependencies, caseV
       orchestrator,
       coordination.store,
       domain.completion,
+      domain.presentation.roleLabels,
       caseId,
       dependencies.identity.actorOf(request),
       dependencies.now,

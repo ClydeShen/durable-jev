@@ -44,6 +44,7 @@ const ruleSet: RuleSet = {
 }
 
 const completion = { gateRule: 'R40', role: 'approver' }
+const roleLabels = { approver: 'Claims approver' }
 const approver = { id: 'ann', role: 'approver' }
 const now = () => '2026-11-01T09:00:00.000Z'
 
@@ -95,7 +96,9 @@ describe('completeCase', () => {
   it('marks the case completed and records one event when the gate rule passes', async () => {
     const { store, orchestrator, completedEvents } = setup()
     await orchestrator.submit(caseOf(1, 2))
-    expect(await completeCase(orchestrator, store, completion, 'C-1', approver, now)).toEqual({
+    expect(
+      await completeCase(orchestrator, store, completion, roleLabels, 'C-1', approver, now),
+    ).toEqual({
       ok: true,
     })
     expect(store.caseRecord('C-1')?.completedAt).toBe(now())
@@ -111,11 +114,27 @@ describe('completeCase', () => {
       orchestrator,
       store,
       completion,
+      roleLabels,
       'C-1',
       { id: 'bob', role: 'clerk' },
       now,
     )
-    expect(result).toMatchObject({ ok: false, reason: 'ROLE_NOT_ALLOWED' })
+    expect(result).toEqual({
+      ok: false,
+      reason: 'ROLE_NOT_ALLOWED',
+      message: 'only the Claims approver completes a case',
+    })
+    expect(
+      await completeCase(
+        orchestrator,
+        store,
+        completion,
+        {},
+        'C-1',
+        { id: 'bob', role: 'clerk' },
+        now,
+      ),
+    ).toMatchObject({ message: `only the ${completion.role} completes a case` })
     expect(store.caseRecord('C-1')?.completedAt).toBeUndefined()
     expect(completedEvents()).toHaveLength(0)
   })
@@ -123,8 +142,16 @@ describe('completeCase', () => {
   it('refuses a second completion and records the event once', async () => {
     const { store, orchestrator, completedEvents } = setup()
     await orchestrator.submit(caseOf(1, 2))
-    await completeCase(orchestrator, store, completion, 'C-1', approver, now)
-    const again = await completeCase(orchestrator, store, completion, 'C-1', approver, now)
+    await completeCase(orchestrator, store, completion, roleLabels, 'C-1', approver, now)
+    const again = await completeCase(
+      orchestrator,
+      store,
+      completion,
+      roleLabels,
+      'C-1',
+      approver,
+      now,
+    )
     expect(again).toMatchObject({ ok: false, reason: 'ALREADY_COMPLETED' })
     expect(completedEvents()).toHaveLength(1)
   })
@@ -138,7 +165,7 @@ describe('completeCase', () => {
         await orchestrator.propagate(caseId)
       },
     } as unknown as CaseOrchestrator
-    const result = await completeCase(revising, store, completion, 'C-1', approver, now)
+    const result = await completeCase(revising, store, completion, roleLabels, 'C-1', approver, now)
     expect(result).toMatchObject({ ok: false, reason: 'CHANGED' })
     expect(store.caseRecord('C-1')?.completedAt).toBeUndefined()
     expect(completedEvents()).toHaveLength(0)
@@ -147,7 +174,15 @@ describe('completeCase', () => {
   it('refuses when the gate rule does not pass and names what blocks it', async () => {
     const { store, orchestrator, completedEvents } = setup()
     await orchestrator.submit(caseOf(1, 3))
-    const result = await completeCase(orchestrator, store, completion, 'C-1', approver, now)
+    const result = await completeCase(
+      orchestrator,
+      store,
+      completion,
+      roleLabels,
+      'C-1',
+      approver,
+      now,
+    )
     expect(result).toMatchObject({ ok: false, reason: 'NOT_READY' })
     expect(result.ok ? '' : result.message).toMatch(/^R40 is FAIL/)
     expect(completedEvents()).toHaveLength(0)
@@ -157,7 +192,7 @@ describe('completeCase', () => {
     const { store, completedEvents } = setup()
     store.putCase(caseOf(1, 2), now())
     const idle = { propagate: async () => undefined } as unknown as CaseOrchestrator
-    const result = await completeCase(idle, store, completion, 'C-1', approver, now)
+    const result = await completeCase(idle, store, completion, roleLabels, 'C-1', approver, now)
     expect(result).toMatchObject({
       ok: false,
       reason: 'NOT_READY',

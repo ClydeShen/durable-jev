@@ -32,6 +32,8 @@ export interface InvestigationDeskOptions<Case extends BusinessCase> {
   /** Every tool of the domain; the desk offers the ones the definition lists. */
   tools: readonly ToolDefinition<Case>[]
   cases: CaseStore<Case>
+  /** The words a person sees for each role; a role without one is named by its id. */
+  roleLabels: Readonly<Record<string, string>>
   runtime: CaseRuntime<Case>
   materialsDirectory: string
   applyRevision(caseData: Case, patch: JsonMergePatch): Case
@@ -183,7 +185,7 @@ export class InvestigationDesk<Case extends BusinessCase = BusinessCase> {
   }
 
   decide(investigationId: string, decision: ProposalDecision): DecisionResult {
-    const { definition, cases } = this.options
+    const { definition, cases, roleLabels } = this.options
     const investigation = this.investigations.get(investigationId)
     if (!investigation) {
       return { ok: false, reason: 'NOT_FOUND', message: `no investigation ${investigationId}` }
@@ -192,7 +194,7 @@ export class InvestigationDesk<Case extends BusinessCase = BusinessCase> {
       return {
         ok: false,
         reason: 'ROLE_NOT_ALLOWED',
-        message: `only ${definition.deciderRole} can decide on a proposal`,
+        message: `only ${roleLabels[definition.deciderRole] ?? definition.deciderRole} can decide on a proposal`,
       }
     }
     if (investigation.status !== 'PROPOSED' || !investigation.proposal) {
