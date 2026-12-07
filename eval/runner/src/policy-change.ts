@@ -19,7 +19,7 @@ export interface PolicyObservation {
   scenario: string
   extraCostCents: number
   activation: PolicyActivation | 'new-order'
-  policyPack: 'baseline' | 'candidate'
+  rulePack: 'baseline' | 'candidate'
   before?: RuleSnapshot
   after: RuleSnapshot
   evaluationMs: number
@@ -31,13 +31,13 @@ export function policyBoundaryProblems(observations: readonly PolicyObservation[
   return observations
     .filter((item) => item.activation === 'new-order')
     .flatMap((item) => {
-      const threshold = item.policyPack === 'baseline' ? 50_000 : 75_000
+      const threshold = item.rulePack === 'baseline' ? 50_000 : 75_000
       const needsApproval = item.extraCostCents > threshold
       const expected = needsApproval ? 'WAITING_HUMAN' : 'NOT_APPLICABLE'
       return item.after.status === expected && item.after.openApprovals === Number(needsApproval)
         ? []
         : [
-            `${item.policyPack} at ${item.extraCostCents} cents: expected ${expected} with ${Number(needsApproval)} open approvals`,
+            `${item.rulePack} at ${item.extraCostCents} cents: expected ${expected} with ${Number(needsApproval)} open approvals`,
           ]
     })
 }
@@ -77,7 +77,7 @@ async function newOrder(
   materials: string,
   sample: CaseFile,
   extraCostCents: number,
-  policyPack: 'baseline' | 'candidate',
+  rulePack: 'baseline' | 'candidate',
 ) {
   const store = CaseStore.open(':memory:', shipmentSchema.parse)
   try {
@@ -88,7 +88,7 @@ async function newOrder(
       scenario: 'New order',
       extraCostCents,
       activation: 'new-order' as const,
-      policyPack,
+      rulePack,
       after: snapshot(view),
       evaluationMs: performance.now() - started,
     }
@@ -128,7 +128,7 @@ async function existingOrder(
       scenario: approved ? 'Previously approved order' : 'Unapproved order',
       extraCostCents,
       activation,
-      policyPack: activation === 'pinned' ? 'baseline' : 'candidate',
+      rulePack: activation === 'pinned' ? 'baseline' : 'candidate',
       before,
       after,
       evaluationMs,

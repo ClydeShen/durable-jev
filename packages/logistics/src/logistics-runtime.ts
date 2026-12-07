@@ -81,7 +81,7 @@ export interface LocalLogisticsAgents {
   rulePack: RulePack
   /** The case as all agents see it: the coordinator's record with every agent's outcomes and tasks. */
   view(caseId: string): Promise<CaseView<Shipment>>
-  /** Call after outstanding work and investigation helpers have settled. */
+  /** Call after outstanding work and investigations have settled. */
   close(): void
 }
 

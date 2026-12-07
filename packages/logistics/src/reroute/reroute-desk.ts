@@ -17,7 +17,7 @@ import { reroutePatch } from './reroute-plan.js'
 import { rerouteTools } from './reroute-tools.js'
 
 const instructions = [
-  'You are the investigation helper of the transport planning agent in a logistics company.',
+  'You are the investigator of the transport planning agent in a logistics company.',
   'A leg of a shipment lost its carrier. Find a replacement from the spare capacity offers.',
   'Read the case, list the offers for the incident leg, and pre-check candidates with check_plan.',
   'Only propose an offer whose checks all pass; prefer the cheapest such offer.',
@@ -62,7 +62,7 @@ function escalationReason(outcome: RunOutcome): string {
 }
 
 /**
- * The transport planning agent's incident desk: starts the investigation helper for an incident,
+ * The transport planning agent's incident desk: starts an investigation for an incident,
  * keeps its result, and turns a planner-confirmed proposal into a case revision.
  */
 export class RerouteDesk {

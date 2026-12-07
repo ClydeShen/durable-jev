@@ -90,15 +90,15 @@ function JudgementCheck({
   parameters: Parameters
 }) {
   const { question, passWhen } = judgement
-  let verdict: string
+  let passRule: string
   if ('choiceIn' in passWhen)
-    verdict = `Passes when the answer is ${passWhen.choiceIn.join(' or ')}`
+    passRule = `Passes when the answer is ${passWhen.choiceIn.join(' or ')}`
   else if ('probabilityAtLeast' in passWhen)
-    verdict = `Passes when Jev's confidence that it holds is at least ${threshold(passWhen.probabilityAtLeast, parameters)}`
+    passRule = `Passes when Jev's confidence that it holds is at least ${threshold(passWhen.probabilityAtLeast, parameters)}`
   else if ('probabilityAtMost' in passWhen)
-    verdict = `Passes when Jev's confidence that it holds is at most ${threshold(passWhen.probabilityAtMost, parameters)}`
+    passRule = `Passes when Jev's confidence that it holds is at most ${threshold(passWhen.probabilityAtMost, parameters)}`
   else
-    verdict = `Every group with confidence of at least ${threshold(passWhen.selectChoicesAtLeast, parameters)} is selected; this rule always passes, and its result picks the specific rules that apply`
+    passRule = `Every group with confidence of at least ${threshold(passWhen.selectChoicesAtLeast, parameters)} is selected; this rule always passes, and its result picks the specific rules that apply`
   return (
     <>
       <blockquote className="question">{question.text}</blockquote>
@@ -111,7 +111,7 @@ function JudgementCheck({
           ))}
         </ul>
       )}
-      <p>{verdict}</p>
+      <p>{passRule}</p>
     </>
   )
 }

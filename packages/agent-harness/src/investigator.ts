@@ -163,7 +163,7 @@ function rejectedToolAudit<Scope>(options: InvestigatorOptions<Scope>, storage: 
 }
 
 /**
- * Runs the investigation helper on Pi Durable: each investigation is its own conversation, tool
+ * Runs the investigator on Pi Durable: each investigation is its own conversation, tool
  * results are checkpointed, and a run interrupted by a crash continues from its last checkpoint
  * when `run` is called again with the same request id.
  */

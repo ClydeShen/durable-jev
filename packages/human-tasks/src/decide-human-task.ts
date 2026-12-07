@@ -101,7 +101,7 @@ function actorRefusal(task: HumanTask, actor: Actor, context: ActionContext): De
 }
 
 type Completion = Extract<HumanAction, { type: 'complete' }>
-type Verdict = Extract<HumanAction, { type: 'approve' | 'reject' }>
+type DecisionAction = Extract<HumanAction, { type: 'approve' | 'reject' }>
 
 function supersede(task: HumanTask, by: string): Decision {
   if (!['OPEN', 'APPROVED', 'COMPLETED'].includes(task.status)) {
@@ -145,7 +145,7 @@ function complete(task: HumanTask, action: Completion, now: string): Decision {
   }
 }
 
-function decideApproval(task: HumanTask, action: Verdict, context: ActionContext): Decision {
+function decideApproval(task: HumanTask, action: DecisionAction, context: ActionContext): Decision {
   if (task.taskType !== 'APPROVAL') {
     return refuse('WRONG_TASK_TYPE', 'an approval cannot stand in for a field operation')
   }

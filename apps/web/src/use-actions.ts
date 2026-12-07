@@ -40,7 +40,7 @@ export function useActions(
     reportIncident: (caseId: string, index: number) =>
       report(
         () => api.reportIncident(caseId, index),
-        'Transport agent notified; its investigation helper is investigating',
+        'Transport agent notified; it is investigating',
       ),
     decideProposal: (investigation: Investigation, type: 'confirm' | 'reject') =>
       report(

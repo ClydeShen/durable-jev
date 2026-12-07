@@ -25,7 +25,7 @@ an established enterprise cost-saving or production-readiness claim.
 
 | Agent | Business it owns | Rules (expression / Jev / human / combinator / other) | People it works with |
 |---|---|---|---|
-| Order coordination | Takes the order, aggregates every agent's verdict, release and dispatch | 7 (3 / 0 / 1 / 3 / 0) | Warehouse operator (loading), dispatcher |
+| Order coordination | Takes the order, aggregates every agent's judgement, release and dispatch | 7 (3 / 0 / 1 / 3 / 0) | Warehouse operator (loading), dispatcher |
 | Cargo assurance | Classification, controlled and cold-chain checks, documents, repack and retest | 16 (6 / 3 / 4 / 2 / 1 lookup table) | Compliance and quality reviewers, warehouse operator |
 | Transport planning | Route, vehicle, carrier, transfer hubs, capacity booking; investigation when a carrier cancels | 9 (7 / 0 / 0 / 1 / 1 code) | Transport planner |
 | Commercial control | Credit, quote, extra cost, customer contract terms | 44 (35 / 4 / 3 / 2 / 0) | Commercial manager |

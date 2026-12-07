@@ -106,7 +106,7 @@ export function jevAnswer(judgement: unknown): string {
   return 'answered'
 }
 
-/** What the investigation helper did with one tool call, in words. */
+/** What the investigator did with one tool call, in words. */
 export function toolCallText(tool: unknown, args: unknown, blocked?: unknown): string {
   const input = (args ?? {}) as { legId?: string; offerId?: string; decision?: string }
   if (blocked) return `The helper tried to call ${String(tool)} and was blocked: ${String(blocked)}`

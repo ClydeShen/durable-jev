@@ -148,6 +148,41 @@
       "file": ".harness/spec.md",
       "term": "domain agent",
       "reason": "protected spec section title from before the glossary; owner-only file"
+    },
+    {
+      "file": ".harness/roadmap.md",
+      "term": "decision table",
+      "reason": "states the rename"
+    },
+    {
+      "file": "packages/logistics/src/order-status.ts",
+      "term": "ready to dispatch",
+      "reason": "logistics status value; renamed with the logistics domain (roadmap T9.2)"
+    },
+    {
+      "file": "packages/domain-contract/domain-contract.api.d.ts",
+      "term": "rule service",
+      "reason": "the Agent definition and ADR 0001 define an agent as a \"durable rule service\""
+    },
+    {
+      "file": "packages/domain-contract/domain-contract.api.d.ts",
+      "term": "decision table",
+      "reason": "names the old material-format kind that the contract accepts and translates"
+    },
+    {
+      "file": "packages/domain-contract/src/define-domain.ts",
+      "term": "rule service",
+      "reason": "the Agent definition and ADR 0001 define an agent as a \"durable rule service\""
+    },
+    {
+      "file": "packages/domain-contract/src/define-domain.ts",
+      "term": "decision table",
+      "reason": "names the old material-format kind that the contract accepts and translates"
+    },
+    {
+      "file": "packages/domain-contract/src/registry.ts",
+      "term": "rule service",
+      "reason": "the Agent definition and ADR 0001 define an agent as a \"durable rule service\""
     }
   ]
 }

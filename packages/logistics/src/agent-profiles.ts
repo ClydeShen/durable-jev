@@ -33,11 +33,11 @@ export const agentProfiles = {
   'transport-planning': {
     name: 'Transport planning',
     description:
-      'Route, vehicle, carrier, transfer hubs and capacity booking; an investigation helper finds a replacement when a carrier cancels',
+      'Route, vehicle, carrier, transfer hubs and capacity booking; an investigation finds a replacement when a carrier cancels',
     responsibilities: [
       'Checks leg sequence, vehicle payload, carrier qualification and transfer hub capability',
       'Books capacity (R29, the only one of 150 rules written as code)',
-      'When a carrier cancels, starts the investigation helper: it searches spare capacity, pre-checks the rules for each offer and proposes a reroute',
+      'When a carrier cancels, starts an investigation: it searches spare capacity, pre-checks the rules for each offer and proposes a reroute',
       'Only the transport planner confirms a reroute; the helper proposes, it never decides',
     ],
   },

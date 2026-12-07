@@ -59,7 +59,7 @@ to spec section 17, consumed requests to `jev-allowance.jsonl`.
 | Status | ID | Task | Done when | Depends on |
 |---|---|---|---|---|
 | [x] | T3.0 | Rule-authoring agent: `policy-v1.md` → rule graph configuration, structured expressions, Jev questions; outputs a diff for human review | It generates LOG-001's rules from the policy text, matching the hand-written T2.1 version | T1.3, T4.2 |
-| [~] | T3.1 | Complete R09–R28, R33–R36 and the decision tables (mixing matrix, hub capability) with the authoring agent, reviewed by a person | All 40 rules pass validation; generation and review time and the amount of human editing recorded | T2.1, T3.0 |
+| [~] | T3.1 | Complete R09–R28, R33–R36 and the lookup tables (mixing matrix, hub capability) with the authoring agent, reviewed by a person | All 40 rules pass validation; generation and review time and the amount of human editing recorded | T2.1, T3.0 |
 | [x] | T3.2 | Split out three Durable Jev Agents, cargo assurance, transport planning and commercial control (design 2), each owning its rule graph and human tasks, with a native HTTP task interface and `GET /agent/summary` | Each has its own SQLite; the launcher starts them | T2.4 |
 | [~] | T3.2a | Peer collaboration between agents (with the T4.6 helper and T5.1 A2A): transport → commercial (R35 extra cost approval), transport → cargo (R28 candidate plan re-check), a carrier change telling cargo to invalidate the R13 approval chain | All three exchanges appear in LOG-004 (transport → commercial and transport → cargo appear through r2's propagation; the planner confirms in the transport agent) | T3.2 |
 | [x] | T3.3 | The coordinator schedules branches in parallel; branches without a dependency go on while one waits for a person | The commercial branch finishes while compliance waits | T3.2 |
@@ -78,7 +78,7 @@ to spec section 17, consumed requests to `jev-allowance.jsonl`.
 | [x] | T4.3 | Semantic rules R03, R10, R18, R27; observedValue kept apart from gateStatus | The semantic nodes of LOG-002 and LOG-003 are right | T4.1, T3.1 |
 | [x] | T4.4 | `agent-harness`: interface, ToolRegistry, RunBudgetGuard, ContextAssembler | Budget and allow-list tests (implemented as: `DurableInvestigator` registers only read-only and idempotent-submit tools, a tool-call budget hook, `assembleInput` isolating the data) | T1.6 |
 | [x] | T4.5 | InMemoryAgentRuntime + a scripted model | One investigation runs through (the scripted model runs directly on Pi Durable's in-memory store; no separate in-memory runtime) | T4.4 |
-| [x] | T4.6 | The transport planning agent's investigation helper: find candidates, propose a reroute, submit the result | A reroute proposal for LOG-004, evaluated again after the planner confirms (three spare offers pre-checked against the rules; confirmed, it becomes r2) | T4.5, T3.4 |
+| [x] | T4.6 | The transport planning agent's investigation: find candidates, propose a reroute, submit the result | A reroute proposal for LOG-004, evaluated again after the planner confirms (three spare offers pre-checked against the rules; confirmed, it becomes r2) | T4.5, T3.4 |
 | [x] | T4.7 | PiDurableAgentRuntime; extended to module-level flows as T0.8 found | The same investigation, and the same module waiting for a person, recover after a kill (a recovery test reopening the store in one process; killing processes is in the fault runner) | T0.8, T4.5 |
 | [x] | T4.8 | `docs/runtime-controls.md`: each control linked to its evidence | Every row has a test or fault scenario | T4.4–T4.7 |
 
@@ -109,7 +109,7 @@ to spec section 17, consumed requests to `jev-allowance.jsonl`.
 |---|---|---|---|---|
 | [x] | T7.0 | Switch to live tuning: once the whole chain runs scripted, tune Jev's question wording, label descriptions, thresholds and the authoring agent's prompt on the development set; record measures before and after; the blind set takes no part | A tuning record; questions and threshold versions frozen before the blind test (3 rounds, see `docs/archive/tuning-log.md`; CUST-MEDI-5 became a human step, live replay 8/8, screening misses nothing; the blind set is not built) | T3.6, T4.3, T3.8 |
 | [-] | T7.1 | Optional B1 Jev vs structured-output performance | Cancelled: no cost or provider comparison experiments (spec §18) | T4.2 |
-| [-] | T7.2 | Secondary B2 fixed workflow vs investigation helper | Cancelled: no cost comparison experiments; the W2 scripted strategy/checkpoint controls stay as archived evidence | T3.6, T4.6 |
+| [-] | T7.2 | Secondary B2 fixed workflow vs investigation | Cancelled: no cost comparison experiments; the W2 scripted strategy/checkpoint controls stay as archived evidence | T3.6, T4.6 |
 | [x] | T7.3 | B3 in-memory vs Pi Durable | Recovery success rate, repeated side effects (F01–F03 exit for real (137) in a child process and recover from the same file; F06 does not apply, as the console polls snapshots) | T5.3 |
 | [-] | T7.4 | Optional B4 native vs A2A performance | Cancelled: no cost comparison experiments; native/A2A parity stays under T5.2 and T9.2 | T5.2 |
 | [-] | T7.6 | Cancelled (no cost comparison experiments). Was: secondary B7 Durable Jev Agent cost: share of hand-written code, share of rules carried by Jev and the authoring agent, time of a live policy change, cost per rule, selection accuracy and miss rate, Jev's share of the extension rules; with a map of the rule boundaries | Measured costs and all outcome categories reported, including wrong releases; zero wrong releases is a target, not a required finding | T3.1, T4.3, T8.4 |
@@ -137,12 +137,12 @@ Keep implementation slices small and preserve the current folder structure and c
 | [x] | T8.0 | Preserve the runnable demo remotely | Backup branch and annotated tag resolve to `0265a05`; checks, replay, faults and browser checks passed; restore steps in `docs/demo-checkpoint.md` | |
 | [x] | T8.1 | Align the handoff, scope, measurement boundary and working-branch plan | Decisions are committed on `baseline-cleanup-plan`, with backup refs and shelved-work warning | T8.0 |
 | [x] | T8.2 | Extract the smallest shared rule/fact contracts | Domain-owned vocabulary, constraints, facts and classifier configuration; legacy materials and scope keys preserved; generic record contract and logistics regression tests pass | T8.1 |
-| [x] | T8.3 | Align domain-agent runtime, durable ownership and A2A boundaries | Domain-validated CaseStore/CaseRuntime and native/A2A payloads; explicit SQLite/Pi/domain/transport ownership in `docs/baseline.md`; legacy stores resume; no new engine or package | T8.2 |
+| [x] | T8.3 | Align agent runtime, durable ownership and A2A boundaries | Domain-validated CaseStore/CaseRuntime and native/A2A payloads; explicit SQLite/Pi/domain/transport ownership in `docs/baseline.md`; legacy stores resume; no new engine or package | T8.2 |
 | [x] | T8.4 | Freeze the experimental baseline | Original freeze `baseline-2026-10-24` remains at `25c7dbb`; current recovery `baseline-2026-10-24-r2` / `backup/baseline-2026-10-24-r2` aligns documentation only. Source/material baseline and cost boundary are unchanged. 157 tests, zero clones, replay/faults and native/A2A/browser regressions pass | T8.3 |
 | [-] | T8.5 | Verify logistics policy/engine contract and replacement | Folded into P9: the logistics domain behavior parity of T9.2 | T8.4 |
 | [-] | T8.6 | Run the bounded motor-insurance claims experiment | Replaced by T9.4, the insurance domain on the domain contract | T8.5, T8.8 |
 | [ ] | T8.7 | Optional logistics vehicle-insurance collaboration over A2A | A bounded cross-domain task uses the same agent contracts without merging the two business models; domains stay self-contained and meet only through A2A | T9.4 |
-| [-] | T8.8 | Verify configurable decision providers and A2A operation/configuration | Folded into P9: judge and ports in T9.1, LLM judge in T9.3 | T8.4 |
+| [-] | T8.8 | Verify configurable judges and A2A operation/configuration | Folded into P9: judge and ports in T9.1, LLM judge in T9.3 | T8.4 |
 | [-] | T8.9 | Independently validate bounded engine capabilities | Cancelled: no independent blind evaluation (spec §18) | T8.5, T8.8 |
 
 Pre-baseline cleanup is preparation. The frozen baseline refs stay as they are.

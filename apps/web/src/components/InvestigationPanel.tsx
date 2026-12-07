@@ -53,7 +53,7 @@ export function InvestigationPanel({ investigations, actor, onDecide }: Props) {
         return (
           <article key={investigation.investigationId} className="investigation">
             <header>
-              <strong>Investigation helper</strong>
+              <strong>Investigation</strong>
               <Tag>Transport planning agent</Tag>
               <InvestigationBadge status={investigation.status} />
             </header>

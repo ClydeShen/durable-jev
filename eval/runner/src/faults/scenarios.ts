@@ -20,7 +20,7 @@ export interface FaultScenario {
   run(): Promise<{ outcome: FaultOutcome; evidence: string }>
 }
 
-const verdict = (ok: boolean, evidence: string) => ({
+const outcomeOf = (ok: boolean, evidence: string) => ({
   outcome: ok ? ('pass' as const) : ('fail' as const),
   evidence,
 })
@@ -57,11 +57,11 @@ async function proposedReroute(lab: FaultLab) {
 export const scenarios: FaultScenario[] = [
   {
     id: 'F01',
-    title: 'Process killed after the investigation helper finished a read-only tool',
+    title: 'Process killed after the investigator finished a read-only tool',
     run: async () => {
       const { exitCode, resumed } = crashAndResume<{ status: string; tools: string[] }>('F01')
       const reads = resumed.tools.filter((tool) => tool === 'get_case').length
-      return verdict(
+      return outcomeOf(
         exitCode === 137 && resumed.status === 'PROPOSED' && reads === 1,
         `exit code ${exitCode}; after restart the result is ${resumed.status}; get_case ran ${reads} times; tool order ${resumed.tools.join(' → ')}`,
       )
@@ -72,7 +72,7 @@ export const scenarios: FaultScenario[] = [
     title: 'Process killed after a booking was written, before the reply, then retried',
     run: async () => {
       const { exitCode, resumed } = crashAndResume<{ reservations: number; r29: string }>('F02')
-      return verdict(
+      return outcomeOf(
         exitCode === 137 && resumed.reservations === 1 && resumed.r29 === 'PASS',
         `exit code ${exitCode}; after the retry ${resumed.reservations} booking record(s), R29 ${resumed.r29} (deduplicated by operationId)`,
       )
@@ -83,7 +83,7 @@ export const scenarios: FaultScenario[] = [
     title: 'Agent process killed while waiting for a human approval',
     run: async () => {
       const { exitCode, resumed } = crashAndResume<{ approved: boolean; nextRole: string }>('F03')
-      return verdict(
+      return outcomeOf(
         exitCode === 137 && resumed.approved && resumed.nextRole === 'qualityReviewer',
         `exit code ${exitCode}; after restart the compliance reviewer's approval ${resumed.approved ? 'succeeded' : 'failed'}, next ${resumed.nextRole}`,
       )
@@ -121,7 +121,7 @@ export const scenarios: FaultScenario[] = [
       await client.submit(caseFile('LOG-001').shipment)
       await client.submit(caseFile('LOG-001').shipment)
       server.close()
-      return verdict(
+      return outcomeOf(
         runs.length === 1 && tasks[1]?.duplicateOf === tasks[0]?.taskId,
         `business logic ran ${runs.length} time(s); the retried A2A Task points to the first task ${tasks[1]?.duplicateOf ?? 'none'}`,
       )
@@ -143,7 +143,7 @@ export const scenarios: FaultScenario[] = [
       await lab.submit()
       const r03 = await lab.status('R03@ITEM-1')
       const release = await lab.dispatch()
-      return verdict(
+      return outcomeOf(
         r03 === 'ERROR' && !release.ok,
         `R03 ${r03}; release ${release.ok ? 'succeeded' : `refused (${release.message})`}; nothing passes by default`,
       )
@@ -175,7 +175,7 @@ export const scenarios: FaultScenario[] = [
       const decision = desk.decide(investigationId, { type: 'confirm', actor: planner })
       const carrier = lab.shipment.legs[0]?.carrierId
       await desk.close()
-      return verdict(
+      return outcomeOf(
         !decision.ok && decision.reason === 'STALE' && carrier === 'CAR-POLAR',
         `confirmation ${decision.ok ? 'applied' : decision.reason}; the new revision still has carrier ${carrier}`,
       )
@@ -188,7 +188,7 @@ export const scenarios: FaultScenario[] = [
       const lab = new FaultLab('LOG-002')
       await lab.submit()
       const task = await lab.openTask('R21@ITEM-1')
-      if (!task) return verdict(false, 'no R21 task')
+      if (!task) return outcomeOf(false, 'no R21 task')
       const completion = {
         type: 'complete' as const,
         fields: { newPackagingId: 'PKG-2001', photoRef: 'photo-repack-1' },
@@ -202,7 +202,7 @@ export const scenarios: FaultScenario[] = [
       const completed = (await lab.view()).tasks.filter(
         (candidate) => candidate.ruleId === 'R21' && candidate.status === 'COMPLETED',
       ).length
-      return verdict(
+      return outcomeOf(
         first.ok && !second.ok && second.reason === 'NOT_OPEN' && completed === 1,
         `first ${first.ok ? 'accepted' : 'refused'}; second ${second.ok ? 'accepted' : second.reason}; ${completed} task(s) completed`,
       )
@@ -247,7 +247,7 @@ export const scenarios: FaultScenario[] = [
         )
         .get()
       const refusal = row ? JSON.parse(row.payload_json) : undefined
-      return verdict(
+      return outcomeOf(
         r13 === 'WAITING_HUMAN' &&
           settled?.status === 'ESCALATED' &&
           refusal?.rejectionCode === 'tool_unavailable' &&
@@ -258,7 +258,7 @@ export const scenarios: FaultScenario[] = [
   },
   {
     id: 'F10',
-    title: 'The investigation helper calls tools in a loop',
+    title: 'The investigator calls tools in a loop',
     run: async () => {
       const lab = new FaultLab('LOG-004')
       await lab.submit()
@@ -275,7 +275,7 @@ export const scenarios: FaultScenario[] = [
       const { investigationId } = await desk.report('LOG-004', incident)
       const settled = await desk.settled(investigationId)
       await desk.close()
-      return verdict(
+      return outcomeOf(
         settled?.status === 'ESCALATED',
         `stopped once its budget of 3 was spent, result ${settled?.status}: ${settled?.escalation}`,
       )
@@ -288,7 +288,7 @@ export const scenarios: FaultScenario[] = [
       const lab = new FaultLab('LOG-004')
       await lab.submit()
       const decision = await lab.approve('R13@ITEM-1', actor('wen', 'warehouseOperator'))
-      return verdict(
+      return outcomeOf(
         !decision.ok && decision.reason === 'UNAUTHORIZED',
         `warehouse operator approving the compliance sign-off: ${decision.ok ? 'accepted' : decision.reason}`,
       )
@@ -301,7 +301,7 @@ export const scenarios: FaultScenario[] = [
       const lab = new FaultLab('LOG-004')
       await lab.submit()
       const stale = await lab.openTask('R13@ITEM-1')
-      if (!stale) return verdict(false, 'no R13 task')
+      if (!stale) return outcomeOf(false, 'no R13 task')
       lab.clock += 25 * 3_600_000
       await lab.agents.orchestrator.propagate('LOG-004')
       const late = await lab.decide(stale, {
@@ -309,7 +309,7 @@ export const scenarios: FaultScenario[] = [
         actor: actor('alice', 'complianceReviewer'),
       })
       const reissued = await lab.openTask('R13@ITEM-1')
-      return verdict(
+      return outcomeOf(
         !late.ok && reissued !== undefined && reissued.humanTaskId !== stale.humanTaskId,
         `approving after expiry: ${late.ok ? 'accepted' : late.reason}; reissued task ${reissued?.humanTaskId ?? 'none'}`,
       )
@@ -325,13 +325,13 @@ export const scenarios: FaultScenario[] = [
       const confirmed = desk.decide(investigationId, { type: 'confirm', actor: planner })
       await desk.close()
       if (!old || !confirmed.ok || !confirmed.patch)
-        return verdict(false, 'the reroute did not complete')
+        return outcomeOf(false, 'the reroute did not complete')
       await lab.submit(applyRevision(lab.shipment, confirmed.patch))
       const late = await lab.decide(old, {
         type: 'approve',
         actor: actor('alice', 'complianceReviewer'),
       })
-      return verdict(
+      return outcomeOf(
         !late.ok && (await lab.status('R13@ITEM-1')) === 'WAITING_HUMAN',
         `sign-off on the old revision: ${late.ok ? 'accepted' : late.reason}; R13 on r2 still waits for a new sign-off`,
       )
@@ -344,14 +344,14 @@ export const scenarios: FaultScenario[] = [
       const lab = new FaultLab('LOG-002')
       await lab.submit()
       const task = await lab.openTask('R21@ITEM-1')
-      if (!task) return verdict(false, 'no R21 task')
+      if (!task) return outcomeOf(false, 'no R21 task')
       const decision = await lab.decide(task, {
         type: 'complete',
         fields: { newPackagingId: 'PKG-2001' },
         evidenceRefs: [],
         actor: actor('wen', 'warehouseOperator'),
       })
-      return verdict(
+      return outcomeOf(
         !decision.ok && decision.reason === 'MISSING_EVIDENCE',
         `completing the repair without a photo: ${decision.ok ? 'accepted' : decision.reason}`,
       )
@@ -370,7 +370,7 @@ export const scenarios: FaultScenario[] = [
       )
       await desk.close()
       const accepted = decisions.filter((decision) => decision.ok).length
-      return verdict(
+      return outcomeOf(
         accepted === 1,
         `accepted ${accepted} time(s), the other refused: only one new revision`,
       )
@@ -397,7 +397,7 @@ export const scenarios: FaultScenario[] = [
           (issue) => issue.code,
         ),
       )
-      return verdict(
+      return outcomeOf(
         codes.has('CYCLE') && codes.has('MISSING_REFERENCE'),
         `refused by validation: ${[...codes].join(', ')}`,
       )
@@ -416,7 +416,7 @@ export const scenarios: FaultScenario[] = [
         ),
       })
       const release = await lab.dispatch()
-      return verdict(
+      return outcomeOf(
         (await lab.status('R05@LEG-1')) === 'FAIL' && !release.ok,
         `R05 fails; release ${release.ok ? 'succeeded' : `refused (${release.message})`}`,
       )
@@ -429,7 +429,7 @@ export const scenarios: FaultScenario[] = [
       const lab = new FaultLab('LOG-001')
       await lab.submit()
       const loading = await lab.openTask('R39')
-      if (!loading) return verdict(false, 'no R39 task')
+      if (!loading) return outcomeOf(false, 'no R39 task')
       await lab.decide(loading, {
         type: 'complete',
         fields: { loadScanId: 'SCAN-1', sealNumber: 'SEAL-1' },
@@ -453,7 +453,7 @@ export const scenarios: FaultScenario[] = [
         )
         .get()
       const revision = dispatched && JSON.parse(dispatched.payload_json).caseRevision
-      return verdict(
+      return outcomeOf(
         release.ok
           ? revision === 1
           : release.reason === 'CHANGED' || release.reason === 'NOT_RELEASABLE',

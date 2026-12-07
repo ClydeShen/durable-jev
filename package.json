@@ -39,7 +39,7 @@
     "faults": "node eval/runner/dist/faults-main.js",
     "docs:check": "node scripts/check-docs.mjs",
     "manifest": "node scripts/manifest.mjs",
-    "check": "pnpm lint && pnpm workspace-lint && pnpm typecheck && node scripts/domain-contract-api.mjs --check && pnpm boundaries && node scripts/architecture-graph.mjs --check && node scripts/materials-lock.mjs --check && pnpm docs:check && pnpm knip && pnpm duplication && pnpm test",
+    "check": "pnpm lint && pnpm workspace-lint && pnpm typecheck && node scripts/domain-contract-api.mjs --check && pnpm boundaries && node scripts/architecture-graph.mjs --check && node scripts/materials-lock.mjs --check && pnpm docs:check && node scripts/check-vocabulary.mjs && node --test scripts/check-vocabulary.test.mjs && pnpm knip && pnpm duplication && pnpm test",
     "author": "node tools/rule-authoring/dist/main.js",
     "materials:lock": "node scripts/materials-lock.mjs"
   },

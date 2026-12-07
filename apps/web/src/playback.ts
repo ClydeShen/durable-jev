@@ -115,7 +115,7 @@ function stepFor(
     case 'investigation.started':
       return {
         upTo: index,
-        text: `The carrier of ${(payload.incident as { legId?: string } | undefined)?.legId ?? ''} cancelled: the transport planning agent starts its investigation helper to find a replacement`,
+        text: `The carrier of ${(payload.incident as { legId?: string } | undefined)?.legId ?? ''} cancelled: the transport planning agent starts an investigation to find a replacement`,
         ruleIds: [],
         tone: 'info',
       }

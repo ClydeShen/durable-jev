@@ -1,7 +1,7 @@
 import type { Static, TSchema } from '@earendil-works/pi-ai'
 
 /**
- * A tool the investigation helper may call. Tools only read data or record the helper's own
+ * A tool the investigator may call. Tools only read data or record the investigator's own
  * result idempotently; approvals, plan changes and other side effects are never registered,
  * so the helper cannot perform them.
  */

@@ -134,7 +134,7 @@ afterEach(() => {
   for (const directory of directories.splice(0)) rmSync(directory, { recursive: true })
 })
 
-describe('domain agent contract (synthetic record fixture, not an insurance experiment)', () => {
+describe('agent contract (synthetic record fixture, not an insurance experiment)', () => {
   it('does not let a concurrent rejection overwrite an accepted approval', async () => {
     const agent = open()
     const [task] = (await agent.runtime.submit(data)).tasks
@@ -167,13 +167,13 @@ describe('domain agent contract (synthetic record fixture, not an insurance expe
   })
 
   it('restores waiting work from SQLite and reissues approval on changed facts', async () => {
-    const directory = mkdtempSync(join(tmpdir(), 'durable-jev-domain-agent-'))
+    const directory = mkdtempSync(join(tmpdir(), 'durable-jev-agent-client-'))
     directories.push(directory)
     const path = join(directory, 'record.sqlite')
     const first = open(path)
     const pending = await first.runtime.submit(data)
     const task = pending.tasks[0]
-    if (!task) throw new Error('missing review task')
+    if (!task) throw new Error('missing human task')
     first.store.db.close()
     stores.delete(first.store)
     const restored = open(path)
@@ -235,7 +235,7 @@ describe('domain agent contract (synthetic record fixture, not an insurance expe
         const state = await client.submit(data)
         expect(state.tasks[0]?.requiredRole).toBe('recordReviewer')
         const task = state.tasks[0]
-        if (!task) throw new Error('missing review task')
+        if (!task) throw new Error('missing human task')
         const decide = vi.spyOn(agent.client, 'decide')
         const evaluate = vi.spyOn(agent.client, 'evaluate')
         const invalidActions = [

@@ -15,7 +15,7 @@ owning tool; UI and module-design conventions also require review.
 `pnpm check` runs, in order:
 
 ```
-lint → workspace-lint → typecheck → boundaries → architecture graph → protected files → docs → knip → duplication → test
+lint → workspace-lint → typecheck → boundaries → architecture graph → protected files → docs → vocabulary → knip → duplication → test
 ```
 
 ## One owner per concern
@@ -35,12 +35,10 @@ lint → workspace-lint → typecheck → boundaries → architecture graph → 
 | Tool versions | [mise.toml](../mise.toml) for Node and gitleaks, used locally and in CI; `packageManager` in `package.json` for pnpm | `actions/setup-node` versions, `.nvmrc` |
 | Protected files | [eval/materials.lock.json](../eval/materials.lock.json), [.claude/settings.json](../.claude/settings.json), [CODEOWNERS](../.github/CODEOWNERS) (see below) | — |
 | Document inventory and local inline links/headings | `pnpm docs:check`; ownership and lifecycle in [.harness/README.md](../.harness/README.md) | Semantic accuracy and external URLs require review |
+| Retired terms | `node scripts/check-vocabulary.mjs` (config in `lint/vocabulary.json`; terms owned by [GLOSSARY.md](../GLOSSARY.md)) | Terms the check cannot match mechanically are listed under `reviewOnly` and need review |
 | Vulnerable dependencies | `pnpm audit` (`pnpm security`) | — |
 
-Planned for M1, not yet enforced: a vocabulary check in `pnpm check` that fails when a retired
-term appears in current documents or source. [GLOSSARY.md](../GLOSSARY.md) owns the terms;
-third-party names such as `@vitejs/plugin-react` and Biome `plugins` are allowed, and frozen text
-(evidence, snapshots, archive, git history) is exempt.
+The vocabulary check fails `pnpm check` when a retired term appears in current documents or source. Third-party names such as `@vitejs/plugin-react` and Biome `plugins` are allowed, and frozen text (evidence, snapshots, archive, git history) is exempt.
 
 Run `mise install` once to get the pinned Node and gitleaks; without gitleaks the commit-time
 secret scan is skipped with a notice and CI still runs it.
@@ -80,7 +78,7 @@ make a check pass. Three layers, each catching what the previous one cannot:
 | Commit messages are Conventional Commits; the scope is the workspace package that changed or a cross-cutting area | History says what each change touched | commitlint, at commit time and on every pull request |
 | No secret is committed | Keys in history cannot be taken back | gitleaks at commit time and over the whole history in CI |
 | Package boundaries are real: a package can only use what it declares | Undeclared imports would break builds elsewhere | TypeScript project references and pnpm's strict `node_modules` |
-| Strict types everywhere, tests and the web app included | Types are the first reviewer | `pnpm typecheck`: `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch` ([tsconfig.base.json](../tsconfig.base.json)) |
+| Strict types everywhere, tests and the console included | Types are the first reviewer | `pnpm typecheck`: `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch` ([tsconfig.base.json](../tsconfig.base.json)) |
 | No detected production clones across TS/TSX, CSS and maintenance JavaScript | Duplicates drift apart; shared logic gets one owner | jscpd, `threshold: 0`, minimum 50 tokens; tests and generated/dependency files excluded ([.jscpd.json](../.jscpd.json)) |
 | Workspace manifests are consistent: one version per dependency, sorted dependencies, no empty sections | Version drift between packages causes subtle bugs | sherif |
 | Formatting: 2 spaces, single quotes, no semicolons, 100 columns, LF | No formatting debates or diffs | Biome formatter, [.editorconfig](../.editorconfig), [.gitattributes](../.gitattributes) (LF on checkout on every OS) |

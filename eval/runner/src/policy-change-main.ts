@@ -120,7 +120,7 @@ const report = {
 writeFileSync(join(run, 'report.json'), `${JSON.stringify(report, null, 2)}\n`)
 
 function row(item: PolicyObservation): string {
-  return `| ${item.scenario} | ${item.extraCostCents / 100} | ${item.policyPack} | ${item.activation} | ${item.before?.status ?? '—'} | ${item.after.status} | ${item.after.openApprovals} | ${item.priorTaskDecision ?? '—'} |`
+  return `| ${item.scenario} | ${item.extraCostCents / 100} | ${item.rulePack} | ${item.activation} | ${item.before?.status ?? '—'} | ${item.after.status} | ${item.after.openApprovals} | ${item.priorTaskDecision ?? '—'} |`
 }
 
 const summary = [
@@ -135,7 +135,7 @@ const summary = [
   ...variants.flatMap((variant) => [
     `## ${variant.name}`,
     '',
-    '| Scenario | Extra cost (NZD) | Policy pack | Activation | Before | After | Open approvals | Prior task decision |',
+    '| Scenario | Extra cost (NZD) | Rule pack | Activation | Before | After | Open approvals | Prior task decision |',
     '|---|---|---|---|---|---|---|---|',
     ...variant.observations.map(row),
     `Boundary problems: ${variant.boundaryProblems.join('; ') || 'none'}.`,

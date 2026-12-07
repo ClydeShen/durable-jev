@@ -27,7 +27,7 @@ const durableTraits: [string, string][] = [
   ],
   [
     'Models propose, people decide',
-    "Transport planning's investigation helper runs on Pi Durable: every tool call is checkpointed and a crash resumes from the checkpoint. It has limits on calls and time, and it can only propose; a person confirms.",
+    "Transport planning's investigation runs on Pi Durable: every tool call is checkpointed and a crash resumes from the checkpoint. It has limits on calls and time, and it can only propose; a person confirms.",
   ],
 ]
 
