@@ -18,6 +18,11 @@ export function defineInvestigationTool<Scope, Parameters extends TSchema>(
   return tool as unknown as InvestigationTool<Scope>
 }
 
+/** Passes a JSON Schema whose root is an object to a tool as its parameters; Pi validates calls against it. */
+export function jsonSchemaParameters(schema: { type: 'object' }): TSchema {
+  return schema as unknown as TSchema
+}
+
 /** Keeps instructions and case data in separate channels: data is fenced and marked as data only. */
 export function assembleInput(task: string, data: unknown): string {
   return [

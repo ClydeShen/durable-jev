@@ -28,7 +28,7 @@ import { assembleInput, type InvestigationTool } from './tools.js'
 const context = BACKGROUND_CONTEXT
 
 /** A tool result as the scripted model sees it. */
-export interface ObservedResult {
+interface ObservedResult {
   tool: string
   result: unknown
 }
@@ -142,7 +142,10 @@ function rejectedToolAudit<Scope>(options: InvestigatorOptions<Scope>, storage: 
         const entry = (await storage.entry(api.conversationId, id, hookContext))?.entry
         if (!entry || !ToolResultEntry.is(entry)) continue
         const diagnostic = entry.data.diagnostics.find(
-          (item) => item.code === 'invalid_arguments' || item.code === 'tool_unavailable',
+          (item) =>
+            item.code === 'invalid_arguments' ||
+            item.code === 'tool_unavailable' ||
+            item.code === 'tool_error',
         )
         if (!diagnostic) continue
         const result = entry.model?.find((message) => message.role === 'toolResult')
