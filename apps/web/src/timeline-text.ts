@@ -106,24 +106,10 @@ export function jevAnswer(judgement: unknown): string {
   return 'answered'
 }
 
-/** What the investigator did with one tool call, in words. */
-export function toolCallText(tool: unknown, args: unknown, blocked?: unknown): string {
-  const input = (args ?? {}) as { legId?: string; offerId?: string; decision?: string }
+/** What the investigator did with one tool call, in words: the sentence the agent recorded. */
+export function toolCallText(tool: unknown, blocked?: unknown, activity?: unknown): string {
   if (blocked) return `The helper tried to call ${String(tool)} and was blocked: ${String(blocked)}`
-  switch (tool) {
-    case 'get_case':
-      return 'The helper reads the order'
-    case 'search_capacity_offers':
-      return `The helper searches spare capacity for ${input.legId ?? ''}`
-    case 'check_plan':
-      return `The helper pre-checks offer ${input.offerId ?? ''} against the rules (a trial run; the order does not change)`
-    case 'submit_investigation_result':
-      return input.decision === 'escalate'
-        ? 'The helper submits its finding: no offer passes, handed to a person'
-        : `The helper submits its finding: reroute to ${input.offerId ?? ''}`
-    default:
-      return `The helper calls ${String(tool)}`
-  }
+  return typeof activity === 'string' ? activity : `The helper calls ${String(tool)}`
 }
 
 /** One line a person understands at a glance. */
@@ -151,7 +137,7 @@ export function summary(entry: TimelineEntry, titles: ReadonlyMap<string, string
     case 'investigation.started':
       return `The carrier of ${(payload.incident as { legId?: string } | undefined)?.legId ?? ''} cancelled; searching for a replacement`
     case 'investigation.tool_called':
-      return toolCallText(payload.tool, payload.args, payload.blocked)
+      return toolCallText(payload.tool, payload.blocked, payload.activity)
     case 'investigation.proposed':
       return `Proposes rerouting to ${(payload.proposal as { offerId?: string } | undefined)?.offerId ?? ''}`
     case 'investigation.escalated':

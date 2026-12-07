@@ -1,4 +1,4 @@
-import type { DecisionResult, Incident, Investigation } from '@durable-jev/logistics'
+import type { DecisionResult, Investigation } from '@durable-jev/agent-core'
 import { HttpError } from '@durable-jev/service-kit'
 
 type ConfirmedDecision = Extract<DecisionResult, { ok: true }>
@@ -7,7 +7,7 @@ type ConfirmedDecision = Extract<DecisionResult, { ok: true }>
 export class InvestigationClient {
   constructor(private readonly baseUrl: string) {}
 
-  report(caseId: string, incident: Incident): Promise<Investigation> {
+  report(caseId: string, incident: unknown): Promise<Investigation> {
     return this.call('', { method: 'POST', body: { caseId, incident } })
   }
 

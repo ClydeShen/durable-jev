@@ -1,17 +1,24 @@
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { agentSummary, CaseStore, LocalAgentClient } from '@durable-jev/agent-core'
+import {
+  agentSummary,
+  CaseStore,
+  InvestigationDesk,
+  investigatorModelOf,
+  LocalAgentClient,
+} from '@durable-jev/agent-core'
 import { a2aRoutes, agentCard, agentRouter } from '@durable-jev/agent-transport'
 import { shipmentSchema } from '@durable-jev/contracts'
 import {
   agentMigrations,
   agentProfiles,
+  applyRevision,
   createLogisticsRuntime,
   loadCaseCatalog,
   logisticsAgentIdSchema,
   logisticsDomain,
-  RerouteDesk,
-  rerouterModel,
+  logisticsTools,
+  reroute,
   scriptedJudgementsOf,
 } from '@durable-jev/logistics'
 import { JevJudge, type Judge, ScriptedJudge } from '@durable-jev/model-providers'
@@ -31,7 +38,7 @@ const store = CaseStore.open(
   agentMigrations(agentId),
 )
 const liveJudge: Judge | undefined = process.env.MODEL_MODE === 'live' ? new JevJudge() : undefined
-const { runtime, rulePack, reference } = createLogisticsRuntime({
+const { runtime, rulePack } = createLogisticsRuntime({
   agentId,
   materialsDirectory: materials,
   store,
@@ -57,13 +64,15 @@ service.app.use(
   ),
 )
 if (agentId === 'transport-planning') {
-  const desk = await RerouteDesk.open({
+  const desk = await InvestigationDesk.open({
+    definition: reroute,
+    tools: logisticsTools,
     cases: store,
     runtime,
-    rulePack,
-    reference,
+    materialsDirectory: materials,
+    applyRevision,
     storage: join(dataDirectory, `${agentId}.investigations.sqlite`),
-    model: rerouterModel(),
+    model: investigatorModelOf(reroute),
     now: () => new Date().toISOString(),
   })
   service.app.use('/agent/investigations', investigationRoutes(desk))

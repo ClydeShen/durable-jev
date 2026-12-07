@@ -1,16 +1,16 @@
-import type { RerouteDesk } from '@durable-jev/logistics'
+import type { InvestigationDesk } from '@durable-jev/agent-core'
 import { actorOf, HttpError } from '@durable-jev/service-kit'
 import { Router } from 'express'
 import { z } from 'zod'
 
 const reportSchema = z.object({
   caseId: z.string().min(1),
-  incident: z.object({ type: z.literal('carrierCancelled'), legId: z.string().min(1) }),
+  incident: z.unknown(),
 })
 
 const decisionSchema = z.object({ type: z.enum(['confirm', 'reject']) })
 
-export function investigationRoutes(desk: RerouteDesk): Router {
+export function investigationRoutes(desk: InvestigationDesk): Router {
   const router = Router()
   router.post('/', async (request, response) => {
     const { caseId, incident } = reportSchema.parse(request.body)

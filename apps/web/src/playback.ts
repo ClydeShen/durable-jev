@@ -122,7 +122,7 @@ function stepFor(
     case 'investigation.tool_called':
       return {
         upTo: index,
-        text: toolCallText(payload.tool, payload.args, payload.blocked),
+        text: toolCallText(payload.tool, payload.blocked, payload.activity),
         ruleIds: [],
         tone: 'info',
       }
