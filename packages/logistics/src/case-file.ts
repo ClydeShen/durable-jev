@@ -1,13 +1,22 @@
 import { readFileSync } from 'node:fs'
-import {
-  type CheckScope,
-  checkStatusSchema,
-  orderStatusSchema,
-  shipmentSchema,
-} from '@durable-jev/contracts'
+import { type CheckScope, checkStatusSchema, shipmentSchema } from '@durable-jev/contracts'
+import { caseStatuses } from '@durable-jev/domain-contract'
 import type { ScriptedJudgement } from '@durable-jev/model-providers'
 import { z } from 'zod'
 import { logisticsRoleSchema } from './rule-constraints.js'
+
+const materialStatusRenames = { READY_TO_DISPATCH: 'READY', DISPATCHED: 'COMPLETED' } as const
+
+export const materialCaseStatusSchema = z
+  .enum([
+    ...caseStatuses,
+    ...(Object.keys(materialStatusRenames) as (keyof typeof materialStatusRenames)[]),
+  ])
+  .transform((status) =>
+    status in materialStatusRenames
+      ? materialStatusRenames[status as keyof typeof materialStatusRenames]
+      : (status as (typeof caseStatuses)[number]),
+  )
 
 const judgementSchema = z.discriminatedUnion('kind', [
   z.object({
@@ -40,7 +49,7 @@ const caseEventSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('expect'),
     label: z.string().min(1),
-    orderStatus: orderStatusSchema.optional(),
+    orderStatus: materialCaseStatusSchema.optional(),
     statuses: z.record(z.string(), checkStatusSchema).default({}),
     openTasks: z.array(z.string()).optional(),
     reused: z.array(z.string()).optional(),

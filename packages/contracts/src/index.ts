@@ -24,8 +24,6 @@ export {
   type EvaluationKind,
   evaluationKindSchema,
   isPendingCheckStatus,
-  type OrderStatus,
-  orderStatusSchema,
   type Role,
   roleSchema,
 } from './statuses.js'

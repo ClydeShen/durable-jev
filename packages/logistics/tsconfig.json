@@ -18,6 +18,9 @@
       "path": "../contracts"
     },
     {
+      "path": "../domain-contract"
+    },
+    {
       "path": "../model-providers"
     },
     {

@@ -7,7 +7,7 @@ export {
   scriptedJudgementsOf,
 } from './case-catalog.js'
 export { type CaseEvent, type CaseFile, caseEventKey } from './case-file.js'
-export { dispatchCase } from './dispatch.js'
+export { logisticsCompletion } from './completion.js'
 export { evidenceTools } from './evidence-tools.js'
 export { logisticsDomain } from './logistics-domain.js'
 export {
@@ -17,7 +17,6 @@ export {
   type LocalLogisticsAgents,
   loadLogisticsRulePack,
 } from './logistics-runtime.js'
-export { orderStatusOf, rolesWaitedOn } from './order-status.js'
 export type { Incident, Investigation } from './reroute/investigation-store.js'
 export {
   type DecisionResult,

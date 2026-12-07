@@ -24,18 +24,6 @@ export function isPendingCheckStatus(status: CheckStatus): status is PendingChec
   return (pendingCheckStatuses as readonly CheckStatus[]).includes(status)
 }
 
-export const orderStatusSchema = z.enum([
-  'SUBMITTED',
-  'EVALUATING',
-  'ON_HOLD',
-  'AWAITING_HUMAN',
-  'READY_TO_DISPATCH',
-  'DISPATCHED',
-  'REJECTED',
-  'TECHNICAL_FAILURE',
-])
-export type OrderStatus = z.infer<typeof orderStatusSchema>
-
 export const roleSchema = z.string().regex(/^[a-z][a-zA-Z0-9]*$/)
 export type Role = z.infer<typeof roleSchema>
 
