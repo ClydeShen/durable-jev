@@ -56,6 +56,56 @@ module.exports = {
       to: { path: workspacePackage('contracts|logistics|agent-core|rule-engine') },
     },
     {
+      name: 'console-imports-only-published-api',
+      severity: 'error',
+      comment:
+        'The console renders from the published HTTP API contract only; it imports no rule-core, domain or other workspace package.',
+      from: { path: '^apps/web/src/' },
+      to: {
+        path: ['^packages/', '^@durable-jev/', '^domains/'],
+        pathNot: ['^packages/agent-api/', '^@durable-jev/agent-api$'],
+      },
+    },
+    {
+      name: 'rule-core-imports-no-domain',
+      severity: 'error',
+      comment:
+        'Rule-core packages stay domain-neutral; apps compose domains by package name at the edge.',
+      from: { path: '^packages/' },
+      to: {
+        path: ['^domains/', '^@durable-jev/domain-'],
+        pathNot: '^@durable-jev/domain-contract$',
+      },
+    },
+    {
+      name: 'domain-contract-stays-pure',
+      severity: 'error',
+      comment:
+        'domain-contract is the only rule-core package a domain sees, so it may depend only on the pure contracts and rule-engine packages.',
+      from: {
+        path: '^packages/domain-contract/src/',
+        pathNot: ['^packages/domain-contract/src/test-fixtures/', '\\.test\\.ts$'],
+      },
+      to: {
+        path: ['^packages/', '^@durable-jev/', '^domains/'],
+        pathNot: [
+          '^packages/(contracts|rule-engine|domain-contract)/',
+          '^@durable-jev/(contracts|rule-engine|domain-contract)$',
+        ],
+      },
+    },
+    {
+      name: 'domain-imports-only-contract',
+      severity: 'error',
+      comment:
+        'A domain is self-contained: it reaches the rule core only through domain-contract and never relies on another domain. Cross-domain work goes through A2A.',
+      from: { path: '^domains/([^/]+)/src/' },
+      to: {
+        path: ['^packages/', '^@durable-jev/', '^domains/'],
+        pathNot: ['^packages/domain-contract/', '^@durable-jev/domain-contract$', '^domains/$1/'],
+      },
+    },
+    {
       name: 'only-through-package-entry',
       severity: 'error',
       comment: 'Import another package through its entry (index.ts), not its internal modules.',
