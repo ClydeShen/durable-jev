@@ -11,7 +11,7 @@
     { "path": "packages/agent-harness" },
     { "path": "packages/agent-core" },
     { "path": "packages/agent-transport" },
-    { "path": "packages/logistics" },
+    { "path": "domains/logistics" },
     { "path": "packages/service-kit" },
     { "path": "apps/coordinator" },
     { "path": "apps/agent" },

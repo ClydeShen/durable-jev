@@ -1,8 +1,9 @@
-import { checkStatusSchema, type Shipment } from '@durable-jev/contracts'
 import { defineTool, type ToolCallContext } from '@durable-jev/domain-contract'
 import { z } from 'zod'
+import type { Order } from '../order.js'
 import { checkOffer } from '../reroute/offer-check.js'
 import { planPasses } from '../reroute/reroute-plan.js'
+import { ruleStatusSchema } from '../vocabulary.js'
 
 export const checkPlan = defineTool({
   id: 'check-plan',
@@ -21,7 +22,7 @@ export const checkPlan = defineTool({
           ruleId: z.string(),
           title: z.string(),
           scope: z.string(),
-          status: checkStatusSchema,
+          status: ruleStatusSchema,
         }),
       ),
     }),
@@ -32,7 +33,7 @@ export const checkPlan = defineTool({
     'The helper pre-checks offer {offerId} against the rules (a trial run; the order does not change)',
   create:
     ({ materialsDirectory }) =>
-    async (input, call: ToolCallContext<Shipment>) => {
+    async (input, call: ToolCallContext<Order>) => {
       const { offer, checks } = await checkOffer(call, input.offerId, materialsDirectory)
       if (!offer) return { error: `no offer ${input.offerId}` }
       return { offerId: offer.offerId, passes: planPasses(checks), checks }

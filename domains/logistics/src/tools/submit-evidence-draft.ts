@@ -1,6 +1,6 @@
-import { canonicalJson, type Shipment } from '@durable-jev/contracts'
-import { type DraftToolCallContext, defineTool } from '@durable-jev/domain-contract'
+import { canonicalJson, type DraftToolCallContext, defineTool } from '@durable-jev/domain-contract'
 import { z } from 'zod'
+import type { Order } from '../order.js'
 import { documentFingerprint } from './evidence-fingerprint.js'
 
 const citationSchema = z.strictObject({
@@ -30,7 +30,7 @@ const inputSchema = z.strictObject({
 export const submitEvidenceDraft = defineTool({
   id: 'submit-evidence-draft',
   description:
-    'Records one investigation draft for human review, citing documents read with read-case-evidence. Use it once; it does not approve or release the shipment, and repeating the same draft stores one.',
+    'Records one investigation draft for human review, citing documents read with read-case-evidence. Use it once; it does not approve or release the order, and repeating the same draft stores one.',
   mode: 'draft',
   input: inputSchema,
   output: z.object({
@@ -49,14 +49,14 @@ export const submitEvidenceDraft = defineTool({
   activity: 'The helper records an evidence draft for review',
   create:
     ({ db, durable }) =>
-    (input, call: DraftToolCallContext<Shipment>) =>
+    (input, call: DraftToolCallContext<Order>) =>
       db.transaction(() => {
-        const shipment = call.case
-        if (shipment.caseRevision !== call.investigation.caseRevision) {
+        const order = call.case
+        if (order.caseRevision !== call.investigation.caseRevision) {
           return { recorded: false, error: 'CASE_NOT_CURRENT' as const }
         }
         const valid = input.citations.every((citation) => {
-          const matches = shipment.documents.filter((doc) => doc.documentId === citation.documentId)
+          const matches = order.documents.filter((doc) => doc.documentId === citation.documentId)
           const document = matches.length === 1 ? matches[0] : undefined
           return (
             document?.version === citation.version &&
@@ -70,7 +70,7 @@ export const submitEvidenceDraft = defineTool({
           citations: input.citations,
         }
         const scope = {
-          caseId: shipment.caseId,
+          caseId: order.caseId,
           caseRevision: call.investigation.caseRevision,
           investigationId: call.investigation.id,
         }

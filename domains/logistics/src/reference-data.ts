@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { utcTimestampSchema } from '@durable-jev/contracts'
 import { z } from 'zod'
+import { utcTimestampSchema } from './order.js'
 
 const carrierSchema = z.object({
   carrierId: z.string().min(1),
@@ -80,7 +80,7 @@ function readList<T>(
   return new Map(items.map((item) => [key(item), item]))
 }
 
-export function loadReferenceData(mockDataDirectory: string): ReferenceData {
+function loadReferenceData(mockDataDirectory: string): ReferenceData {
   return {
     carriers: readList(mockDataDirectory, 'carriers.json', carrierSchema, (item) => item.carrierId),
     vehicles: readList(mockDataDirectory, 'vehicles.json', vehicleSchema, (item) => item.vehicleId),
@@ -99,4 +99,15 @@ export function loadReferenceData(mockDataDirectory: string): ReferenceData {
       (item) => item.offerId,
     ),
   }
+}
+
+const loaded = new Map<string, ReferenceData>()
+
+/** The reference data in `mock-data` of a materials folder, read once per folder. */
+export function referenceOf(materialsDirectory: string): ReferenceData {
+  const cached = loaded.get(materialsDirectory)
+  if (cached) return cached
+  const reference = loadReferenceData(join(materialsDirectory, 'mock-data'))
+  loaded.set(materialsDirectory, reference)
+  return reference
 }

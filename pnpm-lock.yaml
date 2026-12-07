@@ -211,12 +211,9 @@ importers:
       '@durable-jev/agent-transport':
         specifier: workspace:*
         version: link:../../packages/agent-transport
-      '@durable-jev/contracts':
+      '@durable-jev/domain-logistics':
         specifier: workspace:*
-        version: link:../../packages/contracts
-      '@durable-jev/logistics':
-        specifier: workspace:*
-        version: link:../../packages/logistics
+        version: link:../../domains/logistics
       '@durable-jev/model-providers':
         specifier: workspace:*
         version: link:../../packages/model-providers
@@ -248,12 +245,15 @@ importers:
       '@durable-jev/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@durable-jev/domain-contract':
+        specifier: workspace:*
+        version: link:../../packages/domain-contract
+      '@durable-jev/domain-logistics':
+        specifier: workspace:*
+        version: link:../../domains/logistics
       '@durable-jev/human-tasks':
         specifier: workspace:*
         version: link:../../packages/human-tasks
-      '@durable-jev/logistics':
-        specifier: workspace:*
-        version: link:../../packages/logistics
       '@durable-jev/model-providers':
         specifier: workspace:*
         version: link:../../packages/model-providers
@@ -308,6 +308,15 @@ importers:
         specifier: 8.3.5
         version: 8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
 
+  domains/logistics:
+    dependencies:
+      '@durable-jev/domain-contract':
+        specifier: workspace:*
+        version: link:../../packages/domain-contract
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   eval/runner:
     dependencies:
       '@durable-jev/agent-core':
@@ -322,12 +331,15 @@ importers:
       '@durable-jev/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@durable-jev/domain-contract':
+        specifier: workspace:*
+        version: link:../../packages/domain-contract
+      '@durable-jev/domain-logistics':
+        specifier: workspace:*
+        version: link:../../domains/logistics
       '@durable-jev/human-tasks':
         specifier: workspace:*
         version: link:../../packages/human-tasks
-      '@durable-jev/logistics':
-        specifier: workspace:*
-        version: link:../../packages/logistics
       '@durable-jev/model-providers':
         specifier: workspace:*
         version: link:../../packages/model-providers
@@ -447,33 +459,6 @@ importers:
       '@durable-jev/contracts':
         specifier: workspace:*
         version: link:../contracts
-
-  packages/logistics:
-    dependencies:
-      '@durable-jev/agent-core':
-        specifier: workspace:*
-        version: link:../agent-core
-      '@durable-jev/agent-harness':
-        specifier: workspace:*
-        version: link:../agent-harness
-      '@durable-jev/contracts':
-        specifier: workspace:*
-        version: link:../contracts
-      '@durable-jev/domain-contract':
-        specifier: workspace:*
-        version: link:../domain-contract
-      '@durable-jev/model-providers':
-        specifier: workspace:*
-        version: link:../model-providers
-      '@durable-jev/rule-engine':
-        specifier: workspace:*
-        version: link:../rule-engine
-      '@durable-jev/store':
-        specifier: workspace:*
-        version: link:../store
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
 
   packages/model-providers:
     dependencies:
@@ -612,9 +597,12 @@ importers:
       '@durable-jev/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@durable-jev/logistics':
+      '@durable-jev/domain-contract':
         specifier: workspace:*
-        version: link:../../packages/logistics
+        version: link:../../packages/domain-contract
+      '@durable-jev/domain-logistics':
+        specifier: workspace:*
+        version: link:../../domains/logistics
       '@durable-jev/rule-engine':
         specifier: workspace:*
         version: link:../../packages/rule-engine

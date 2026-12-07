@@ -1,6 +1,6 @@
-import type { Shipment } from '@durable-jev/contracts'
 import { defineTool, type ToolCallContext } from '@durable-jev/domain-contract'
 import { z } from 'zod'
+import type { Order } from '../order.js'
 import { documentFingerprint } from './evidence-fingerprint.js'
 
 export const readCaseEvidence = defineTool({
@@ -20,14 +20,14 @@ export const readCaseEvidence = defineTool({
   ]),
   examples: [{}],
   activity: 'The helper reads the case documents',
-  create: () => (_input, call: ToolCallContext<Shipment>) => {
-    const shipment = call.case
-    if (shipment.caseRevision !== call.investigation.caseRevision) {
+  create: () => (_input, call: ToolCallContext<Order>) => {
+    const order = call.case
+    if (order.caseRevision !== call.investigation.caseRevision) {
       return { error: 'CASE_NOT_CURRENT' as const }
     }
     return {
-      caseRevision: shipment.caseRevision,
-      documents: shipment.documents.map((document) => ({
+      caseRevision: order.caseRevision,
+      documents: order.documents.map((document) => ({
         ...document,
         fingerprint: documentFingerprint(document),
       })),

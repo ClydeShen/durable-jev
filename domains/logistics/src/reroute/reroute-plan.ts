@@ -1,5 +1,5 @@
-import type { Shipment } from '@durable-jev/contracts'
-import { type RuleOutcome, scopeKey } from '@durable-jev/rule-engine'
+import { type RuleOutcome, scopeKey } from '@durable-jev/domain-contract'
+import type { Order } from '../order.js'
 import type { CapacityOffer } from '../reference-data.js'
 
 /** The rules a replacement leg must pass before a planner sees it. */
@@ -37,16 +37,16 @@ export const planPasses = (checks: readonly PlanCheck[]) =>
   checks.every((check) => check.status === 'PASS' || check.status === 'NOT_APPLICABLE')
 
 /** The revision that moves a leg onto an offer; extra cost is what the offer adds to the quote. */
-export function reroutePatch(shipment: Shipment, legId: string, offer: CapacityOffer) {
-  const versions = shipment.entityVersions
+export function reroutePatch(order: Order, legId: string, offer: CapacityOffer) {
+  const versions = order.entityVersions
   return {
-    caseRevision: shipment.caseRevision + 1,
+    caseRevision: order.caseRevision + 1,
     entityVersions: {
       route: versions.route + 1,
       carrier: versions.carrier + 1,
       quote: versions.quote + 1,
     },
-    legs: shipment.legs.map((leg) =>
+    legs: order.legs.map((leg) =>
       leg.legId === legId
         ? {
             ...leg,
@@ -58,8 +58,8 @@ export function reroutePatch(shipment: Shipment, legId: string, offer: CapacityO
         : leg,
     ),
     quote: {
-      ...shipment.quote,
-      extraCostCents: Math.max(0, offer.priceCents - shipment.quote.amountCents),
+      ...order.quote,
+      extraCostCents: Math.max(0, offer.priceCents - order.quote.amountCents),
     },
   }
 }

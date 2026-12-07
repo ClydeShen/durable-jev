@@ -1,17 +1,13 @@
-import { join } from 'node:path'
-import type { Shipment } from '@durable-jev/contracts'
 import type { ToolCallContext } from '@durable-jev/domain-contract'
-import { type CapacityOffer, loadReferenceData } from '../reference-data.js'
+import type { Order } from '../order.js'
+import { type CapacityOffer, referenceOf } from '../reference-data.js'
 import { type PlanCheck, planChecks, reroutePatch } from './reroute-plan.js'
 import { rerouteIncidentSchema } from './reroute-schemas.js'
 import { ruleTitlesOf } from './rule-titles.js'
 
-export const referenceOf = (materialsDirectory: string) =>
-  loadReferenceData(join(materialsDirectory, 'mock-data'))
-
 /** Pre-checks an offer as the replacement for the incident leg with a what-if rule evaluation. */
 export async function checkOffer(
-  call: ToolCallContext<Shipment>,
+  call: ToolCallContext<Order>,
   offerId: string,
   materialsDirectory: string,
 ): Promise<{ offer?: CapacityOffer; checks: PlanCheck[] }> {

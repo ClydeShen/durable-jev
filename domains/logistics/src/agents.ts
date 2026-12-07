@@ -1,15 +1,9 @@
-import type { AgentId } from '@durable-jev/contracts'
-
-interface AgentProfile {
-  name: string
-  description: string
-  /** What the agent does, one responsibility per entry, for its card in the console. */
-  responsibilities: string[]
-}
+import type { AgentDeclaration } from '@durable-jev/domain-contract'
 
 /** What each Durable Jev Agent is responsible for; published in its Agent Card. */
-export const agentProfiles = {
-  'order-coordination': {
+export const agents: AgentDeclaration[] = [
+  {
+    id: 'order-coordination',
     name: 'Order coordination',
     description: "Takes the order, gathers every agent's results, releases and confirms dispatch",
     responsibilities: [
@@ -19,7 +13,8 @@ export const agentProfiles = {
       'When the dispatcher confirms, checks release and the revision again in one transaction',
     ],
   },
-  'cargo-assurance': {
+  {
+    id: 'cargo-assurance',
     name: 'Cargo assurance',
     description:
       'Cargo classification, controlled and cold-chain checks, documents, repack and retest',
@@ -30,7 +25,15 @@ export const agentProfiles = {
       'Runs the two-step sign-off by a compliance and a quality reviewer, never the same person twice',
     ],
   },
-  'transport-planning': {
+  {
+    id: 'transport-planning',
+    tools: [
+      'get-case',
+      'search-capacity-offers',
+      'check-plan',
+      'read-case-evidence',
+      'submit-evidence-draft',
+    ],
     name: 'Transport planning',
     description:
       'Route, vehicle, carrier, transfer hubs and capacity booking; an investigation finds a replacement when a carrier cancels',
@@ -41,7 +44,8 @@ export const agentProfiles = {
       'Only the transport planner confirms a reroute; the helper proposes, it never decides',
     ],
   },
-  'commercial-control': {
+  {
+    id: 'commercial-control',
     name: 'Commercial control',
     description: 'Credit, quote, extra cost and customer contract terms',
     responsibilities: [
@@ -50,7 +54,8 @@ export const agentProfiles = {
       'Checks each customer contract term (policy schedule H)',
     ],
   },
-  'destination-compliance': {
+  {
+    id: 'destination-compliance',
     name: 'Destination compliance',
     description: 'Destination import requirements (extension)',
     responsibilities: [
@@ -59,4 +64,4 @@ export const agentProfiles = {
       "Added as the extension: adding this agent changed no other agent's code",
     ],
   },
-} satisfies Record<AgentId, AgentProfile>
+]

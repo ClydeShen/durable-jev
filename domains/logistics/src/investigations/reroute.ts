@@ -1,13 +1,14 @@
-import type { Shipment } from '@durable-jev/contracts'
 import { defineInvestigation, investigationResultToolId } from '@durable-jev/domain-contract'
-import { checkOffer, referenceOf } from '../reroute/offer-check.js'
+import type { Order } from '../order.js'
+import { referenceOf } from '../reference-data.js'
+import { checkOffer } from '../reroute/offer-check.js'
 import { planPasses, reroutePatch } from '../reroute/reroute-plan.js'
 import { rerouteIncidentSchema, rerouteProposalSchema } from '../reroute/reroute-schemas.js'
 import { scriptedRerouter } from '../reroute/scripted-rerouter.js'
 
 const instructions = [
   'You are the investigator of the transport planning agent in a logistics company.',
-  'A leg of a shipment lost its carrier. Find a replacement from the spare capacity offers.',
+  'A leg of an order lost its carrier. Find a replacement from the spare capacity offers.',
   'Read the case, list the offers for the incident leg, and pre-check candidates with check-plan.',
   'Only propose an offer whose checks all pass; prefer the cheapest such offer.',
   'If no offer passes, escalate to the planner. Explain your choice in the rationale,',
@@ -49,10 +50,10 @@ export const reroute = defineInvestigation({
       },
     }
   },
-  revisionOf: (shipment: Shipment, proposal, { incident, materialsDirectory }) => {
+  revisionOf: (order: Order, proposal, { incident, materialsDirectory }) => {
     const offer = referenceOf(materialsDirectory).capacityOffers.get(proposal.offerId)
     if (!offer) throw new Error(`offer ${proposal.offerId} is no longer listed`)
-    return reroutePatch(shipment, rerouteIncidentSchema.parse(incident).legId, offer)
+    return reroutePatch(order, rerouteIncidentSchema.parse(incident).legId, offer)
   },
   scripted: scriptedRerouter,
 })

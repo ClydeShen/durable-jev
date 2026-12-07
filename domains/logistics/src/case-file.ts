@@ -1,9 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { type CheckScope, checkStatusSchema, shipmentSchema } from '@durable-jev/contracts'
-import { caseStatuses } from '@durable-jev/domain-contract'
-import type { ScriptedJudgement } from '@durable-jev/model-providers'
+import { type CheckScope, caseStatuses } from '@durable-jev/domain-contract'
 import { z } from 'zod'
-import { logisticsRoleSchema } from './rule-constraints.js'
+import { orderSchema } from './order.js'
+import { roleSchema, ruleStatusSchema } from './vocabulary.js'
 
 const materialStatusRenames = { READY_TO_DISPATCH: 'READY', DISPATCHED: 'COMPLETED' } as const
 
@@ -28,7 +27,7 @@ const judgementSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('noul'), probability: z.number().min(0).max(1) }),
 ])
 
-const actorSchema = z.object({ id: z.string().min(1), role: logisticsRoleSchema })
+const actorSchema = z.object({ id: z.string().min(1), role: roleSchema })
 
 const decisionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.enum(['approve', 'reject']), comment: z.string().optional() }),
@@ -50,7 +49,7 @@ const caseEventSchema = z.discriminatedUnion('kind', [
     kind: z.literal('expect'),
     label: z.string().min(1),
     orderStatus: materialCaseStatusSchema.optional(),
-    statuses: z.record(z.string(), checkStatusSchema).default({}),
+    statuses: z.record(z.string(), ruleStatusSchema).default({}),
     openTasks: z.array(z.string()).optional(),
     reused: z.array(z.string()).optional(),
     invalidatedBy: z.record(z.string(), z.string()).optional(),
@@ -104,25 +103,32 @@ const caseEventSchema = z.discriminatedUnion('kind', [
 
 export type CaseEvent = z.infer<typeof caseEventSchema>
 
-const caseFileSchema = z.object({
-  story: z.string().min(1),
-  reviewStatus: z.enum(['draft', 'reviewed']),
-  shipment: shipmentSchema,
-  scriptedJudgements: z.array(
-    z.object({
-      questionId: z.string().min(1),
-      inputHash: z.string().min(1).optional(),
-      stateIncludes: z.string().min(1).optional(),
-      judgement: judgementSchema,
-    }),
-  ),
-  events: z.array(caseEventSchema).default([]),
-})
+const caseFileSchema = z
+  .object({
+    story: z.string().min(1),
+    reviewStatus: z.enum(['draft', 'reviewed']),
+    shipment: orderSchema,
+    scriptedJudgements: z.array(
+      z.object({
+        questionId: z.string().min(1),
+        inputHash: z.string().min(1).optional(),
+        stateIncludes: z.string().min(1).optional(),
+        judgement: judgementSchema,
+      }),
+    ),
+    events: z.array(caseEventSchema).default([]),
+  })
+  .transform(({ shipment, ...rest }) => ({ ...rest, order: shipment }))
 
-export type CaseFile = z.infer<typeof caseFileSchema> & { scriptedJudgements: ScriptedJudgement[] }
+/** A case file of the materials; the file names its order `shipment`, the code calls it `order`. */
+export type CaseFile = z.infer<typeof caseFileSchema>
+
+export function parseCaseFile(file: unknown): CaseFile {
+  return caseFileSchema.parse(file)
+}
 
 export function loadCaseFile(path: string): CaseFile {
-  return caseFileSchema.parse(JSON.parse(readFileSync(path, 'utf8')))
+  return parseCaseFile(JSON.parse(readFileSync(path, 'utf8')))
 }
 
 /** How case files name a rule result or task: `R13@ITEM-1`, `R29@LEG-1`, or `R40` for the order. */

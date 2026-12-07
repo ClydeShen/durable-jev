@@ -1,7 +1,7 @@
-import type { Shipment } from '@durable-jev/contracts'
 import { defineTool, type ToolCallContext } from '@durable-jev/domain-contract'
 import { z } from 'zod'
-import { referenceOf } from '../reroute/offer-check.js'
+import type { Order } from '../order.js'
+import { referenceOf } from '../reference-data.js'
 
 const offerSchema = z.looseObject({
   offerId: z.string(),
@@ -23,7 +23,7 @@ export const searchCapacityOffers = defineTool({
   activity: 'The helper searches spare capacity for {legId}',
   create:
     ({ materialsDirectory }) =>
-    (input, call: ToolCallContext<Shipment>) => {
+    (input, call: ToolCallContext<Order>) => {
       const reference = referenceOf(materialsDirectory)
       const leg = call.case.legs.find((candidate) => candidate.legId === input.legId)
       if (!leg) return { error: `no leg ${input.legId}` }

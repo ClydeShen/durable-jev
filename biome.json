@@ -114,7 +114,7 @@
       }
     },
     {
-      "includes": ["packages/*/src/index.ts"],
+      "includes": ["packages/*/src/index.ts", "domains/*/src/index.ts"],
       "linter": {
         "rules": {
           "performance": {

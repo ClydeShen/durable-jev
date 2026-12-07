@@ -8,6 +8,7 @@
   },
   "include": [
     "packages/*/src",
+    "domains/*/src",
     "apps/agent/src",
     "apps/coordinator/src",
     "tools/*/src",

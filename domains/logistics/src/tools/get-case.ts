@@ -1,7 +1,7 @@
-import type { Shipment } from '@durable-jev/contracts'
 import { defineTool, type ToolCallContext } from '@durable-jev/domain-contract'
 import { z } from 'zod'
-import { referenceOf } from '../reroute/offer-check.js'
+import type { Order } from '../order.js'
+import { referenceOf } from '../reference-data.js'
 
 export const getCase = defineTool({
   id: 'get-case',
@@ -20,24 +20,24 @@ export const getCase = defineTool({
   activity: 'The helper reads the order',
   create:
     ({ materialsDirectory }) =>
-    (_input, call: ToolCallContext<Shipment>) => {
+    (_input, call: ToolCallContext<Order>) => {
       const reference = referenceOf(materialsDirectory)
-      const shipment = call.case
+      const order = call.case
       return {
         incident: call.investigation.incident as Record<string, unknown>,
-        legs: shipment.legs.map((leg) => ({
+        legs: order.legs.map((leg) => ({
           ...leg,
           carrierName: reference.carriers.get(leg.carrierId)?.name,
         })),
-        cargo: shipment.cargoItems.map((item) => ({
+        cargo: order.cargoItems.map((item) => ({
           description: item.description,
           declaredCategories: item.declaredCategories,
           temperatureRange: item.temperatureRange,
           controlledClass: item.controlledClass,
           weightGrams: item.weightGrams,
         })),
-        deliveryWindow: shipment.deliveryWindow,
-        quote: shipment.quote,
+        deliveryWindow: order.deliveryWindow,
+        quote: order.quote,
       }
     },
 })
