@@ -318,6 +318,14 @@ Protected `eval/materials` move to `domains/logistics/materials` in M2 without c
 owner runs `pnpm materials:lock` and updates the `.claude/settings.json` deny paths and
 `CODEOWNERS`; the lock and edit protection then cover `domains/*/materials/**`.
 
+The materials keep their own field names (owner decision, 2026-12-07). Their rule packs use
+`evaluator`, the kinds `semantic` and `decisionTable`, and the `semantic` block. The rule core
+translates these names to the contract's names when it reads a rule pack, using `fromMaterialRule`
+in `rule-engine`. Tools that write material files write the material names. When a material rule
+references a code evaluator by a name that breaks the naming rules (logistics R29), the evaluator
+keeps a kebab-case id and declares that name in `materialRefs`. New domains use the contract's
+names and plain evaluator ids.
+
 ### 18.5 Domain layout, boundaries and naming
 
 ```
