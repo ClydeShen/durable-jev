@@ -24,6 +24,7 @@ import { JevJudge, type Judge, ScriptedJudge } from '@durable-jev/model-provider
 import { createService, demoHeaderIdentity, HttpError } from '@durable-jev/service-kit'
 import express from 'express'
 import { watchAgents } from './agent-watch.js'
+import { declaredCard } from './declared-card.js'
 import { collectEvents, EventLog } from './event-log.js'
 import { InvestigationClient } from './investigation-client.js'
 import { OrderBook } from './order-book.js'
@@ -116,13 +117,14 @@ async function agentCardOf(agentId: string): Promise<A2aAgentCard> {
 }
 
 const declarationOf = (agentId: string) => agentDeclarationOf(domain, agentId)
+const declaredCardOf = (agentId: string, url: string) => declaredCard(declarationOf(agentId), url)
 
 async function agentStatuses(): Promise<AgentStatus[]> {
   const local: AgentStatus = {
     agentId: coordinatorId,
     available: true,
     summary: coordinationSummary(),
-    card: { ...declarationOf(coordinatorId), url: `http://localhost:${port}` },
+    card: declaredCardOf(coordinatorId, `http://localhost:${port}`),
     responsibilities: declarationOf(coordinatorId).responsibilities,
     transport,
     a2aTasks: 0,
@@ -142,7 +144,7 @@ async function agentStatuses(): Promise<AgentStatus[]> {
         (): AgentStatus => ({
           agentId,
           available: false,
-          card: { ...declarationOf(agentId), url },
+          card: declaredCardOf(agentId, url),
           responsibilities: declarationOf(agentId).responsibilities,
           transport,
           a2aTasks: 0,
