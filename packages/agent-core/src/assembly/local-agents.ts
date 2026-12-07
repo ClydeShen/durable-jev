@@ -21,36 +21,27 @@ export interface LocalAgentsOptions {
   now(): string
 }
 
-/** Every agent of a domain in one process, driven by one orchestrator. */
 export interface LocalAgents {
   domain: DomainDefinition
   orchestrator: CaseOrchestrator
-  /** The agent that owns the completion gate rule; its store holds the case record. */
   coordinator: AssembledAgent
   agents: ReadonlyMap<string, AssembledAgent>
-  /** The agent with this id; throws when the domain declares none. */
   agent(agentId: string): AssembledAgent
   rulePack: RulePack
   /** The case as all agents see it: the coordinator's record with every agent's outcomes and tasks. */
   view(caseId: string): Promise<CaseView>
   status(caseId: string): Promise<ReturnType<typeof caseStatusOf>>
-  /** Completes a case as the domain's completion role; see `completeCase`. */
   complete(caseId: string, actor: { id: string; role: string }): Promise<CompletionResult>
   /** Call after outstanding work and investigations have settled. */
   close(): void
 }
 
-/** Agent ids in the order their rules first appear, then declared agents that own no rule. */
 function agentOrder(domain: DomainDefinition, rulePack: RulePack): string[] {
   const declared = domain.agents.map((agent) => agent.id)
   const owners = rulePack.ruleSet.rules.map((rule) => rule.owner)
   return [...new Set([...owners, ...declared])]
 }
 
-/**
- * Starts every agent of a domain in this process. The coordinator is the agent that owns the
- * completion gate rule.
- */
 export function createLocalAgents(
   domain: DomainDefinition,
   options: LocalAgentsOptions,

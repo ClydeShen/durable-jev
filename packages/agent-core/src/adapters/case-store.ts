@@ -80,7 +80,6 @@ function toRecord<T extends BusinessCase>(
   }
 }
 
-/** The SQLite adapter of the persistence port, {@link CaseRepository}. */
 export class CaseStore<T extends BusinessCase = BusinessCase> implements CaseRepository<T> {
   constructor(
     readonly db: Db,

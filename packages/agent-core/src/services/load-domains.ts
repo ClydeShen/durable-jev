@@ -1,9 +1,7 @@
 import { type DomainDefinition, validateDomain } from '@durable-jev/domain-contract'
 
-/** The package name of a domain: `@durable-jev/domain-<id>`. */
 const domainPackageName = (id: string) => `@durable-jev/domain-${id}`
 
-/** The domain ids of a comma-separated setting such as `DOMAINS`; throws when it is empty. */
 export function domainIdsOf(setting: string | undefined): string[] {
   const ids = (setting ?? '')
     .split(',')
@@ -13,11 +11,6 @@ export function domainIdsOf(setting: string | undefined): string[] {
   return ids
 }
 
-/**
- * Loads the configured domains by package name through `importDomain` (the app's own dynamic
- * `import`, so the rule core never names a domain), validates each with `validateDomain` and checks
- * that agent ids are unique across them. Throws with every issue when a domain is invalid.
- */
 export async function loadDomains(
   ids: readonly string[],
   importDomain: (packageName: string) => Promise<unknown>,

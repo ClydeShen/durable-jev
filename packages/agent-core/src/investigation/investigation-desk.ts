@@ -34,7 +34,6 @@ export interface InvestigationDeskOptions<Case extends BusinessCase> {
   cases: CaseStore<Case>
   runtime: CaseRuntime<Case>
   materialsDirectory: string
-  /** Applies a merge patch to case data; the core's revision step. */
   applyRevision(caseData: Case, patch: JsonMergePatch): Case
   /** Pi Durable storage file, or `memory`. */
   storage: string
@@ -56,7 +55,6 @@ export type DecisionResult =
       message: string
     }
 
-/** The model that stands in for a live one: the investigation's `scripted` function. */
 export function scriptedModelOf(
   definition: Pick<InvestigationDefinition, 'id' | 'scripted'>,
 ): InvestigatorModel {
@@ -79,11 +77,6 @@ function escalationReason(outcome: RunOutcome): string {
   return 'the helper finished without submitting a result'
 }
 
-/**
- * An agent's investigation desk: starts one investigation per case revision for an incident,
- * keeps its result, and turns a confirmed proposal into the revision the domain declares. The
- * core supplies the result tool; the definition supplies everything else.
- */
 export class InvestigationDesk<Case extends BusinessCase = BusinessCase> {
   private readonly runs = new Map<string, Promise<Investigation>>()
 
@@ -149,7 +142,6 @@ export class InvestigationDesk<Case extends BusinessCase = BusinessCase> {
     return new InvestigationDesk(options, investigations, investigator)
   }
 
-  /** Starts the helper for an incident; one investigation per case revision. */
   async report(caseId: string, incident: unknown): Promise<Investigation> {
     const { cases, definition } = this.options
     const caseData = cases.caseRecord(caseId)?.data
@@ -176,12 +168,10 @@ export class InvestigationDesk<Case extends BusinessCase = BusinessCase> {
     return investigation
   }
 
-  /** Continues investigations a crash interrupted, from their last checkpoint. */
   resumeInterrupted(): void {
     for (const investigation of this.investigations.running()) this.start(investigation)
   }
 
-  /** Resolves when the helper has finished this investigation. */
   settled(investigationId: string): Promise<Investigation | undefined> {
     return (
       this.runs.get(investigationId) ?? Promise.resolve(this.investigations.get(investigationId))

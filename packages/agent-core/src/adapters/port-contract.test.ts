@@ -4,7 +4,6 @@ import type { CaseRecord, CaseRepository, DurableExecution, Judge } from '../por
 import { CaseStore } from './case-store.js'
 import { sqliteDurableExecution } from './sqlite-durable-execution.js'
 
-/** Compile-time checks that the adapters satisfy their ports. */
 const caseStoreIsARepository = (store: CaseStore): CaseRepository => store
 const sqliteIsDurable = (db: Parameters<typeof sqliteDurableExecution>[0]): DurableExecution =>
   sqliteDurableExecution(db)

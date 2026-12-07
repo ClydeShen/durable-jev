@@ -20,7 +20,6 @@ import { LocalAgentClient } from '../services/local-agent-client.js'
 import { applyRevision } from '../services/revision.js'
 import { loadRulePack, type RulePack } from '../services/rule-pack.js'
 
-/** The agent a domain declares under this id; throws listing the declared ids otherwise. */
 export function agentDeclarationOf(domain: DomainDefinition, agentId: string): AgentDeclaration {
   const declaration = domain.agents.find((agent) => agent.id === agentId)
   if (!declaration) {
@@ -30,7 +29,6 @@ export function agentDeclarationOf(domain: DomainDefinition, agentId: string): A
   return declaration
 }
 
-/** The rule pack of a domain, validated against the vocabulary and agents the domain declares. */
 export function domainRulePack(domain: DomainDefinition): RulePack {
   return loadRulePack(
     domain.materialsDirectory,
@@ -52,15 +50,10 @@ export function coordinatorIdOf(
   return owner
 }
 
-/** The investigations an agent owns. */
 function investigationsOf(domain: DomainDefinition, agentId: string): InvestigationDefinition[] {
   return domain.investigations.filter((investigation) => investigation.owner === agentId)
 }
 
-/**
- * What an agent's store needs: the agent's own migrations, those of the evaluators it owns, and
- * the investigations table when it owns an investigation.
- */
 function agentMigrations(domain: DomainDefinition, agentId: string): Migration[] {
   const declaration = agentDeclarationOf(domain, agentId)
   return [
@@ -72,7 +65,6 @@ function agentMigrations(domain: DomainDefinition, agentId: string): Migration[]
   ]
 }
 
-/** Applies a merge patch to a case of the domain and validates the result with its schema. */
 export function reviseCase<Case extends BusinessCase>(
   domain: DomainDefinition,
   caseData: Case,
@@ -92,7 +84,6 @@ export interface AssembleAgentOptions {
   now(): string
 }
 
-/** One running agent of a domain: its store, runtime, rule pack and transport client. */
 export interface AssembledAgent {
   agentId: string
   domain: DomainDefinition
@@ -102,26 +93,18 @@ export interface AssembledAgent {
   rulePack: RulePack
   client: LocalAgentClient
   summary(): AgentSummary
-  /** Opens the investigation desk of the investigation this agent owns; none when it owns none. */
   openDesk(options: DeskOptions): Promise<InvestigationDesk | undefined>
-  /** The investigation the agent owns, when it owns one. */
   investigation?: InvestigationDefinition
 }
 
 export interface DeskOptions {
   /** Pi Durable storage file, or `memory`. */
   storage: string
-  /** The model; the live one with `MODEL_MODE=live`, otherwise the investigation's scripted one. */
   model?: InvestigatorModel
   budget?: Partial<RunBudget>
   now(): string
 }
 
-/**
- * Starts an agent of a domain: opens its store with the migrations it needs, creates the code
- * evaluators it owns, builds facts with the domain's `factsOf` and loads the rule pack with the
- * domain's constraints. An agent owns at most one investigation.
- */
 export function assembleAgent(options: AssembleAgentOptions): AssembledAgent {
   const { domain, agentId } = options
   const declaration = agentDeclarationOf(domain, agentId)

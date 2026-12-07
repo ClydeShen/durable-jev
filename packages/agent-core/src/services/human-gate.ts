@@ -70,7 +70,6 @@ export class HumanGateSession {
     return [...this.changed].flatMap((taskId) => this.tasks.get(taskId) ?? [])
   }
 
-  /** Whether the task moved to the current revision in this evaluation. */
   wasCarried(task: HumanTask): boolean {
     return this.carried.has(task.humanTaskId)
   }

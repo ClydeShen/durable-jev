@@ -9,7 +9,6 @@ import {
 } from '@durable-jev/domain-contract'
 import type { ScriptedJudgement } from '@durable-jev/model-providers'
 
-/** One case file of a domain, read through the domain's `cases.read`. */
 export interface CatalogCase {
   caseId: string
   data: BusinessCase
@@ -21,7 +20,6 @@ export interface CatalogCase {
 
 export type CaseCatalog = ReadonlyMap<string, CatalogCase>
 
-/** The case files of a domain, by case id. A file that does not read fails with its path. */
 export function loadCaseCatalog(domain: DomainDefinition): CaseCatalog {
   const directory = join(domain.materialsDirectory, caseDirectoryOf(domain.cases))
   const names = readdirSync(directory)
@@ -51,7 +49,6 @@ export function loadCaseCatalog(domain: DomainDefinition): CaseCatalog {
 /** A case entered in the console carries its sample's id: `LOG-001-N2` is the second from `LOG-001`. */
 const enteredSuffix = /-N\d+$/
 
-/** The case file behind a case: its own, or for a case entered in the console, its sample's. */
 export function catalogCaseOf(catalog: CaseCatalog, caseId: string): CatalogCase | undefined {
   return catalog.get(caseId.replace(enteredSuffix, ''))
 }
@@ -75,14 +72,12 @@ export function scriptedJudgementsOf(
   return [...own, ...general]
 }
 
-/** The id for the next case entered in the console from the given sample. */
 export function newCaseId(sampleId: string, taken: readonly string[]): string {
   let number = 1
   while (taken.includes(`${sampleId}-N${number}`)) number += 1
   return `${sampleId}-N${number}`
 }
 
-/** A case entered in the console as a new case: the core's ids, then the domain's own. */
 export function enteredCase(
   domain: DomainDefinition,
   entered: BusinessCase,

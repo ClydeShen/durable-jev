@@ -19,7 +19,6 @@ function resultSchemaOf(definition: InvestigationDefinition) {
   ])
 }
 
-/** Checks the arguments of the result tool; throws a readable error for a malformed result. */
 export function parseInvestigationResult(
   definition: InvestigationDefinition,
   args: unknown,
@@ -49,10 +48,6 @@ export function resultToolContract(definition: InvestigationDefinition): ToolCon
   }
 }
 
-/**
- * The tools an investigation sends to a model, in a deterministic order (by name): its declared
- * tools and the core's result tool.
- */
 export function investigationToolBlock(
   definition: InvestigationDefinition,
   tools: readonly ToolDefinition[],
@@ -63,7 +58,6 @@ export function investigationToolBlock(
   )
 }
 
-/** The sentence the console shows for a call of the result tool, filled from the call's arguments. */
 export function resultActivity(definition: InvestigationDefinition, args: unknown): string {
   const call = (args ?? {}) as { decision?: string; proposal?: Record<string, unknown> }
   return call.decision === 'escalate'
@@ -71,7 +65,6 @@ export function resultActivity(definition: InvestigationDefinition, args: unknow
     : renderActivity(definition.activity.propose, call.proposal)
 }
 
-/** Fills `{field}` placeholders from an object's top-level fields; a missing field leaves nothing. */
 export function renderActivity(sentence: string, values: unknown): string {
   const fields = (values ?? {}) as Record<string, unknown>
   return sentence.replace(/\{([^{}]*)\}/g, (_match, field: string) => String(fields[field] ?? ''))

@@ -1,7 +1,6 @@
 import type { ConversationId } from '@durable-jev/agent-harness'
 import type { Db, Migration } from '@durable-jev/store'
 
-/** The table of investigations; an agent that hosts an investigation desk applies it. */
 export const investigationMigrations: readonly Migration[] = [
   {
     version: 101,
@@ -39,7 +38,6 @@ export interface Investigation<Incident extends object = object> {
 
 type Row = { body_json: string }
 
-/** Keeps investigations in the agent's own database. */
 export class InvestigationStore {
   constructor(private readonly db: Db) {}
 

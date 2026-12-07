@@ -16,7 +16,6 @@ import type { Db } from '@durable-jev/store'
 import { readOnlyDatabase } from '../adapters/read-only-database.js'
 import type { CaseRepository, DurableExecution } from '../ports/index.js'
 
-/** What the core knows about the investigation a tool call belongs to. */
 export interface ToolScope {
   investigationId: string
   caseId: string
@@ -42,7 +41,6 @@ class ToolOutputError extends Error {
   }
 }
 
-/** The context of one call: the investigation's case, the investigation and `trial`. */
 export function toolCallContext<Case extends BusinessCase>(
   options: ToolRuntimeOptions<Case>,
   scope: ToolScope,
@@ -87,12 +85,6 @@ function toolFunctionOf<Case extends BusinessCase>(
   return (input, scope) => run(input, draftContextOf(options, scope))
 }
 
-/**
- * Turns declared tools into the harness's tools. Each call is validated against the tool's
- * `input`, runs with a context built from the investigation's case, and its result is validated
- * against `output` before the model sees it; an invalid result is a failed call. A read tool
- * gets a read-only database and no `durable` port; a draft tool gets both and `record`.
- */
 export function investigationTools<Case extends BusinessCase>(
   options: ToolRuntimeOptions<Case>,
 ): InvestigationTool<ToolScope>[] {

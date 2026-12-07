@@ -9,23 +9,18 @@ interface PolicySection {
   paragraphs: string[]
 }
 
-/** The policy document as people wrote it: the text the rules were authored from. */
 export interface PolicyDocument {
   title: string
-  /** The paragraphs before the first section. */
   preamble: string[]
   sections: PolicySection[]
 }
 
-/** The policy text that defines one rule, as written in the policy document. */
 export interface PolicyClause {
-  /** The heading the clause sits under, for example "Part A. Order and cargo basics". */
   section: string
   /** The clause paragraph, followed by any later amendment such as "R10 additionally requires R11". */
   paragraphs: string[]
 }
 
-/** A block's text: table rows and list items keep their own lines, a paragraph is joined up. */
 function blockText(block: string): string {
   const lines = block
     .split('\n')
@@ -35,7 +30,6 @@ function blockText(block: string): string {
   return lines.join(lineBlock ? '\n' : ' ')
 }
 
-/** Splits the policy markdown into its title, preamble and sections of blocks. */
 export function policyDocument(markdown: string): PolicyDocument {
   const document: PolicyDocument = { title: '', preamble: [], sections: [] }
   for (const text of markdown

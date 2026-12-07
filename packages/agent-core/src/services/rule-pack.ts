@@ -21,9 +21,7 @@ export interface RulePack {
   policyVersion: string
   ruleSet: RuleSet
   parameters: PolicyParameters
-  /** The policy document the rules were authored from. */
   policy: PolicyDocument
-  /** Each rule's defining text in the policy document, by rule id. */
   clauses: ReadonlyMap<string, PolicyClause>
 }
 
@@ -45,7 +43,6 @@ function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, 'utf8'))
 }
 
-/** The rule pack's file names within the materials; the defaults are the contract's. */
 export interface RulePackFileNames {
   rules?: string
   parameters?: string

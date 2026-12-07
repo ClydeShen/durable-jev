@@ -8,10 +8,6 @@ class WriteRefusedError extends Error {
   }
 }
 
-/**
- * The database a read tool receives: `prepare` throws for any statement SQLite does not report
- * as read-only, and the statements it returns expose `get` and `all` only.
- */
 export function readOnlyDatabase(db: Db): ReadOnlySqlDatabase {
   return {
     prepare(sql) {
