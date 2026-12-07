@@ -12,7 +12,29 @@ The direction is [spec.md, section 18](spec.md#18-direction-durable-agent-rule-c
 a durable rule core with industry domains. Milestone M1 (roadmap T9.1) is accepted and archived as
 `milestone/01-domain-contract`. M2 (T9.2), the logistics domain, is in progress: see the plan below.
 
+## Series goal
+
+Deliver roadmap phase P9, M2 to M5, one work package after another, stopping only at the points
+below. Each milestone's acceptance is its roadmap row; [spec 18](spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07)
+owns the direction. Choose code, rule data or LLM by stability, determinism and testability,
+never to reduce code.
+
+Working method:
+
+- The orchestrating agent plans, briefs executor agents and accepts their work only after reading
+  the diff and re-running the checks itself. Every commit passes `pnpm typecheck` on its own.
+- Runtime evidence means the running console was driven, not only scripted checks: compare against
+  the previous milestone archive in native and A2A transports, with `MODEL_MODE=scripted` set in
+  the shell (the local `.env` may select live mode).
+- At every stage close, remove finished worktrees, their branches and leftover folders.
+
+Stop and ask the owner before: pushing; accepting or archiving a milestone; changing protected
+files; any live model request, software install or spending; a scope or design choice the plan
+does not settle.
+
 ## M2 plan
+
+Work packages 1 to 6 are merged; package 7 (close) is in progress.
 
 Decisions: [spec 18.5 and 18.6](spec.md#186-what-the-rule-core-owns-owner-decision-2026-12-07).
 The materials are at `domains/logistics/materials` (moved and relocked). Work packages, in order:
