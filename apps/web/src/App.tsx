@@ -1,21 +1,38 @@
-import type { Role } from '@durable-jev/agent-api'
+import type { DomainView, Role } from '@durable-jev/agent-api'
 import { useEffect, useState } from 'react'
-import type { Actor } from './api'
+import { type Actor, api } from './api'
 import { useStoredState } from './browser-storage'
 import { CaseTop } from './components/CaseTop'
 import { CaseViews } from './components/CaseViews'
 import { ConsoleLinks } from './components/chips'
-import { NewOrder } from './components/NewOrder'
+import { NewCase } from './components/NewCase'
 import { RoleBar } from './components/RoleBar'
 import { Sidebar } from './components/Sidebar'
 import { TaskPanel } from './components/TaskPanel'
-import { demoOperator, demoOperators } from './labels'
+import { DomainContext } from './domain-context'
+import { demoOperator, demoOperators, roleLabels } from './labels'
 import type { PlaybackSpeed } from './playback'
 import { useActions } from './use-actions'
 import { useCaseSelection } from './use-case-selection'
 import { useConsoleData } from './use-console-data'
 
 export function App() {
+  const [domain, setDomain] = useState<DomainView>()
+  useEffect(() => {
+    void api.domain().then((loaded) => {
+      Object.assign(roleLabels, loaded.roleLabels)
+      setDomain(loaded)
+    })
+  }, [])
+  if (!domain) return null
+  return (
+    <DomainContext.Provider value={domain}>
+      <Console />
+    </DomainContext.Provider>
+  )
+}
+
+function Console() {
   const [actor, setActor] = useState<Actor>({
     id: demoOperators.warehouseOperator,
     role: 'warehouseOperator',
@@ -64,7 +81,7 @@ export function App() {
           cases={cases.data ?? []}
           selectedCase={selection.caseId}
           onSelectCase={selection.show}
-          onNewOrder={selection.openOrderForm}
+          onNewCase={selection.openEntryForm}
           agents={agents.data ?? []}
           canControl={actor.role === 'technicalEvaluator'}
           onOpenAgent={setOpenAgent}
@@ -72,11 +89,11 @@ export function App() {
         />
         <main>
           {selection.ordering && (
-            <NewOrder
-              onSubmit={(sampleId, shipment) =>
-                actions.submitOrder(sampleId, shipment, selection.showSubmitted)
+            <NewCase
+              onSubmit={(sampleId, entry) =>
+                actions.submitEntry(sampleId, entry, selection.showSubmitted)
               }
-              onCancel={selection.closeOrderForm}
+              onCancel={selection.closeEntryForm}
             />
           )}
           {!selection.ordering && detail.data && caseId && (

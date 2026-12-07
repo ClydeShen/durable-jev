@@ -1,40 +1,63 @@
+import type { CheckStatus, DomainView } from '@durable-jev/agent-api'
 import type { Actor, Investigation } from '../api'
+import { useDomain } from '../domain-context'
+import { valueAt } from '../entry-paths'
 import { checkStatusLabels, moneyOf } from '../labels'
 import { Badge, Chip, InvestigationBadge, RoleChip, Tag } from './chips'
 import { Field, Fields } from './ui'
 
+type ProposalField = NonNullable<DomainView['investigation']>['proposalFields'][number]
+
+interface Check {
+  ruleId: string
+  title: string
+  scope: string
+  status: CheckStatus
+}
+
 const time = (timestamp: string) => `${timestamp.slice(5, 10)} ${timestamp.slice(11, 16)} UTC`
 
-function Proposal({ proposal }: { proposal: NonNullable<Investigation['proposal']> }) {
+function Value({ field, value }: { field: ProposalField; value: unknown }) {
+  if (field.format === 'chip') return <Chip>{String(value)}</Chip>
+  if (field.format === 'money') return <>{moneyOf(Number(value))}</>
+  if (field.format === 'time') return <>{time(String(value))}</>
+  if (field.format === 'checks') {
+    return (
+      <span className="chips">
+        {(value as Check[]).map((check) => (
+          <Badge
+            key={`${check.ruleId}@${check.scope}`}
+            tone={check.status}
+            title={`${check.title}: ${checkStatusLabels[check.status]}`}
+          >
+            {check.ruleId}
+          </Badge>
+        ))}
+      </span>
+    )
+  }
+  return <>{String(value)}</>
+}
+
+function Proposal({ proposal, fields }: { proposal: object; fields: ProposalField[] }) {
+  const reasoning = fields.filter((field) => field.format === 'reasoning')
   return (
     <>
       <Fields>
-        <Field label="Reroute to">
-          <Chip>{proposal.offerId}</Chip>
-        </Field>
-        <Field label="Carrier">{proposal.carrierId}</Field>
-        <Field label="Vehicle">{proposal.vehicleId}</Field>
-        <Field label="Planned departure">{time(proposal.plannedDeparture)}</Field>
-        <Field label="Planned arrival">{time(proposal.plannedArrival)}</Field>
-        <Field label="Extra cost">{moneyOf(proposal.extraCostCents)}</Field>
-        <Field label="Rule pre-checks">
-          <span className="chips">
-            {proposal.checks.map((check) => (
-              <Badge
-                key={`${check.ruleId}@${check.scope}`}
-                tone={check.status}
-                title={`${check.title}: ${checkStatusLabels[check.status]}`}
-              >
-                {check.ruleId}
-              </Badge>
-            ))}
-          </span>
-        </Field>
+        {fields
+          .filter((field) => field.format !== 'reasoning')
+          .map((field) => (
+            <Field key={field.path} label={field.label}>
+              <Value field={field} value={valueAt(proposal, field.path)} />
+            </Field>
+          ))}
       </Fields>
-      <blockquote>
-        <span className="quote-label">The helper's reasoning</span>
-        {proposal.rationale}
-      </blockquote>
+      {reasoning.map((field) => (
+        <blockquote key={field.path}>
+          <span className="quote-label">{field.label}</span>
+          {String(valueAt(proposal, field.path))}
+        </blockquote>
+      ))}
     </>
   )
 }
@@ -45,24 +68,28 @@ interface Props {
   onDecide(investigation: Investigation, type: 'confirm' | 'reject'): void
 }
 
+const filled = (template: string, incident: object) =>
+  template.replace(/\{([^}]+)\}/g, (_match, path: string) => String(valueAt(incident, path) ?? ''))
+
 export function InvestigationPanel({ investigations, actor, onDecide }: Props) {
+  const { investigation: words } = useDomain()
+  if (!words) return null
   return (
     <section className="investigations">
       {investigations.map((investigation) => {
-        const canDecide = investigation.status === 'PROPOSED' && actor.role === 'transportPlanner'
+        const canDecide = investigation.status === 'PROPOSED' && actor.role === words.deciderRole
         return (
           <article key={investigation.investigationId} className="investigation">
             <header>
               <strong>Investigation</strong>
-              <Tag>Transport planning agent</Tag>
+              <Tag>{words.agentLabel}</Tag>
               <InvestigationBadge status={investigation.status} />
             </header>
-            <p className="investigation-lead">
-              Carrier of {investigation.incident.legId} cancelled. The helper proposes a
-              replacement; the order changes only when the transport planner confirms.
-            </p>
+            <p className="investigation-lead">{filled(words.lead, investigation.incident)}</p>
             {investigation.status === 'RUNNING' && <p className="muted">Investigating…</p>}
-            {investigation.proposal && <Proposal proposal={investigation.proposal} />}
+            {investigation.proposal && (
+              <Proposal proposal={investigation.proposal} fields={words.proposalFields} />
+            )}
             {investigation.escalation && (
               <blockquote>
                 <span className="quote-label">Handed to a person because</span>
@@ -79,7 +106,7 @@ export function InvestigationPanel({ investigations, actor, onDecide }: Props) {
             {canDecide && (
               <div className="actions">
                 <button type="button" onClick={() => onDecide(investigation, 'confirm')}>
-                  Confirm reroute
+                  {words.confirmLabel}
                 </button>
                 <button
                   type="button"
@@ -92,7 +119,7 @@ export function InvestigationPanel({ investigations, actor, onDecide }: Props) {
             )}
             {investigation.status === 'PROPOSED' && !canDecide && (
               <p className="muted">
-                Awaiting <RoleChip forRole="transportPlanner" />
+                Awaiting <RoleChip forRole={words.deciderRole} />
               </p>
             )}
           </article>

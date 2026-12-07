@@ -21,7 +21,7 @@ export function CaseTop({ detail, actor, rules, actions, onShowRule, onReset }: 
       <CaseHeader
         detail={detail}
         actor={actor}
-        onDispatch={() => actions.dispatch(caseId)}
+        onComplete={() => actions.complete(caseId)}
         onRevise={(index) => actions.revise(caseId, index)}
         onReportIncident={(index) => actions.reportIncident(caseId, index)}
         onReset={onReset}

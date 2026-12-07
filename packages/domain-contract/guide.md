@@ -242,7 +242,11 @@ of `fieldLabels`) and an optional `entryForm` (fields with `path`, `label`, `typ
 `number`, `date` or `choice`, `choices`, `required`, and `options` for reference data the form is
 built from), `statusLabels` (a label for every `caseStatuses`
 value: `SUBMITTED`, `EVALUATING`, `ON_HOLD`, `AWAITING_HUMAN`, `READY`, `COMPLETED`,
-`TECHNICAL_FAILURE`) and `roleLabels` (a label for every role of `vocabulary.roles`).
+`TECHNICAL_FAILURE`) and `roleLabels` (a label for every role of `vocabulary.roles`). Optional:
+`caseFacts` (header facts: `label`, `path`, `unit` for the count of an array), `completionAction`
+(`label`, `nextStep`, `doneLabel` of the completion) and `investigation` (`agentLabel`, `lead` with
+`{path}` placeholders over the incident, `confirmLabel`, `nextStep`, `proposalFields` with a
+`format` of `text`, `chip`, `money`, `time`, `checks` or `reasoning`).
 
 ## Evaluation kinds
 

@@ -5,6 +5,7 @@ import type {
   CaseDetail as ApiCaseDetail,
   CaseSummary as ApiCaseSummary,
   Investigation as ApiInvestigation,
+  DomainView,
   EntryForm,
   ErrorBody,
   HumanTask,
@@ -19,12 +20,12 @@ import type {
   TimelineEntry,
 } from '@durable-jev/agent-api'
 import { refusalMessages } from './labels'
-import type { CaseStatus, Incident, OrderOptions, RerouteProposal, Shipment } from './order-entry'
 
 export type {
   A2aAgentCard,
   Actor,
   AgentStatus,
+  DomainView,
   PolicyText,
   RuleCheck,
   RuleInfo,
@@ -32,10 +33,10 @@ export type {
   TimelineEntry,
 }
 
-export type CaseSummary = ApiCaseSummary<CaseStatus>
-export type Investigation = ApiInvestigation<Incident, RerouteProposal>
-export type CaseDetail = ApiCaseDetail<CaseStatus, Shipment, Investigation>
-export type OrderForm = EntryForm<Shipment, OrderOptions>
+export type CaseSummary = ApiCaseSummary
+export type Investigation = ApiInvestigation
+export type CaseDetail = ApiCaseDetail
+export type EntryFormView = EntryForm
 
 export type AgentNames = Readonly<Record<string, string>>
 
@@ -62,7 +63,7 @@ export const api = {
       headers: { 'content-type': 'application/json', ...asActor(actor) },
       body: JSON.stringify(decision),
     }),
-  dispatch: (caseId: string, actor: Actor) =>
+  complete: (caseId: string, actor: Actor) =>
     request<CaseSummary>(`/cases/${encodeURIComponent(caseId)}/dispatch`, {
       method: 'POST',
       headers: asActor(actor),
@@ -81,12 +82,13 @@ export const api = {
       headers: { 'content-type': 'application/json', ...asActor(actor) },
       body: JSON.stringify({ type }),
     }),
-  orderForm: () => request<OrderForm>('/order-form'),
-  submitOrder: (sampleId: string, shipment: Shipment) =>
+  domain: () => request<DomainView>('/domain'),
+  entryForm: () => request<EntryFormView>('/order-form'),
+  submitEntry: (sampleId: string, entry: object) =>
     request<CaseSummary>('/orders', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ sampleId, entry: shipment } satisfies NewEntry<Shipment>),
+      body: JSON.stringify({ sampleId, entry } satisfies NewEntry),
     }),
   timeline: (caseId: string) =>
     request<TimelineEntry[]>(`/cases/${encodeURIComponent(caseId)}/timeline`),

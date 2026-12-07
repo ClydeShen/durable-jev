@@ -1,5 +1,6 @@
 import type { CaseSummary } from '../api'
-import { countOf, roleLabels } from '../labels'
+import { useDomain } from '../domain-context'
+import { countOf } from '../labels'
 import { CaseStatusBadge } from './chips'
 import { IconButton } from './ui'
 
@@ -7,16 +8,16 @@ interface Props {
   cases: CaseSummary[]
   selected?: string
   onSelect(caseId: string): void
-  /** Opens the order entry point. */
-  onNewOrder(): void
+  onNewCase(): void
 }
 
-export function CaseList({ cases, selected, onSelect, onNewOrder }: Props) {
+export function CaseList({ cases, selected, onSelect, onNewCase }: Props) {
+  const { caseName, roleLabels } = useDomain()
   return (
     <nav className="case-list">
       <div className="case-list-heading">
         <h2>Cases</h2>
-        <IconButton icon="add" label="New order" onClick={onNewOrder} />
+        <IconButton icon="add" label={`New ${caseName.singular}`} onClick={onNewCase} />
       </div>
       {cases.map((summary) => (
         <button

@@ -208,6 +208,34 @@ export interface DomainPresentation {
       required?: boolean
     }[]
   }
+  /** Facts shown in a case's header: an array path shows its length as a count of `unit`. */
+  caseFacts?: {
+    label: string
+    path: string
+    unit?: string
+  }[]
+  /** The words of the completion action: its button, its next-step line and the done state. */
+  completionAction?: {
+    label: string
+    nextStep: string
+    doneLabel: string
+  }
+  /** How the console shows an investigation of the domain's first investigation definition. */
+  investigation?: {
+    /** The agent that investigates, as a person reads it. */
+    agentLabel: string
+    /** The sentence under the heading; `{path}` is replaced by that path of the incident. */
+    lead: string
+    confirmLabel: string
+    /** The next-step line while a proposal awaits the decider role. */
+    nextStep: string
+    /** Proposal values to show, in order. `checks` lists rule results, `reasoning` is quoted. */
+    proposalFields: {
+      path: string
+      label: string
+      format?: 'text' | 'chip' | 'money' | 'time' | 'checks' | 'reasoning'
+    }[]
+  }
 }
 
 /** The result of `validateDomain`: `valid` is true exactly when `issues` is empty. */

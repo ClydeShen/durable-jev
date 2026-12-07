@@ -55,6 +55,31 @@ export function presentationOf(reference: ReferenceData): DomainPresentation {
       dispatcher: 'Dispatcher',
       technicalEvaluator: 'Technical evaluator',
     },
+    caseFacts: [
+      { label: 'Cargo', path: 'cargoItems', unit: 'item' },
+      { label: 'Legs', path: 'legs' },
+    ],
+    completionAction: {
+      label: 'Confirm dispatch',
+      nextStep: 'confirms dispatch',
+      doneLabel: '✓ Dispatched',
+    },
+    investigation: {
+      agentLabel: 'Transport planning agent',
+      lead: 'Carrier of {legId} cancelled. The helper proposes a replacement; the order changes only when the transport planner confirms.',
+      confirmLabel: 'Confirm reroute',
+      nextStep: 'confirms the reroute',
+      proposalFields: [
+        { path: 'offerId', label: 'Reroute to', format: 'chip' },
+        { path: 'carrierId', label: 'Carrier' },
+        { path: 'vehicleId', label: 'Vehicle' },
+        { path: 'plannedDeparture', label: 'Planned departure', format: 'time' },
+        { path: 'plannedArrival', label: 'Planned arrival', format: 'time' },
+        { path: 'extraCostCents', label: 'Extra cost', format: 'money' },
+        { path: 'checks', label: 'Rule pre-checks', format: 'checks' },
+        { path: 'rationale', label: "The helper's reasoning", format: 'reasoning' },
+      ],
+    },
     entryForm: {
       options: entryOptions(reference),
       fields: [

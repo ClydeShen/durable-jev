@@ -10,7 +10,7 @@ interface Props {
   cases: CaseSummary[]
   selectedCase?: string
   onSelectCase(caseId: string): void
-  onNewOrder(): void
+  onNewCase(): void
   agents: AgentStatus[]
   canControl: boolean
   onOpenAgent(agentId: string): void
@@ -26,7 +26,7 @@ export function Sidebar(props: Props) {
         cases={props.cases}
         selected={props.selectedCase}
         onSelect={props.onSelectCase}
-        onNewOrder={props.onNewOrder}
+        onNewCase={props.onNewCase}
       />
       <AgentPanel
         agents={props.agents}

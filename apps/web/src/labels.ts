@@ -1,15 +1,7 @@
 import type { CheckStatus, EvaluationKind, Role } from '@durable-jev/agent-api'
-import type { CargoCategory, CaseStatus, Shipment } from './order-entry'
 
-export const roleLabels: Record<Role, string> = {
-  transportPlanner: 'Transport planner',
-  complianceReviewer: 'Compliance reviewer',
-  qualityReviewer: 'Quality reviewer',
-  commercialManager: 'Commercial manager',
-  warehouseOperator: 'Warehouse operator',
-  dispatcher: 'Dispatcher',
-  technicalEvaluator: 'Technical evaluator',
-}
+/** The domain's role words; filled once when the console loads the domain. */
+export const roleLabels: Record<Role, string> = {}
 
 /** The person who acts in each role, as in the demo script; switching role switches person. */
 export const demoOperators = {
@@ -36,16 +28,6 @@ export const checkStatusLabels: Record<CheckStatus, string> = {
   BLOCKED_DEPENDENCY: 'Blocked',
   WAITING_HUMAN: 'Pending action',
   INVALIDATED: 'Invalidated',
-}
-
-export const caseStatusLabels: Record<CaseStatus, string> = {
-  SUBMITTED: 'Submitted',
-  EVALUATING: 'Evaluating',
-  ON_HOLD: 'On hold',
-  AWAITING_HUMAN: 'Action required',
-  READY: 'Ready to dispatch',
-  COMPLETED: 'Dispatched',
-  TECHNICAL_FAILURE: 'Technical failure',
 }
 
 export const kindLabels: Record<EvaluationKind, string> = {
@@ -105,35 +87,6 @@ export const evidenceLabels: Record<string, string> = {
   newPackagingId: 'New packaging ID',
   photoRef: 'Photo reference',
   retestDeciCelsius: 'Retest temperature (0.1 °C)',
-}
-
-export const cargoCategoryLabels: Record<CargoCategory, string> = {
-  general: 'General',
-  coldChain: 'Cold chain',
-  controlled: 'Controlled',
-}
-
-export const handoverLabels: Record<Shipment['handover'], string> = {
-  dock: 'Loading dock',
-  curbside: 'Curbside',
-  customerSite: 'Customer site',
-}
-
-/** Kinds of document an order carries, as the customer names them. */
-export const documentKindLabels: Record<string, string> = {
-  transportInstructions: 'Transport instructions',
-  packingList: 'Packing list',
-  safetyDataSheet: 'Safety data sheet',
-  inspectionChecklist: 'Inspection checklist',
-  temperatureLog: 'Temperature log',
-  customerRestrictions: 'Customer restrictions',
-  controlledDeclaration: 'Controlled goods declaration',
-  importPermit: 'Import permit',
-  productRegistration: 'Product registration',
-  healthCertificate: 'Health certificate',
-  certificateOfOrigin: 'Certificate of origin',
-  batteryTestSummary: 'Battery test summary',
-  commercialInvoice: 'Commercial invoice',
 }
 
 /** Why an action was refused, said so the presenter knows what to do next. */

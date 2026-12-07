@@ -1,6 +1,5 @@
 import type { HumanTask } from '@durable-jev/agent-api'
 import { type Actor, api, type Investigation, type TaskDecision } from './api'
-import type { Shipment } from './order-entry'
 
 /**
  * What the presenter can do, each reporting its outcome in a message and refreshing the page's
@@ -27,14 +26,14 @@ export function useActions(
         await api.resetCase(caseId)
         onReset(caseId)
       }, `${caseId} starts over`),
-    submitOrder: (sampleId: string, shipment: Shipment, onCreated: (caseId: string) => void) =>
+    submitEntry: (sampleId: string, entry: object, onCreated: (caseId: string) => void) =>
       report(
-        async () => onCreated((await api.submitOrder(sampleId, shipment)).caseId),
+        async () => onCreated((await api.submitEntry(sampleId, entry)).caseId),
         'Order submitted; every agent is evaluating it from the start',
       ),
     decide: (task: HumanTask, decision: TaskDecision) =>
       report(() => api.decide(task.humanTaskId, decision, actor), `${task.ruleId} submitted`),
-    dispatch: (caseId: string) => report(() => api.dispatch(caseId, actor), 'Dispatch confirmed'),
+    complete: (caseId: string) => report(() => api.complete(caseId, actor), 'Dispatch confirmed'),
     revise: (caseId: string, index: number) =>
       report(() => api.revise(caseId, index), 'Change applied and evaluated again'),
     reportIncident: (caseId: string, index: number) =>

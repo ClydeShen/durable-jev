@@ -22,8 +22,8 @@ export function useCaseSelection() {
     show,
     /** Shows a case without closing the form; for the first case, before anything is chosen. */
     showFirst: setCaseId,
-    openOrderForm: () => setOrdering(true),
-    closeOrderForm: () => setOrdering(false),
+    openEntryForm: () => setOrdering(true),
+    closeEntryForm: () => setOrdering(false),
     showSubmitted: (id: string) => {
       show(id)
       runs.current += 1

@@ -1,5 +1,6 @@
 import type { HumanTask } from '@durable-jev/agent-api'
 import type { CaseDetail, RuleInfo } from '../api'
+import { useDomain } from '../domain-context'
 import { Chip, RoleChip } from './chips'
 
 interface Props {
@@ -42,6 +43,7 @@ function TaskStep({
  * switch to and the rule to jump to. It follows the case, so it is always the next move.
  */
 export function NextSteps({ detail, rules, onShowRule }: Props) {
+  const { completion, investigation, caseName } = useDomain()
   const titles = new Map(rules.map((rule) => [rule.ruleId, rule.title]))
   const tasks = detail.tasks.filter((task) => task.status === 'OPEN')
   const proposals = detail.investigations.filter((item) => item.status === 'PROPOSED')
@@ -61,17 +63,19 @@ export function NextSteps({ detail, rules, onShowRule }: Props) {
         onShowRule={() => onShowRule(task.ruleId)}
       />
     )),
-    ...proposals.map((proposal) => (
-      <li key={proposal.investigationId}>
-        <RoleChip forRole="transportPlanner" />
-        <span className="next-step-action">confirms the reroute</span>
-      </li>
-    )),
-    ...(detail.status === 'READY'
+    ...(investigation
+      ? proposals.map((proposal) => (
+          <li key={proposal.investigationId}>
+            <RoleChip forRole={investigation.deciderRole} />
+            <span className="next-step-action">{investigation.nextStep}</span>
+          </li>
+        ))
+      : []),
+    ...(completion && detail.status === 'READY'
       ? [
-          <li key="dispatch">
-            <RoleChip forRole="dispatcher" />
-            <span className="next-step-action">confirms dispatch</span>
+          <li key="completion">
+            <RoleChip forRole={completion.role} />
+            <span className="next-step-action">{completion.nextStep}</span>
           </li>,
         ]
       : []),
@@ -79,7 +83,7 @@ export function NextSteps({ detail, rules, onShowRule }: Props) {
   if (detail.status === 'COMPLETED') {
     return (
       <section className="next-steps done" aria-label="Next steps">
-        <span className="next-label">✓ Dispatched</span>
+        <span className="next-label">{completion?.doneLabel}</span>
       </section>
     )
   }
@@ -91,7 +95,7 @@ export function NextSteps({ detail, rules, onShowRule }: Props) {
       ) : (
         <span className="muted">
           {failed.length > 0
-            ? `Blocked: ${failed.join(', ')} failed; the order must change`
+            ? `Blocked: ${failed.join(', ')} failed; the ${caseName.singular} must change`
             : 'Evaluating…'}
         </span>
       )}

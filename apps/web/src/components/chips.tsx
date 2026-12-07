@@ -11,8 +11,8 @@ import type { CheckStatus, Role } from '@durable-jev/agent-api'
  */
 import { createContext, type MouseEvent, type ReactNode, useContext } from 'react'
 import type { Investigation } from '../api'
-import { caseStatusLabels, checkStatusLabels, demoOperator, roleLabels } from '../labels'
-import type { CaseStatus } from '../order-entry'
+import { useDomain } from '../domain-context'
+import { checkStatusLabels, demoOperator } from '../labels'
 
 /** Cross-links the chips follow: switch to a role, open an agent's card. Provided by the app. */
 export const ConsoleLinks = createContext<{
@@ -45,7 +45,7 @@ export function StatusBadge({ status }: { status?: CheckStatus }) {
 }
 
 /** An order's status in the colour of the rule status it corresponds to. */
-const caseTones: Record<CaseStatus, CheckStatus> = {
+const caseTones: Record<string, CheckStatus> = {
   SUBMITTED: 'BLOCKED_DEPENDENCY',
   EVALUATING: 'BLOCKED_DEPENDENCY',
   ON_HOLD: 'UNKNOWN',
@@ -55,8 +55,9 @@ const caseTones: Record<CaseStatus, CheckStatus> = {
   TECHNICAL_FAILURE: 'ERROR',
 }
 
-export function CaseStatusBadge({ status }: { status: CaseStatus }) {
-  return <Badge tone={caseTones[status]}>{caseStatusLabels[status]}</Badge>
+export function CaseStatusBadge({ status }: { status: string }) {
+  const { statusLabels } = useDomain()
+  return <Badge tone={caseTones[status] ?? 'NONE'}>{statusLabels[status] ?? status}</Badge>
 }
 
 const investigationLabels: Record<Investigation['status'], string> = {
@@ -188,6 +189,7 @@ function EntityChip({ colour, children, title, onClick, action }: EntityChipProp
  */
 export function RoleChip({ forRole, note }: { forRole: Role; note?: string }) {
   const { currentRole, switchRole } = useContext(ConsoleLinks)
+  const { roleLabels } = useDomain()
   const current = forRole === currentRole
   return (
     <EntityChip
@@ -220,6 +222,7 @@ export function AgentChip({ agentId, name }: { agentId: string; name: string }) 
 
 /** A role as a plain label in its colour, for places that are themselves clickable. */
 export function RoleLabel({ forRole, prefix }: { forRole: Role; prefix?: string }) {
+  const { roleLabels } = useDomain()
   return (
     <EntityChip colour={{ 'data-role': forRole }}>
       {prefix}
