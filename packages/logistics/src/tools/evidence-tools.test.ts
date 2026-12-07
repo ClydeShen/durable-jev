@@ -2,7 +2,12 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CaseStore } from '@durable-jev/agent-core'
+import {
+  CaseStore,
+  investigationTools,
+  sqliteDurableExecution,
+  type ToolScope,
+} from '@durable-jev/agent-core'
 import {
   DurableInvestigator,
   type InvestigatorModel,
@@ -11,26 +16,34 @@ import {
 import { shipmentSchema } from '@durable-jev/contracts'
 import { unpublishedEvents } from '@durable-jev/store'
 import { expect, it } from 'vitest'
-import { loadCaseFile } from './case-file.js'
-import { evidenceTools } from './evidence-tools.js'
+import { loadCaseFile } from '../case-file.js'
+import { readCaseEvidence } from './read-case-evidence.js'
+import { submitEvidenceDraft } from './submit-evidence-draft.js'
 
-function fixture(path = ':memory:') {
+async function fixture(path = ':memory:') {
   const shipment = loadCaseFile(
     fileURLToPath(
-      new URL('../../../domains/logistics/materials/cases/LOG-002.json', import.meta.url),
+      new URL('../../../../domains/logistics/materials/cases/LOG-002.json', import.meta.url),
     ),
   ).shipment
   const cases = CaseStore.open(path, shipmentSchema.parse)
   if (!cases.caseRecord(shipment.caseId)) cases.putCase(shipment, '2026-10-24T00:00:00Z')
-  const scope = {
+  const scope: ToolScope = {
     caseId: shipment.caseId,
     caseRevision: shipment.caseRevision,
     investigationId: 'INV-evidence',
+    incident: {},
   }
-  const tools = evidenceTools(cases)
+  const tools = investigationTools({
+    tools: [readCaseEvidence, submitEvidenceDraft],
+    db: cases.db,
+    durable: sqliteDurableExecution(cases.db),
+    cases,
+    materialsDirectory: 'unused',
+  })
   const [read, submit] = tools
   if (!read || !submit) throw new Error('missing tools')
-  const evidence = read.execute({}, scope) as {
+  const evidence = (await read.execute({}, scope)) as {
     documents: { documentId: string; version: number; fingerprint: string }[]
   }
   const args = {
@@ -45,8 +58,8 @@ function fixture(path = ':memory:') {
   return { cases, shipment, scope, tools, read, submit, args }
 }
 
-async function runEvidence(f: ReturnType<typeof fixture>, model: InvestigatorModel) {
-  const calls: ToolCallRecord<typeof f.scope>[] = []
+async function runEvidence(f: Awaited<ReturnType<typeof fixture>>, model: InvestigatorModel) {
+  const calls: ToolCallRecord<ToolScope>[] = []
   const opened = await DurableInvestigator.open({
     storage: 'memory',
     tools: f.tools,
@@ -68,13 +81,13 @@ async function runEvidence(f: ReturnType<typeof fixture>, model: InvestigatorMod
 }
 
 it('runs logistics evidence tools through Pi without changing the shipment or human tasks', async () => {
-  const f = fixture()
+  const f = await fixture()
   try {
     const { outcome: result } = await runEvidence(f, {
       kind: 'scripted',
       next: (results) => {
-        if (!results.length) return { call: 'read_case_evidence', args: {} }
-        if (results.length === 1) return { call: 'submit_evidence_draft', args: f.args }
+        if (!results.length) return { call: 'read-case-evidence', args: {} }
+        if (results.length === 1) return { call: 'submit-evidence-draft', args: f.args }
         return { answer: JSON.stringify(results.at(-1)?.result) }
       },
     })
@@ -94,7 +107,7 @@ it('runs logistics evidence tools through Pi without changing the shipment or hu
 it.each(['empty-citations', 'missing-summary', 'bad-fingerprint', 'bad-version'])(
   'Pi rejects %s before executing the draft tool',
   async (mutation) => {
-    const f = fixture()
+    const f = await fixture()
     try {
       const args = structuredClone(f.args)
       const citation = args.citations[0]
@@ -108,7 +121,7 @@ it.each(['empty-citations', 'missing-summary', 'bad-fingerprint', 'bad-version']
         next: (results) =>
           results.length
             ? { answer: JSON.stringify(results) }
-            : { call: 'submit_evidence_draft', args },
+            : { call: 'submit-evidence-draft', args },
       })
       expect(outcome.status).toBe('finished')
       if (outcome.status === 'finished')
@@ -117,7 +130,7 @@ it.each(['empty-citations', 'missing-summary', 'bad-fingerprint', 'bad-version']
       expect(calls).toHaveLength(1)
       expect(calls[0]).toMatchObject({
         scope: f.scope,
-        tool: 'submit_evidence_draft',
+        tool: 'submit-evidence-draft',
         rejectionCode: 'invalid_arguments',
       })
       expect(calls[0]?.callId).toBeTruthy()
@@ -130,7 +143,7 @@ it.each(['empty-citations', 'missing-summary', 'bad-fingerprint', 'bad-version']
 )
 
 it('Pi refuses an unregistered dispatch tool without invoking a domain executor', async () => {
-  const f = fixture()
+  const f = await fixture()
   try {
     const { outcome, executed, calls } = await runEvidence(f, {
       kind: 'scripted',
@@ -156,26 +169,28 @@ it('Pi refuses an unregistered dispatch tool without invoking a domain executor'
   }
 })
 
-it('isolates citations and idempotency for two cases sharing document and investigation IDs', () => {
-  const f = fixture()
+it('isolates citations and idempotency for two cases sharing document and investigation IDs', async () => {
+  const f = await fixture()
   try {
     const other = structuredClone(f.shipment)
     other.caseId = 'LOG-OTHER'
     for (const doc of other.documents) doc.text = `Other case: ${doc.text}`
     f.cases.putCase(other, '2026-10-24T00:00:00Z')
     const scope = { ...f.scope, caseId: other.caseId }
-    expect(f.submit.execute(f.args, scope)).toEqual({
+    expect(await f.submit.execute(f.args, scope)).toEqual({
       recorded: false,
       error: 'CITATION_NOT_CURRENT',
     })
-    const evidence = f.read.execute({}, scope) as { documents: typeof f.args.citations }
+    const evidence = (await f.read.execute({}, scope)) as { documents: typeof f.args.citations }
     const citations = evidence.documents.map(({ documentId, version, fingerprint }) => ({
       documentId,
       version,
       fingerprint,
     }))
-    expect(f.submit.execute(f.args, f.scope)).toMatchObject({ recorded: true })
-    expect(f.submit.execute({ ...f.args, citations }, scope)).toMatchObject({ recorded: true })
+    expect(await f.submit.execute(f.args, f.scope)).toMatchObject({ recorded: true })
+    expect(await f.submit.execute({ ...f.args, citations }, scope)).toMatchObject({
+      recorded: true,
+    })
     expect(unpublishedEvents(f.cases.db).map((event) => event.caseId)).toEqual([
       f.scope.caseId,
       other.caseId,
@@ -188,7 +203,7 @@ it('isolates citations and idempotency for two cases sharing document and invest
 })
 
 it('model arguments cannot redirect evidence reads to another stored case', async () => {
-  const f = fixture()
+  const f = await fixture()
   try {
     const other = structuredClone(f.shipment)
     other.caseId = 'LOG-OTHER'
@@ -199,7 +214,7 @@ it('model arguments cannot redirect evidence reads to another stored case', asyn
       next: (results) =>
         results.length
           ? { answer: JSON.stringify(results) }
-          : { call: 'read_case_evidence', args: { caseId: other.caseId } },
+          : { call: 'read-case-evidence', args: { caseId: other.caseId } },
     })
     expect(outcome.status).toBe('finished')
     expect(executed).toEqual([])
@@ -213,8 +228,8 @@ it('model arguments cannot redirect evidence reads to another stored case', asyn
   }
 })
 
-it('refuses model-supplied draft scope fields and preserves trusted metadata for direct callers', async () => {
-  const f = fixture()
+it('refuses model-supplied draft scope fields, also from a direct caller, and records trusted metadata', async () => {
+  const f = await fixture()
   const args = {
     ...f.args,
     caseId: 'FORGED',
@@ -228,16 +243,20 @@ it('refuses model-supplied draft scope fields and preserves trusted metadata for
       next: (results) =>
         results.length
           ? { answer: JSON.stringify(results) }
-          : { call: 'submit_evidence_draft', args },
+          : { call: 'submit-evidence-draft', args },
     })
     expect(executed).toEqual([])
     expect(calls[0]?.rejectionCode).toBe('invalid_arguments')
     expect(unpublishedEvents(f.cases.db)).toEqual([])
-    expect(f.submit.execute(args, f.scope)).toMatchObject({ recorded: true })
+    await expect(f.submit.execute(args, f.scope)).rejects.toThrow()
+    expect(unpublishedEvents(f.cases.db)).toEqual([])
+    expect(await f.submit.execute(f.args, f.scope)).toMatchObject({ recorded: true })
     const [event] = unpublishedEvents(f.cases.db)
     expect(event?.caseId).toBe(f.scope.caseId)
-    expect(event?.payload).toEqual({ ...f.args, ...f.scope, reviewStatus: 'draft' })
-    expect(f.submit.execute(f.args, f.scope)).toMatchObject({ status: 'duplicate' })
+    const { incident: _incident, ...trusted } = f.scope
+    expect(event?.payload).toEqual({ ...f.args, ...trusted, reviewStatus: 'draft' })
+    expect(await f.submit.execute(f.args, f.scope)).toMatchObject({ status: 'duplicate' })
+    expect(unpublishedEvents(f.cases.db)).toHaveLength(1)
   } finally {
     f.cases.db.close()
   }
@@ -245,13 +264,13 @@ it('refuses model-supplied draft scope fields and preserves trusted metadata for
 
 it.each(['documentId', 'version', 'fingerprint'] as const)(
   'rejects a changed citation %s',
-  (field) => {
-    const f = fixture()
+  async (field) => {
+    const f = await fixture()
     try {
       const citation = f.args.citations[0]
       if (!citation) throw new Error('missing citation')
       Object.assign(citation, { [field]: field === 'version' ? 999 : 'f'.repeat(64) })
-      expect(f.submit.execute(f.args, f.scope)).toEqual({
+      expect(await f.submit.execute(f.args, f.scope)).toEqual({
         recorded: false,
         error: 'CITATION_NOT_CURRENT',
       })
@@ -262,14 +281,14 @@ it.each(['documentId', 'version', 'fingerprint'] as const)(
   },
 )
 
-it('rejects changed document contents even if the case and document versions were not bumped', () => {
-  const f = fixture()
+it('rejects changed document contents even if the case and document versions were not bumped', async () => {
+  const f = await fixture()
   try {
     const document = f.shipment.documents[0]
     if (!document) throw new Error('missing document')
     document.text += ' Revised evidence.'
     f.cases.putCase(f.shipment, '2026-10-24T00:01:00Z')
-    expect(f.submit.execute(f.args, f.scope)).toEqual({
+    expect(await f.submit.execute(f.args, f.scope)).toEqual({
       recorded: false,
       error: 'CITATION_NOT_CURRENT',
     })
@@ -278,42 +297,51 @@ it('rejects changed document contents even if the case and document versions wer
   }
 })
 
-it.each([{ caseId: 'OTHER-CASE' }, { caseRevision: 999 }])(
-  'rejects missing or stale trusted scope %j',
-  (change) => {
-    const f = fixture()
-    try {
-      const scope = { ...f.scope, ...change }
-      expect(f.read.execute({}, scope)).toEqual({ error: 'CASE_NOT_CURRENT' })
-      expect(f.submit.execute(f.args, scope)).toEqual({
-        recorded: false,
-        error: 'CASE_NOT_CURRENT',
-      })
-      expect(unpublishedEvents(f.cases.db)).toEqual([])
-    } finally {
-      f.cases.db.close()
-    }
-  },
-)
+it('rejects a stale trusted revision', async () => {
+  const f = await fixture()
+  try {
+    const scope = { ...f.scope, caseRevision: 999 }
+    expect(await f.read.execute({}, scope)).toEqual({ error: 'CASE_NOT_CURRENT' })
+    expect(await f.submit.execute(f.args, scope)).toEqual({
+      recorded: false,
+      error: 'CASE_NOT_CURRENT',
+    })
+    expect(unpublishedEvents(f.cases.db)).toEqual([])
+  } finally {
+    f.cases.db.close()
+  }
+})
 
-it('retains idempotency across database reopen and refuses a conflicting replacement draft', () => {
+it('fails a call whose trusted case does not exist', async () => {
+  const f = await fixture()
+  try {
+    const scope = { ...f.scope, caseId: 'OTHER-CASE' }
+    await expect(f.read.execute({}, scope)).rejects.toThrow('case OTHER-CASE does not exist')
+    await expect(f.submit.execute(f.args, scope)).rejects.toThrow('does not exist')
+    expect(unpublishedEvents(f.cases.db)).toEqual([])
+  } finally {
+    f.cases.db.close()
+  }
+})
+
+it('retains idempotency across database reopen and refuses a conflicting replacement draft', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'logistics-evidence-'))
   const path = join(directory, 'case.sqlite')
-  const first = fixture(path)
+  const first = await fixture(path)
   try {
-    first.submit.execute(first.args, first.scope)
+    await first.submit.execute(first.args, first.scope)
   } finally {
     first.cases.db.close()
   }
-  const second = fixture(path)
+  const second = await fixture(path)
   try {
-    expect(second.submit.execute(second.args, second.scope)).toMatchObject({
+    expect(await second.submit.execute(second.args, second.scope)).toMatchObject({
       recorded: false,
       status: 'duplicate',
     })
-    expect(() =>
+    await expect(
       second.submit.execute({ ...second.args, summary: 'Replace draft.' }, second.scope),
-    ).toThrow('different request')
+    ).rejects.toThrow('different request')
     expect(unpublishedEvents(second.cases.db)).toHaveLength(1)
   } finally {
     second.cases.db.close()

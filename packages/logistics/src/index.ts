@@ -8,7 +8,7 @@ export {
 } from './case-catalog.js'
 export { type CaseEvent, type CaseFile, caseEventKey } from './case-file.js'
 export { logisticsCompletion } from './completion.js'
-export { evidenceTools } from './evidence-tools.js'
+export { reroute } from './investigations/reroute.js'
 export { logisticsDomain } from './logistics-domain.js'
 export {
   agentMigrations,
@@ -17,16 +17,13 @@ export {
   type LocalLogisticsAgents,
   loadLogisticsRulePack,
 } from './logistics-runtime.js'
-export type { Incident, Investigation } from './reroute/investigation-store.js'
-export {
-  type DecisionResult,
-  RerouteDesk,
-  type RerouteDeskOptions,
-} from './reroute/reroute-desk.js'
-export { rerouterModel, scriptedRerouter } from './reroute/scripted-rerouter.js'
+export { logisticsTools } from './logistics-tools.js'
+export { scriptedRerouter } from './reroute/scripted-rerouter.js'
 export { applyRevision } from './revision.js'
 export {
   logisticsAgentIdSchema,
   logisticsRoleSchema,
   logisticsRuleConstraints,
 } from './rule-constraints.js'
+export { readCaseEvidence } from './tools/read-case-evidence.js'
+export { submitEvidenceDraft } from './tools/submit-evidence-draft.js'

@@ -4,6 +4,7 @@ import {
   CaseRuntime,
   CaseStore,
   type CaseView,
+  investigationMigrations,
   LocalAgentClient,
   loadRulePack,
   type RulePack,
@@ -14,7 +15,6 @@ import type { LeafEvaluator } from '@durable-jev/rule-engine'
 import type { Migration } from '@durable-jev/store'
 import { buildCaseFacts } from './case-facts.js'
 import { loadReferenceData, type ReferenceData } from './reference-data.js'
-import { investigationMigrations } from './reroute/investigation-store.js'
 import { logisticsRuleConstraints } from './rule-constraints.js'
 import { reservationMigrations, reserveTransport } from './transport-reservation.js'
 
