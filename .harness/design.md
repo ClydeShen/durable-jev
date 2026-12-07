@@ -294,8 +294,12 @@ the policy parameters. On failure the service refuses to start a release.
 - Human tasks are owned by their agent (reusing the state machine in `packages`); the web gathers
   the agents' task queues. Role identity is
   simulated by the `x-demo-role` header, and the server checks permissions.
-- Release: when the dispatcher confirms, the current revision and stored R40 outcome are checked
-  in one SQLite transaction after synchronization; only a valid pass writes DISPATCHED.
+- Completion: `completeCase` (agent-core) takes the domain's `{ gateRule, role }`. When a person of
+  that role confirms, the current revision and the stored gate-rule outcome are checked in one
+  SQLite transaction after synchronization; only a valid pass marks the case `COMPLETED` and
+  records `case.completed`. `caseStatusOf` derives the generic case status from the same gate rule.
+  Logistics passes `{ gateRule: 'R40', role: 'dispatcher' }`; its console words (Ready to
+  dispatch, Dispatched) are labels.
 
 ## 7. Runtime harness
 
