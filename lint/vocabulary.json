@@ -107,6 +107,10 @@
     {
       "pattern": "packages/rule-engine/src/material-format*.ts",
       "reason": "names the old material format deliberately"
+    },
+    {
+      "pattern": "scripts/check-vocabulary.test.mjs",
+      "reason": "test inputs quote retired terms on purpose"
     }
   ],
   "exceptions": [
