@@ -11,8 +11,10 @@ import {
 } from '@durable-jev/agent-core'
 import type { BusinessCase } from '@durable-jev/contracts'
 import {
+  caseDirectoryOf,
   type DomainDefinition,
   type DomainIssue,
+  evaluatorRefs,
   validateDomain,
 } from '@durable-jev/domain-contract'
 import { ScriptedJudge, type ScriptedJudgement } from '@durable-jev/model-providers'
@@ -66,14 +68,8 @@ export const loadBuiltDomain: DomainLoader = async (directory) => {
   return loaded.default
 }
 
-/** The `evaluation.ref` values that select an evaluator: its id and its `materialRefs`. */
-const refsOf = (evaluator: DomainDefinition['evaluators'][number]): string[] => [
-  evaluator.id,
-  ...(evaluator.materialRefs ?? []),
-]
-
 function caseFileNames(definition: DomainDefinition): string[] {
-  const directory = join(definition.materialsDirectory, definition.cases.directory ?? 'cases')
+  const directory = join(definition.materialsDirectory, caseDirectoryOf(definition.cases))
   return readdirSync(directory)
     .filter((name) => name.endsWith('.json'))
     .sort()
@@ -81,7 +77,7 @@ function caseFileNames(definition: DomainDefinition): string[] {
 
 /** Submits one case to in-memory agents, one per declared agent, and counts the rule results. */
 async function runCase(definition: DomainDefinition, name: string): Promise<CaseReport> {
-  const file = `${definition.cases.directory ?? 'cases'}/${name}`
+  const file = `${caseDirectoryOf(definition.cases)}/${name}`
   const { materialsDirectory, vocabulary } = definition
   const stores: CaseStore[] = []
   try {
@@ -91,7 +87,7 @@ async function runCase(definition: DomainDefinition, name: string): Promise<Case
     const parse = definition.caseSchema.parse as (input: unknown) => BusinessCase
     const rulePack = loadRulePack(
       materialsDirectory,
-      new Set(definition.evaluators.flatMap(refsOf)),
+      new Set(definition.evaluators.flatMap(evaluatorRefs)),
       {
         rootScope: vocabulary.rootScope,
         ...(vocabulary.classification ? { classification: vocabulary.classification } : {}),
@@ -115,7 +111,7 @@ async function runCase(definition: DomainDefinition, name: string): Promise<Case
               durable: sqliteDurableExecution(store.db),
               materialsDirectory,
             })
-            return refsOf(evaluator).map((ref): [string, typeof run] => [ref, run])
+            return evaluatorRefs(evaluator).map((ref): [string, typeof run] => [ref, run])
           }),
         ),
         judgeFor: () => new ScriptedJudge(scriptedJudgements as ScriptedJudgement[]),

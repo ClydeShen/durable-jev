@@ -40,15 +40,15 @@ export const domainDescriptionExtensionUri = 'urn:durable-jev:extensions:domain-
 type DomainDescription = Pick<AgentSummary, 'domain' | 'rulePacks' | 'evaluationKinds'>
 
 /**
- * The agent's Agent Card. With `domainFacts`, the card also reports the agent's domain, domain
- * version, rule packs and evaluation kinds as a non-required extension, so any A2A client can read
- * them without knowing this system.
+ * The agent's Agent Card. The card always reports the agent's domain, domain version, rule
+ * packs and evaluation kinds (`domainFacts`) as a non-required extension, so any A2A client can
+ * read them without knowing this system.
  */
 export function agentCard(
   profile: AgentProfile,
   baseUrl: string,
   version: string,
-  domainFacts?: DomainDescription,
+  domainFacts: DomainDescription,
 ): AgentCard {
   return {
     name: profile.name,
@@ -66,20 +66,18 @@ export function agentCard(
     capabilities: {
       streaming: false,
       pushNotifications: false,
-      extensions: domainFacts
-        ? [
-            {
-              uri: domainDescriptionExtensionUri,
-              description: 'The domain this agent belongs to, its rule packs and evaluation kinds',
-              required: false,
-              params: {
-                domain: domainFacts.domain,
-                rulePacks: domainFacts.rulePacks,
-                evaluationKinds: domainFacts.evaluationKinds,
-              },
-            },
-          ]
-        : [],
+      extensions: [
+        {
+          uri: domainDescriptionExtensionUri,
+          description: 'The domain this agent belongs to, its rule packs and evaluation kinds',
+          required: false,
+          params: {
+            domain: domainFacts.domain,
+            rulePacks: domainFacts.rulePacks,
+            evaluationKinds: domainFacts.evaluationKinds,
+          },
+        },
+      ],
     },
     securitySchemes: {},
     securityRequirements: [],

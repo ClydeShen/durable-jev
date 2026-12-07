@@ -98,3 +98,13 @@ export interface EvaluatorDefinition {
 export function defineEvaluator(definition: EvaluatorDefinition): EvaluatorDefinition {
   return definition
 }
+
+/**
+ * The `evaluation.ref` values that select an evaluator: its id first, then its `materialRefs`.
+ *
+ * @example
+ * evaluatorRefs({ id: 'ledger-lookup', materialRefs: ['R29'], ...rest }) // ['ledger-lookup', 'R29']
+ */
+export function evaluatorRefs(evaluator: EvaluatorDefinition): string[] {
+  return [evaluator.id, ...(evaluator.materialRefs ?? [])]
+}

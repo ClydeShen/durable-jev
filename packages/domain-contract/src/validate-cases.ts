@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { DomainDefinition } from './define-domain.js'
+import { caseDirectoryOf, type DomainDefinition } from './define-domain.js'
 import { type DomainIssue, issueAt } from './domain-issue.js'
 
 function describeError(error: unknown): string {
@@ -42,7 +42,7 @@ function caseFileIssue(definition: DomainDefinition, name: string, path: string)
  * `cases.read` and `caseSchema`, and yields facts. A missing cases directory is one issue.
  */
 export function caseFileIssues(definition: DomainDefinition): DomainIssue[] {
-  const directory = definition.cases.directory ?? 'cases'
+  const directory = caseDirectoryOf(definition.cases)
   let names: string[]
   try {
     names = readdirSync(join(definition.materialsDirectory, directory))

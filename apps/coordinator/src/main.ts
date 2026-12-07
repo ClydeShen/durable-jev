@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { A2aAgentCard } from '@durable-jev/agent-api'
@@ -21,6 +21,7 @@ import {
   createLogisticsRuntime,
   loadCaseCatalog,
   logisticsAgentIdSchema,
+  logisticsDomain,
   scriptedJudgementsOf,
 } from '@durable-jev/logistics'
 import { JevJudge, type Judge, ScriptedJudge } from '@durable-jev/model-providers'
@@ -101,17 +102,8 @@ const orchestrator = new CaseOrchestrator(
   (caseId) => store.caseRecord(caseId)?.data,
 )
 
-/** Until logistics is a `defineDomain` package, the domain's version is its package version. */
-const logisticsVersion = (
-  JSON.parse(readFileSync(join(repositoryRoot, 'packages/logistics/package.json'), 'utf8')) as {
-    version: string
-  }
-).version
 const coordinationSummary = () =>
-  agentSummary('order-coordination', rulePack, store, {
-    id: 'logistics',
-    version: logisticsVersion,
-  })
+  agentSummary('order-coordination', rulePack, store, logisticsDomain)
 
 async function cardOf(url: string): Promise<AgentStatus['card']> {
   const card = (await (await fetch(`${url}/.well-known/agent-card.json`)).json()) as {
@@ -211,14 +203,15 @@ async function waitForAgents(deadline = Date.now() + 30_000) {
 }
 
 const service = createService('order-coordination')
+const cardSummary = coordinationSummary()
 service.app.use(
   a2aRoutes(
     coordinationClient,
     agentCard(
       agentProfiles['order-coordination'],
       `http://localhost:${port}`,
-      coordinationSummary().rulePackVersion,
-      coordinationSummary(),
+      cardSummary.rulePackVersion,
+      cardSummary,
     ),
   ),
 )

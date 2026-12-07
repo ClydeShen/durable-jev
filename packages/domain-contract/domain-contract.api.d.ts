@@ -339,6 +339,14 @@ export interface ValidateDomainOptions {
 export declare function canonicalJson(value: unknown): string
 
 /**
+ * The directory of a domain's case files within its materials: `cases.directory`, or `cases`.
+ *
+ * @example
+ * caseDirectoryOf({ idPrefix: 'CLM', read }) // 'cases'
+ */
+export declare function caseDirectoryOf(cases: Pick<CaseFiles<unknown>, 'directory'>): string
+
+/**
  * Declares a domain. A typed identity function: it returns its argument unchanged and exists so
  * TypeScript checks the whole definition against {@link DomainDefinition}, inferring `Case` from
  * `caseSchema`.
@@ -381,8 +389,8 @@ export declare function defineTool<Args, Scope>(
 
 /**
  * Every evaluation kind a rule can have; each rule has exactly one. Declared once in
- * `@durable-jev/contracts`; the API snapshot, the guide's coverage check and the tool
- * descriptions given to investigations derive from this list.
+ * `@durable-jev/contracts`; the API snapshot and the guide's coverage check derive from this
+ * list.
  *
  * @example
  * evaluationKinds.includes('code') // true: a rule of this kind runs a domain evaluator
@@ -390,9 +398,16 @@ export declare function defineTool<Args, Scope>(
 export declare const evaluationKinds: readonly EvaluationKind[]
 
 /**
+ * The `evaluation.ref` values that select an evaluator: its id first, then its `materialRefs`.
+ *
+ * @example
+ * evaluatorRefs({ id: 'ledger-lookup', materialRefs: ['R29'], ...rest }) // ['ledger-lookup', 'R29']
+ */
+export declare function evaluatorRefs(evaluator: EvaluatorDefinition): string[]
+
+/**
  * The places a domain extends the rule core, each with a one-line description. This is the
- * single declaration the guide's coverage check and investigation tool descriptions derive from;
- * a domain supplies every one of them through {@link defineDomain}.
+ * single declaration the API snapshot and the guide's coverage check derive from; a domain supplies every one of them through {@link defineDomain}.
  *
  * @example
  * Object.keys(extensionPoints) // ['rulePack', 'facts', 'evaluators', ...]

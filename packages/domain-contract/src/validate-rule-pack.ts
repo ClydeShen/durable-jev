@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { type RuleConstraints, ruleSetInput, validateRuleSet } from '@durable-jev/rule-engine'
 import type { DomainDefinition } from './define-domain.js'
+import { evaluatorRefs } from './define-evaluator.js'
 import { type DomainIssue, issueAt } from './domain-issue.js'
 
 type JsonObject = Record<string, unknown>
@@ -68,12 +69,7 @@ export function rulePackIssues(definition: DomainDefinition): DomainIssue[] {
   }
   const validation = validateRuleSet(ruleSetInput(rules, constraints), {
     policyParameters: new Set(Object.keys(parameterNames)),
-    evaluatorRefs: new Set(
-      definition.evaluators.flatMap((evaluator) => [
-        evaluator.id,
-        ...(evaluator.materialRefs ?? []),
-      ]),
-    ),
+    evaluatorRefs: new Set(definition.evaluators.flatMap(evaluatorRefs)),
     constraints,
   })
   return validation.issues.map((issue) => ({

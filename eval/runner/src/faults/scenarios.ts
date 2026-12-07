@@ -20,6 +20,11 @@ export interface FaultScenario {
   run(): Promise<{ outcome: FaultOutcome; evidence: string }>
 }
 
+const cardFacts = {
+  domain: { id: 'logistics', version: '0.0.0' },
+  rulePacks: [],
+  evaluationKinds: [],
+}
 const outcomeOf = (ok: boolean, evidence: string) => ({
   outcome: ok ? ('pass' as const) : ('fail' as const),
   evidence,
@@ -113,7 +118,9 @@ export const scenarios: FaultScenario[] = [
       const server = app.listen(0)
       await new Promise((resolve) => server.once('listening', resolve))
       const url = `http://localhost:${(server.address() as AddressInfo).port}`
-      app.use(a2aRoutes(counting, agentCard({ name: 'test', description: 'F04' }, url, '1')))
+      app.use(
+        a2aRoutes(counting, agentCard({ name: 'test', description: 'F04' }, url, '1', cardFacts)),
+      )
       const tasks: { taskId: string; duplicateOf?: string }[] = []
       const client = new A2aAgentClient('cargo-assurance', url, counting, (task) =>
         tasks.push(task),

@@ -9,6 +9,7 @@ export {
 export { type CaseEvent, type CaseFile, caseEventKey } from './case-file.js'
 export { dispatchCase } from './dispatch.js'
 export { evidenceTools } from './evidence-tools.js'
+export { logisticsDomain } from './logistics-domain.js'
 export {
   agentMigrations,
   createLocalLogisticsAgents,

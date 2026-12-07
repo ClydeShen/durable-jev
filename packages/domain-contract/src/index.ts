@@ -3,6 +3,7 @@ export type { CaseFacts, Facts, RuleDefinition } from '@durable-jev/rule-engine'
 export {
   type AgentDeclaration,
   type CaseFiles,
+  caseDirectoryOf,
   type DomainDefinition,
   type DomainPresentation,
   type DomainVocabulary,
@@ -16,6 +17,7 @@ export {
   type EvaluatorDefinition,
   type EvaluatorInput,
   type EvaluatorResult,
+  evaluatorRefs,
   type SqlDatabase,
   type SqlStatement,
 } from './define-evaluator.js'

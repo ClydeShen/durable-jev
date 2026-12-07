@@ -7,8 +7,8 @@ import {
 
 /**
  * Every evaluation kind a rule can have; each rule has exactly one. Declared once in
- * `@durable-jev/contracts`; the API snapshot, the guide's coverage check and the tool
- * descriptions given to investigations derive from this list.
+ * `@durable-jev/contracts`; the API snapshot and the guide's coverage check derive from this
+ * list.
  *
  * @example
  * evaluationKinds.includes('code') // true: a rule of this kind runs a domain evaluator
@@ -23,8 +23,7 @@ export const ruleStatuses: readonly CheckStatus[] = checkStatusSchema.options
 
 /**
  * The places a domain extends the rule core, each with a one-line description. This is the
- * single declaration the guide's coverage check and investigation tool descriptions derive from;
- * a domain supplies every one of them through {@link defineDomain}.
+ * single declaration the API snapshot and the guide's coverage check derive from; a domain supplies every one of them through {@link defineDomain}.
  *
  * @example
  * Object.keys(extensionPoints) // ['rulePack', 'facts', 'evaluators', ...]

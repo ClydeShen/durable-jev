@@ -5,6 +5,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { A2aAgentClient, type A2aTaskRecord } from './a2a-agent-client.js'
 import { a2aRoutes, agentCard, domainDescriptionExtensionUri } from './a2a-server.js'
 
+const cardFacts = {
+  domain: { id: 'logistics', version: '0.0.0' },
+  rulePacks: [],
+  evaluationKinds: [],
+}
+
 const emptyState: AgentCaseState = { caseRevision: 1, outcomes: [], tasks: [] }
 const submitted: string[] = []
 
@@ -35,7 +41,9 @@ beforeAll(async () => {
   server = app.listen(0)
   await new Promise((resolve) => server.once('listening', resolve))
   const baseUrl = `http://localhost:${(server.address() as AddressInfo).port}`
-  app.use(a2aRoutes(native, agentCard({ name: 'Cargo', description: 'test' }, baseUrl, '1')))
+  app.use(
+    a2aRoutes(native, agentCard({ name: 'Cargo', description: 'test' }, baseUrl, '1', cardFacts)),
+  )
   client = new A2aAgentClient('cargo-assurance', baseUrl, native, (record) => tasks.push(record))
 })
 
@@ -86,9 +94,5 @@ describe('agentCard', () => {
         },
       },
     ])
-  })
-
-  it('declares no extension when no domain facts are given', () => {
-    expect(agentCard(profile, 'http://localhost:1', '1').capabilities?.extensions).toEqual([])
   })
 })

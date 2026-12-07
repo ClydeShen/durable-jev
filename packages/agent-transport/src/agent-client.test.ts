@@ -25,6 +25,11 @@ import { a2aRoutes, agentCard } from './a2a/a2a-server.js'
 import { agentRouter } from './native/agent-router.js'
 import { HttpAgentClient } from './native/http-agent-client.js'
 
+const cardFacts = {
+  domain: { id: 'logistics', version: '0.0.0' },
+  rulePacks: [],
+  evaluationKinds: [],
+}
 const recordSchema = businessCaseSchema
   .extend({ amountCents: z.number().int().nonnegative() })
   .strict()
@@ -225,7 +230,12 @@ describe('agent contract (synthetic record fixture, not an insurance experiment)
       app.use(
         a2aRoutes(
           agent.client,
-          agentCard({ name: 'Record review', description: 'Contract fixture' }, url, '1'),
+          agentCard(
+            { name: 'Record review', description: 'Contract fixture' },
+            url,
+            '1',
+            cardFacts,
+          ),
         ),
       )
       const native = new HttpAgentClient('record-review', url)
@@ -262,7 +272,12 @@ describe('agent contract (synthetic record fixture, not an insurance experiment)
       app.use(
         a2aRoutes(
           agent.client,
-          agentCard({ name: 'Record review', description: 'Contract fixture' }, url, '1'),
+          agentCard(
+            { name: 'Record review', description: 'Contract fixture' },
+            url,
+            '1',
+            cardFacts,
+          ),
         ),
       )
       const errors: ErrorRequestHandler = (error, _request, response, _next) => {

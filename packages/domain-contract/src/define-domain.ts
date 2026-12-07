@@ -74,6 +74,16 @@ export interface CaseFiles<Case> {
 }
 
 /**
+ * The directory of a domain's case files within its materials: `cases.directory`, or `cases`.
+ *
+ * @example
+ * caseDirectoryOf({ idPrefix: 'CLM', read }) // 'cases'
+ */
+export function caseDirectoryOf(cases: Pick<CaseFiles<unknown>, 'directory'>): string {
+  return cases.directory ?? 'cases'
+}
+
+/**
  * Data the console renders generically; a domain ships no UI code. Every key of `summaryFields`
  * must be a key of `fieldLabels`.
  *
