@@ -216,7 +216,7 @@
 
 技术观众可同时打开该运行目录里 `P2-new-version/policy-v1.md`、`rules.json`，定位 R13；再看 P3 的 R21。指出本轮规则核心没有修改；实验和编写工具的准备成本仍计入。不要现场把提案应用到原始物料目录。
 
-技术观众需要源码定位时，打开 `gate-change-packs.ts` 的 `gateMutations` 和 `gate-change.ts` 的 `gateCases`；完整实验说明见 `docs/gate-change-experiment.md`。
+技术观众需要源码定位时，打开 `gate-change-packs.ts` 的 `gateMutations` 和 `gate-change.ts` 的 `gateCases`；完整实验说明见 `docs/archive/gate-change-experiment.md`。
 
 ## 留底版本的说明
 
@@ -226,28 +226,28 @@
 
 | # | 操作 | 会看到 | 你说 |
 |---|---|---|---|
-| 1 | 打开 `docs/jev-probe.md` 的 Observations 表 | 三条真实请求与模拟对照的业务分支一致 | "这里确实调用了真实 Jev，但只替换三个语义判断，其他判断仍是模拟。" |
-| 2 | 打开 `docs/jev-probe-evidence.json`，展开 `report.observations` 第一项，对比 `answer` 和 `control` | 文件匹配概率为 0.88，录制答案为 0.94；规则都通过 | "我们保留真实差异，不把模拟概率当模型实测结果。" |
+| 1 | 打开 `docs/archive/jev-probe.md` 的 Observations 表 | 三条真实请求与模拟对照的业务分支一致 | "这里确实调用了真实 Jev，但只替换三个语义判断，其他判断仍是模拟。" |
+| 2 | 打开 `docs/archive/jev-probe-evidence.json`，展开 `report.observations` 第一项，对比 `answer` 和 `control` | 文件匹配概率为 0.88，录制答案为 0.94；规则都通过 | "我们保留真实差异，不把模拟概率当模型实测结果。" |
 | 3 | 看后两项的 `observed.tasks` | 损坏包装的任务要求 inspectionReportRef；完好包装没有该任务 | "真实语义结果能接入现有规则和人工任务，无需重写引擎；这还不能证明盲测准确率或开发成本下降。" |
 
 不要现场执行 live 批次、live replay 或 models:live-check。真实调用限制与剩余额度应从授权和当前 journal 核实，不从演示脚本推断。
 
 ## 场景 13：调查草稿的进程恢复（报告演示）
 
-若观众追问真实模型对照怎么验收，打开 `docs/investigation-experiment.md` 的 Draft model comparison protocol。需要展示输入留痕时，提前运行 `pnpm eval:investigation prepare` 并打开输出的 `comparison-plan.json`：四种报价条件、首个合格即停的固定基线、验收条件和哈希都已记录，模型配置与请求上限仍待单独确认。这是准备清单，不能称为真实模型对照结果。
+若观众追问真实模型对照怎么验收，打开 `docs/archive/investigation-experiment.md` 的 Draft model comparison protocol。需要展示输入留痕时，提前运行 `pnpm eval:investigation prepare` 并打开输出的 `comparison-plan.json`：四种报价条件、首个合格即停的固定基线、验收条件和哈希都已记录，模型配置与请求上限仍待单独确认。这是准备清单，不能称为真实模型对照结果。
 
 | # | 操作 | 会看到 | 你说 |
 |---|---|---|---|
 | 1 | 打开 `pnpm eval:evidence-draft` 输出的 `report.json` | 物流文档、待审草稿及三个 Pi 对照组 | "这段使用现有模拟物流物料，下一步由手写策略选择。" |
 | 2 | 展开 `recovery`，对比 `control`、`before-submit`、`after-write` | 后两组退出 137 后恢复，读取各一次、提交各尝试两次，最终都只有一份相同草稿 | "落库后还没返回结果就退出，恢复重试也不会多写一份。" |
 | 3 | 展开各组的 `record`、`tasks`、`events` | 订单未改变、未创建审批任务、未放行；只有待审草稿事件 | "这里只记录调查草稿；判断质量和真实模型对照还没有验收。" |
-| 4 | 打开 `docs/open-question-pilot.md` 的 Provisional delivery review 和对应结果 JSON | 三个单证／事故／方案变更的调查草稿 | "这些来自独立的新会话，未在项目运行时执行工具，也未独立验收业务结论。" |
+| 4 | 打开 `docs/archive/open-question-pilot.md` 的 Provisional delivery review 和对应结果 JSON | 三个单证／事故／方案变更的调查草稿 | "这些来自独立的新会话，未在项目运行时执行工具，也未独立验收业务结论。" |
 | 5 | 技术观众需要边界验证时，运行 `pnpm exec vitest run eval/runner/src/logistics/evidence-tools.test.ts` | 离线测试通过，包含参数拒绝、未注册工具和同库双订单隔离 | "这里核查宿主如何拒绝无效调用，不代表模型已经通过判断质量评估。" |
 | 6 | 需要核查模型接口时，打开 `packages/agent-core/src/services/judgement-evaluator.test.ts` 的 provider substitution 分组，运行该文件的测试 | 相同规则／事实替换适配器后结果一致；越界概率和失败响应成为 ERROR | "这里用假传输验证 Jev 接口兼容和宿主校验，还不是不同真实模型的质量比较。" |
 
 ## 场景 14：领域契约（报告演示，M1）
 
-这一段展示：规则核心不认识任何行业，行业以"领域"的形式按 `@durable-jev/domain-contract` 契约接入。当前 `domains/` 里还没有领域：物流在 M2 迁入，保险在 M4 由新会话按指南编写。现场只演示终端，不切换界面。
+这一段展示：规则核心不认识任何行业，行业以"领域"的形式按 `@durable-jev/domain-contract` 契约接入。当前 `domains/` 里只有物流（`domains/logistics`，M2 迁入，见场景 15）；保险在 M4 由新会话按指南编写。现场只演示终端，不切换界面。
 
 | # | 操作 | 会看到 | 你说 |
 |---|---|---|---|
@@ -257,6 +257,23 @@
 | 4 | 运行 `pnpm check` | 含 API 快照漂移、指南覆盖、词汇检查和依赖边界检查，全部通过 | "契约一改，快照和指南检查就会失败；界面只依赖公开 API，不依赖规则核心。" |
 
 这里是脚本化检查，不是 AI-native 验收：用新会话按 `domains/AGENTS.md` 写出保险领域并通过 `pnpm domain:check insurance`，属于 M4。
+
+## 场景 15：物流领域在 `domains/logistics`（报告演示，M2）
+
+这一段展示：物流不再是规则核心的一部分，而是按同一份契约接入的第一个领域；控制台的文字和下单表单来自领域的声明，对外 API 由一份声明生成。现场只演示终端和源码，不切换界面，不调用真实模型。
+
+| # | 操作 | 会看到 | 你说 |
+|---|---|---|---|
+| 1 | 打开 `domains/logistics/src/index.ts` | 一个 `defineDomain({...})`：角色、范围、`evaluators`、`tools`、`investigations`、`completion`（闸口规则 R40，角色 dispatcher）、`presentation`；材料目录指向 `domains/logistics/materials` | "物流领域的全部声明在这一处：它认识哪些角色、哪些工具、改派调查怎么跑、哪条规则通过后由谁确认放行。" |
+| 2 | 依次打开 `src/tools/get-case.ts`、`src/investigations/reroute.ts` | 工具有 zod 输入输出模式和一句界面活动描述；改派调查只列三个工具（`get-case`、`search-capacity-offers`、`check-plan`），写明负责的 agent（transport-planning）和确认角色（transportPlanner） | "工具的参数和结果是类型，同时就是给模型看的说明；调查只能用声明里的工具，确认的人也写在声明里。" |
+| 3 | 运行 `pnpm domain:check logistics` | 每个案例一行：`CASE cases/LOG-001.json ok PASS=29 …`，共 8 行 LOG-001 至 LOG-008，最后 `exit code 0` | "校验命令按契约检查领域声明，再把 8 个样例各跑一遍；这是脚本回放，不是真实模型的结果。" |
+| 4 | 运行 `pnpm domain:check minimal-does-not-exist` | `no folder domains/minimal-does-not-exist with a package.json (domains: logistics)`，退出码 1 | "现在 `domains/` 里只有物流一个领域，名字写错会被明确指出。" |
+| 5 | 打开 `apps/web/src/api.ts`，找到 `domain: () => request<DomainView>('/domain')`；再打开 `domains/logistics/src/presentation.ts` 和 `entry-form.ts` | 控制台启动时请求 `GET /api/domain`；状态名（如 `COMPLETED` 对应 Dispatched）、角色名、确认按钮文字 **Confirm dispatch**、下单表单的分组标题 **Customer and delivery** 和字段都在领域文件里 | "控制台里看到的词、下单表单的字段，是领域声明经 `GET /api/domain` 发给它的，控制台代码里没有物流词汇。场景 2–4 里的按钮名就出自这里。" |
+| 6 | 打开 `packages/agent-api/openapi.json`，再运行 `pnpm exec vitest run packages/agent-api apps/coordinator/src/api-contract.test.ts` | OpenAPI 3.1 文档，19 条路径（含 `/domain`）；2 个测试文件、10 个测试通过 | "对外 API 由一份 zod 声明生成类型和 OpenAPI 文档；文档过期测试就失败。协调器的真实响应也逐条按声明解析，对不上就报错。" |
+| 7 | 打开 `packages/agent-core/src/ports/index.ts` | 四个接口：`CaseRepository`、`DurableExecution`、`Judge`、`AgentClient`（身份接口在 `service-kit`） | "这是宿主要实现的东西：存储、持久执行、模型判断、传输。换一个实现，规则结果不变；`adapters/` 里是我们自带的 SQLite 实现。" |
+| 8 | 运行 `pnpm boundaries` | `✔ no dependency violations found`（本次 432 个模块、1524 条依赖） | "依赖方向由工具检查：规则核心不引用任何领域，端口不依赖服务，控制台只依赖公开 API。" |
+
+这里全是脚本化检查和源码阅读，不是真实模型证据，也不是第二个行业能否低成本接入的证据：保险领域属于 M4。回放、故障和浏览器行为是否与迁移前一致，看 `docs/workflow-progress.md` 记录的验收证据，不在这一场景里现场重跑。
 
 ## 后续保险领域的展示位置（尚未实现，不现场操作）
 

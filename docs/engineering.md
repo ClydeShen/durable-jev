@@ -98,7 +98,7 @@ Deliberately off:
 - `exactOptionalPropertyTypes`: almost every violation was passing `undefined` to an optional
   field of an external library (`fetch`, the Jev SDK, pi-ai, Zod output); satisfying it would add
   conditional spreads that make the code harder to read.
-- `isolatedDeclarations` for contracts, rule-engine and logistics: their public types come from
+- `isolatedDeclarations` for contracts, rule-engine and the logistics domain: their public types come from
   Zod schemas, and the schema is already the explicit declaration; restating it as interfaces or
   Zod generics would read worse.
 - Biome `noMagicNumbers` (most hits are timeouts and test data), `useExportsLast` (layout churn)

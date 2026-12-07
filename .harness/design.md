@@ -351,7 +351,7 @@ content identity, not semantic support or proof of reading. The tools provide no
 referral, approval, shipment mutation or release capability and has no browser/API route.
 Document-tool schemas reject additional properties. Draft storage selects declared fields and
 applies trusted scope separately, including for internal callers that bypass Pi validation.
-Protocols and recovery evidence belong to `docs/open-question-pilot.md`.
+Protocols and recovery evidence belong to [docs/archive/open-question-pilot.md](../docs/archive/open-question-pilot.md).
 
 ### 7.2 Controls
 

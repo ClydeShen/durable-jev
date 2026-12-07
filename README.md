@@ -43,8 +43,9 @@ Document ownership and update rules are in [.harness/README.md](.harness/README.
 | Folder | Contents |
 |---|---|
 | `apps/` | `coordinator` (order coordination agent and API), `agent` (the business agent processes), `web` (the console) |
-| `packages/` | The reusable core: `contracts`, `rule-engine`, `agent-core`, `agent-harness`, `agent-transport`, `logistics` and more |
-| `eval/` | Replay, screening and fault scenarios; source materials live in `domains/*/materials/` |
+| `packages/` | The rule core: `domain-contract`, `contracts`, `rule-engine`, `agent-core` (`ports`, `adapters`, `services`, `investigation`, `assembly`), `agent-api` (published API and `openapi.json`), `agent-harness`, `agent-transport` and more |
+| `domains/` | One folder per industry: `logistics` (`@durable-jev/domain-logistics`), with its source materials in `materials/` |
+| `eval/` | Replay, screening and fault scenarios |
 | `tools/`, `scripts/` | Development helpers |
 | `spikes/` | Reproducible experiments from the M0 spikes |
 
