@@ -10,7 +10,7 @@ export interface ServiceDefinition {
 }
 
 export const controlPort = 4199
-export const coordinatorPort = 4100
+const coordinatorPort = 4100
 export const consoleUrl = `http://localhost:${coordinatorPort}`
 
 export function servicesOf(
