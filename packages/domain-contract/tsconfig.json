@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.declared-api.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/tsconfig.tsbuildinfo"
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/test-fixtures"],
+  "references": [
+    {
+      "path": "../contracts"
+    },
+    {
+      "path": "../rule-engine"
+    }
+  ]
+}

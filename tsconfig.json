@@ -5,6 +5,7 @@
     { "path": "packages/contracts" },
     { "path": "packages/model-providers" },
     { "path": "packages/rule-engine" },
+    { "path": "packages/domain-contract" },
     { "path": "packages/store" },
     { "path": "packages/human-tasks" },
     { "path": "packages/agent-harness" },

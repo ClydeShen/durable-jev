@@ -1,0 +1,54 @@
+{
+  "ruleSetVersion": "policy-v1",
+  "rootScope": "claim",
+  "rules": [
+    {
+      "ruleId": "R01",
+      "version": "1",
+      "title": "Amount within the automatic limit",
+      "owner": "intake",
+      "scope": "claim",
+      "dependsOn": [],
+      "evaluation": { "kind": "expression", "ref": "R01" },
+      "expression": { "passWhen": "claim.amountCents <= params.autoApproveLimitCents" },
+      "unknownPolicy": "block",
+      "inputPaths": [],
+      "parameters": ["autoApproveLimitCents"],
+      "invalidationTriggers": ["amount"]
+    },
+    {
+      "ruleId": "R02",
+      "version": "1",
+      "title": "Claim recorded in the ledger",
+      "owner": "intake",
+      "scope": "claim",
+      "dependsOn": ["R01"],
+      "evaluation": { "kind": "code", "ref": "ledger-lookup" },
+      "unknownPolicy": "block",
+      "inputPaths": [],
+      "parameters": [],
+      "invalidationTriggers": ["amount"]
+    },
+    {
+      "ruleId": "R03",
+      "version": "1",
+      "title": "Reviewer approves the claim",
+      "owner": "review",
+      "scope": "claim",
+      "dependsOn": ["R02"],
+      "evaluation": { "kind": "humanGate", "ref": "R03" },
+      "humanGate": {
+        "taskType": "APPROVAL",
+        "steps": [{ "requiredRole": "reviewer" }],
+        "mode": "sequential",
+        "distinctActors": true,
+        "evidenceRequirements": [],
+        "expiresAfterHours": 24
+      },
+      "unknownPolicy": "block",
+      "inputPaths": [],
+      "parameters": [],
+      "invalidationTriggers": ["amount"]
+    }
+  ]
+}

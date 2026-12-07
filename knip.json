@@ -14,6 +14,10 @@
     "packages/*": {
       "project": ["src/**/*.ts"]
     },
+    "packages/domain-contract": {
+      "project": ["src/**/*.ts"],
+      "ignoreIssues": { "src/**": ["types"], "src/index.ts": ["exports"] }
+    },
     "apps/agent": {
       "entry": ["src/main.ts"],
       "project": ["src/**/*.ts"]

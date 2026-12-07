@@ -34,6 +34,8 @@ export interface ValidationIssue {
   code: ValidationIssueCode
   ruleId?: RuleId
   message: string
+  /** The values the rule could have used, when the issue is an unknown name. */
+  validValues?: string[]
 }
 
 export interface RuleSetValidation {
@@ -181,6 +183,7 @@ function evaluationIssues(
       code: 'UNKNOWN_EVALUATOR',
       ruleId: rule.ruleId,
       message: `no ${kind} evaluator registered as ${ref}`,
+      validValues: [...environment.evaluatorRefs],
     })
   }
   return issues
@@ -242,6 +245,7 @@ function feelIssues(rule: RuleDefinition): ValidationIssue[] {
       code: 'UNDECLARED_PARAMETER' as const,
       ruleId: rule.ruleId,
       message: `passWhen reads ${name} which is not in parameters`,
+      validValues: [...declared],
     }))
   return [
     ...thresholdIssues,
@@ -262,6 +266,7 @@ function feelIssues(rule: RuleDefinition): ValidationIssue[] {
           code: 'UNDECLARED_PARAMETER' as const,
           ruleId: rule.ruleId,
           message: `${expression} reads params.${name} which is not in parameters`,
+          validValues: [...declared],
         })),
       ]
     }),
@@ -291,6 +296,7 @@ function parameterIssues(
       code: 'MISSING_PARAMETER',
       ruleId: rule.ruleId,
       message: `policy parameter ${parameter} is not defined`,
+      validValues: [...environment.policyParameters],
     }))
 }
 
@@ -320,6 +326,9 @@ function applicabilityIssues(
         code: 'UNKNOWN_APPLICABILITY',
         ruleId: rule.ruleId,
         message: `unknown applicability dimension ${dimension}`,
+        ...(constraints?.applicabilityDimensions
+          ? { validValues: [...constraints.applicabilityDimensions] }
+          : {}),
       }),
     )
   return [...missing, ...unknown]
@@ -515,6 +524,7 @@ function domainIssues(rule: RuleDefinition, constraints?: RuleConstraints): Vali
         code: 'DOMAIN' as const,
         ruleId: rule.ruleId,
         message: `unknown ${field}: ${value}`,
+        validValues: [...(allowed ?? [])],
       })),
   )
 }
@@ -525,14 +535,24 @@ function configurationIssues(ruleSet: RuleSet, constraints?: RuleConstraints): V
     (constraints?.rootScope && constraints.rootScope !== ruleSet.rootScope) ||
     (constraints?.scopes && !constraints.scopes.includes(ruleSet.rootScope))
   ) {
-    issues.push({ code: 'DOMAIN', message: `unknown root scope: ${ruleSet.rootScope}` })
+    issues.push({
+      code: 'DOMAIN',
+      message: `unknown root scope: ${ruleSet.rootScope}`,
+      validValues: constraints?.rootScope
+        ? [constraints.rootScope]
+        : [...(constraints?.scopes ?? [])],
+    })
   }
   if (
     ruleSet.selection &&
     constraints?.scopes &&
     !constraints.scopes.includes(ruleSet.selection.scope)
   ) {
-    issues.push({ code: 'DOMAIN', message: `unknown classifier scope: ${ruleSet.selection.scope}` })
+    issues.push({
+      code: 'DOMAIN',
+      message: `unknown classifier scope: ${ruleSet.selection.scope}`,
+      validValues: [...constraints.scopes],
+    })
   }
   return issues
 }

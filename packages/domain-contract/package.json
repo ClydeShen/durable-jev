@@ -1,0 +1,21 @@
+{
+  "name": "@durable-jev/domain-contract",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@durable-jev/contracts": "workspace:*",
+    "@durable-jev/rule-engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "9.6.0",
+    "better-sqlite3": "13.0.3",
+    "zod": "4.6.7"
+  }
+}

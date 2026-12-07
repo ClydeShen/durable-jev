@@ -122,6 +122,31 @@ describe('validateRuleSet', () => {
     expect(codesOf(document)).toEqual(['UNKNOWN_APPLICABILITY'])
   })
 
+  it('names the valid values of an unknown name', () => {
+    const constraints = {
+      agents: ['order-coordination'],
+      scopes: ['order'],
+      roles: ['dispatcher'],
+      invalidationTriggers: ['cargo'],
+    }
+    const document = withRules(
+      rule('R01', {
+        scope: 'order',
+        owner: 'nobody',
+        parameters: ['missing'],
+        invalidationTriggers: ['weather'],
+        evaluation: { kind: 'code', ref: 'R99' },
+      }),
+    )
+    const { issues } = validateRuleSet(document, { ...environment, constraints })
+    const valuesOf = (code: string, text: string) =>
+      issues.find((issue) => issue.code === code && issue.message.includes(text))?.validValues
+    expect(valuesOf('DOMAIN', 'unknown owner')).toEqual(['order-coordination'])
+    expect(valuesOf('DOMAIN', 'unknown invalidation')).toEqual(['cargo'])
+    expect(valuesOf('UNKNOWN_EVALUATOR', 'R99')).toEqual(['R01'])
+    expect(valuesOf('MISSING_PARAMETER', 'missing')).toEqual(['maxItemWeightGrams'])
+  })
+
   it('does not infer domain selection requirements from a rule identifier', () => {
     const document = {
       ...ruleSet,

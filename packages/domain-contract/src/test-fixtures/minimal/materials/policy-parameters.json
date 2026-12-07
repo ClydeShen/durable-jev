@@ -1,0 +1,6 @@
+{
+  "policyVersion": "policy-v1",
+  "parameters": {
+    "autoApproveLimitCents": 50000
+  }
+}

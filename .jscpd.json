@@ -1,7 +1,7 @@
 {
   "path": ["packages", "apps", "tools", "eval/runner/src", "scripts"],
   "format": ["typescript", "tsx", "css", "javascript"],
-  "ignore": ["**/dist/**", "**/node_modules/**", "**/*.test.ts"],
+  "ignore": ["**/dist/**", "**/*.api.d.ts", "**/node_modules/**", "**/*.test.ts"],
   "minTokens": 50,
   "threshold": 0,
   "reporters": ["console"]

@@ -1,0 +1,147 @@
+import type { CaseFacts } from '@durable-jev/rule-engine'
+import type { EvaluatorDefinition } from './define-evaluator.js'
+import type { ToolDefinition } from './define-tool.js'
+import type { Migration } from './migration.js'
+
+/**
+ * The business vocabulary rules are validated against, mirroring the rule engine's constraints.
+ * The agent ids come from {@link DomainDefinition.agents}, not from here. A rule that uses a word
+ * outside this vocabulary is reported by `validateDomain` with the valid values.
+ *
+ * @example
+ * { rootScope: 'claim', scopes: ['claim', 'line'], roles: ['reviewer'], invalidationTriggers: ['amount'] }
+ */
+export interface DomainVocabulary {
+  /** The scope of a whole case. Every rule's scope is one of `scopes`; rule packs need it too. */
+  rootScope: string
+  /** Every scope a rule can have, `rootScope` included. Camel case, such as `cargoItem`. */
+  scopes: string[]
+  /** Roles a human gate can require; camel case, such as `complianceReviewer`. */
+  roles: string[]
+  /** Entity names whose change invalidates a rule's result. */
+  invalidationTriggers: string[]
+  /** The scope and applicability dimension a classifier rule selects extension rules by. */
+  classification?: { scope: string; dimension: string }
+  /** Index keys an extension rule may declare in `applicability`. Unrestricted when omitted. */
+  applicabilityDimensions?: string[]
+  /** Categories a lookup-table rule's matrix may name. Unchecked when omitted. */
+  lookupTableCategories?: string[]
+  /** Which rules must declare applicability so they can be selected. None when omitted. */
+  requiresApplicability?(ruleId: string): boolean
+}
+
+/**
+ * One agent of the domain: a durable rule service that owns part of the rules. Rules name their
+ * owner by `id`. The console shows `name`, `description` and `responsibilities` on the agent's
+ * card.
+ *
+ * @example
+ * { id: 'intake', name: 'Intake', description: 'Takes the claim', responsibilities: ['Checks the amount'] }
+ */
+export interface AgentDeclaration {
+  /** Kebab-case, unique among the domain's agents and across the configured domains. */
+  id: string
+  name: string
+  description: string
+  /** What the agent does, one responsibility per entry. */
+  responsibilities: string[]
+  /** Ids of the tools this agent's investigations may call; each must be a declared tool. */
+  tools?: string[]
+  /** Migrations for tables only this agent uses; applied to its store. */
+  migrations?: Migration[]
+}
+
+/**
+ * Where a rule pack lives in the materials, as file names relative to `materialsDirectory`.
+ * Defaults: `rules.json` and `policy-parameters.json`. The rules may use the materials' format
+ * (`evaluator`, `semantic`, `decisionTable`) or the contract's; both are accepted.
+ */
+export interface RulePackFiles {
+  rules?: string
+  parameters?: string
+}
+
+/**
+ * How a domain reads its case files. `idPrefix` fixes the file names: `<idPrefix>-<digits>.json`
+ * in `directory` (default `cases`), for example `LOG-001.json`. `read` turns the parsed JSON of one
+ * file into the case data and the answers a scripted judge replays; it may throw, and the error is
+ * reported with the file path.
+ */
+export interface CaseFiles<Case> {
+  idPrefix: string
+  directory?: string
+  read(file: unknown): { data: Case; scriptedJudgements?: unknown[] }
+}
+
+/**
+ * Data the console renders generically; a domain ships no UI code. Every key of `summaryFields`
+ * must be a key of `fieldLabels`.
+ *
+ * @example
+ * {
+ *   caseName: { singular: 'claim', plural: 'claims' },
+ *   fieldLabels: { 'claim.amountCents': 'Amount (cents)' },
+ *   summaryFields: ['claim.amountCents'],
+ * }
+ */
+export interface DomainPresentation {
+  caseName: { singular: string; plural: string }
+  /** Label per fact or case path, such as `order.customerId`. */
+  fieldLabels: Record<string, string>
+  /** Paths shown in a case's summary row, in order. */
+  summaryFields: string[]
+  /** The form for entering a new case. The console offers none when omitted. */
+  entryForm?: {
+    fields: {
+      path: string
+      label: string
+      type: 'text' | 'number' | 'date' | 'choice'
+      /** The options of a `choice` field. */
+      choices?: string[]
+      required?: boolean
+    }[]
+  }
+}
+
+/**
+ * One domain's complete contribution to the rule core: the single source of its metadata. Write
+ * it as `export default defineDomain({ ... })` in the domain's `src/index.ts`. Run
+ * `validateDomain` to check it; every error names the contract type, the rule id and the valid
+ * values.
+ *
+ * Fields by extension point (see `extensionPoints`): `rulePack` and `vocabulary` (rule pack,
+ * roles), `caseSchema`, `cases` and `factsOf` (cases, facts), `agents`, `evaluators`, `tools`
+ * and `presentation`.
+ */
+export interface DomainDefinition<Case = unknown> {
+  /** Kebab-case; equals the domain's folder name. The package is `@durable-jev/domain-<id>`. */
+  id: string
+  version: string
+  name: string
+  description: string
+  /** Absolute path of the folder holding the policy, rule pack and cases. */
+  materialsDirectory: string
+  rulePack?: RulePackFiles
+  vocabulary: DomainVocabulary
+  /** Structural, so a zod schema satisfies it. `parse` throws on invalid case data. */
+  caseSchema: { parse(input: unknown): Case }
+  cases: CaseFiles<Case>
+  /** Builds what rules can read about a case. Must not touch the database or the clock. */
+  factsOf(data: Case, context: { materialsDirectory: string }): CaseFacts
+  agents: AgentDeclaration[]
+  evaluators: EvaluatorDefinition[]
+  tools: ToolDefinition[]
+  presentation: DomainPresentation
+}
+
+/**
+ * Declares a domain. A typed identity function: it returns its argument unchanged and exists so
+ * TypeScript checks the whole definition against {@link DomainDefinition}, inferring `Case` from
+ * `caseSchema`.
+ *
+ * @example
+ * export default defineDomain({ id: 'insurance', ...rest })
+ */
+export function defineDomain<Case>(definition: DomainDefinition<Case>): DomainDefinition<Case> {
+  return definition
+}

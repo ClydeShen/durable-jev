@@ -21,6 +21,7 @@
     "typecheck": "tsc -b && tsc -p tsconfig.typecheck.json && tsc -p apps/web/tsconfig.json",
     "knip": "knip",
     "architecture": "node scripts/architecture-graph.mjs",
+    "domain-contract:api": "node scripts/domain-contract-api.mjs",
     "boundaries": "depcruise packages/*/src apps/*/src tools/*/src eval/runner/src --config .dependency-cruiser.cjs",
     "duplication": "jscpd --config .jscpd.json",
     "workspace-lint": "sherif",
@@ -38,7 +39,7 @@
     "faults": "node eval/runner/dist/faults-main.js",
     "docs:check": "node scripts/check-docs.mjs",
     "manifest": "node scripts/manifest.mjs",
-    "check": "pnpm lint && pnpm workspace-lint && pnpm typecheck && pnpm boundaries && node scripts/architecture-graph.mjs --check && node scripts/materials-lock.mjs --check && pnpm docs:check && pnpm knip && pnpm duplication && pnpm test",
+    "check": "pnpm lint && pnpm workspace-lint && pnpm typecheck && node scripts/domain-contract-api.mjs --check && pnpm boundaries && node scripts/architecture-graph.mjs --check && node scripts/materials-lock.mjs --check && pnpm docs:check && pnpm knip && pnpm duplication && pnpm test",
     "author": "node tools/rule-authoring/dist/main.js",
     "materials:lock": "node scripts/materials-lock.mjs"
   },
