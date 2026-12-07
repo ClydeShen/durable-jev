@@ -1,4 +1,4 @@
-export type SemanticProvider = 'jev' | 'structured-output' | 'scripted'
+export type JudgeId = 'jev' | 'structured-output' | 'scripted'
 
 interface QuestionIdentity {
   questionId: string
@@ -15,11 +15,11 @@ export interface NoulQuestion extends QuestionIdentity {
   kind: 'noul'
 }
 
-export type SemanticQuestion = ChoiceQuestion | NoulQuestion
+export type JudgeQuestion = ChoiceQuestion | NoulQuestion
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue }
 
-export type SemanticState = { [key: string]: JsonValue }
+export type JudgeState = { [key: string]: JsonValue }
 
 interface ChoiceJudgement {
   kind: 'choice'
@@ -33,46 +33,43 @@ interface NoulJudgement {
   probability: number
 }
 
-export type SemanticJudgement = ChoiceJudgement | NoulJudgement
+export type Judgement = ChoiceJudgement | NoulJudgement
 
 interface TokenUsage {
   inputTokens: number | null
   outputTokens: number | null
 }
 
-export interface SemanticAnswer {
+export interface JudgeAnswer {
   questionId: string
   promptVersion: string
-  provider: SemanticProvider
+  provider: JudgeId
   modelId: string
   inputHash: string
-  judgement: SemanticJudgement
+  judgement: Judgement
   raw: unknown
   usage: TokenUsage | 'unknown'
   durationMs: number
 }
 
-export interface SemanticJudge {
-  readonly provider: SemanticProvider
-  ask(question: SemanticQuestion, state: SemanticState): Promise<SemanticAnswer>
+export interface Judge {
+  readonly provider: JudgeId
+  ask(question: JudgeQuestion, state: JudgeState): Promise<JudgeAnswer>
 }
 
-export class SemanticJudgeError extends Error {
+export class JudgeError extends Error {
   constructor(
-    readonly provider: SemanticProvider,
+    readonly provider: JudgeId,
     readonly questionId: string,
     message: string,
     options?: ErrorOptions,
   ) {
     super(`${provider} could not answer ${questionId}: ${message}`, options)
-    this.name = 'SemanticJudgeError'
+    this.name = 'JudgeError'
   }
 }
 
-export function assertLiveModelMode(
-  provider: SemanticProvider,
-  env: NodeJS.ProcessEnv = process.env,
-): void {
+export function assertLiveModelMode(provider: JudgeId, env: NodeJS.ProcessEnv = process.env): void {
   if (env.MODEL_MODE !== 'live') {
     throw new Error(
       `${provider} calls a real model; set MODEL_MODE=live to allow it (current: ${env.MODEL_MODE || 'scripted'})`,

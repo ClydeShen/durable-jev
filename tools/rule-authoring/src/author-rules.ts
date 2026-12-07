@@ -1,3 +1,4 @@
+import { fromMaterialRule } from '@durable-jev/agent-core'
 import {
   type PolicyParameters,
   type RuleConstraints,
@@ -104,7 +105,7 @@ function check(
   request: AuthoringRequest,
 ): { rules: RuleDefinition[]; issues: string[] } {
   const entries = Array.isArray(submitted) ? submitted : []
-  const parsed = entries.map((entry) => ruleDefinitionSchema.safeParse(entry))
+  const parsed = entries.map((entry) => ruleDefinitionSchema.safeParse(fromMaterialRule(entry)))
   const rules = parsed.flatMap((result) => (result.success ? [result.data] : []))
   const schemaIssues = parsed.flatMap((result, index) =>
     result.success

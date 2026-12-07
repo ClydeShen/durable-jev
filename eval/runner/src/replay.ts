@@ -12,7 +12,7 @@ import {
   RerouteDesk,
   rerouterModel,
 } from '@durable-jev/logistics'
-import { ScriptedJudge, type SemanticJudge } from '@durable-jev/model-providers'
+import { type Judge, ScriptedJudge } from '@durable-jev/model-providers'
 
 interface StepResult {
   label: string
@@ -118,7 +118,7 @@ class CaseReplayer {
   constructor(
     private readonly caseFile: CaseFile,
     materialsDirectory: string,
-    liveJudge?: SemanticJudge,
+    liveJudge?: Judge,
   ) {
     this.shipment = caseFile.shipment
     this.agents = createLocalLogisticsAgents({
@@ -252,7 +252,7 @@ class CaseReplayer {
 export async function replayCase(
   caseFile: CaseFile,
   materialsDirectory: string,
-  liveJudge?: SemanticJudge,
+  liveJudge?: Judge,
 ): Promise<CaseReplay> {
   const replayer = new CaseReplayer(caseFile, materialsDirectory, liveJudge)
   await replayer.start()

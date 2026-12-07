@@ -13,7 +13,7 @@ function rule(ruleId: string, overrides: Partial<RuleDefinition>): RuleDefinitio
     owner: 'transport-planning',
     scope: 'leg',
     dependsOn: [],
-    evaluator: { kind: 'code', ref: ruleId },
+    evaluation: { kind: 'code', ref: ruleId },
     unknownPolicy: 'block',
     inputPaths: [],
     parameters: [],
@@ -38,7 +38,7 @@ const ruleSet: RuleSet = {
       invalidationTriggers: ['route'],
     }),
     rule('R16', {
-      evaluator: { kind: 'semantic', ref: 'R16' },
+      evaluation: { kind: 'judgement', ref: 'R16' },
       inputPaths: ['vehicleId'],
       invalidationTriggers: ['route'],
     }),
@@ -52,7 +52,7 @@ const ruleSet: RuleSet = {
       scope: 'order',
       owner: 'cargo-assurance',
       dependsOn: ['R05'],
-      evaluator: { kind: 'humanGate', ref: 'R13' },
+      evaluation: { kind: 'humanGate', ref: 'R13' },
       humanGate: {
         taskType: 'APPROVAL',
         steps: [{ requiredRole: 'complianceReviewer' }],
@@ -66,14 +66,14 @@ const ruleSet: RuleSet = {
     rule('R30', {
       scope: 'order',
       dependsOn: ['R05', 'R16'],
-      evaluator: { kind: 'combinator', ref: 'R30' },
+      evaluation: { kind: 'combinator', ref: 'R30' },
       combiner: allOf('leg', and(ref('R05'), ref('R16'))),
     }),
     rule('R40', {
       scope: 'order',
       owner: 'order-coordination',
       dependsOn: ['R02', 'R13', 'R30', 'R31'],
-      evaluator: { kind: 'combinator', ref: 'R40' },
+      evaluation: { kind: 'combinator', ref: 'R40' },
       combiner: and(allOf('cargoItem', ref('R02')), ref('R13'), ref('R30'), ref('R31')),
     }),
   ],

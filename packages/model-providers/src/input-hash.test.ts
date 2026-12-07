@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { documentMatchQuestion } from './fixtures.js'
-import { semanticInputHash } from './input-hash.js'
+import { judgeInputHash } from './input-hash.js'
 
-describe('semanticInputHash', () => {
+describe('judgeInputHash', () => {
   it('ignores key order and changes with the state', () => {
-    const hash = semanticInputHash(documentMatchQuestion, { a: 1, b: { c: 2, d: 3 } })
-    expect(semanticInputHash(documentMatchQuestion, { b: { d: 3, c: 2 }, a: 1 })).toBe(hash)
-    expect(semanticInputHash(documentMatchQuestion, { a: 1, b: { c: 2, d: 4 } })).not.toBe(hash)
+    const hash = judgeInputHash(documentMatchQuestion, { a: 1, b: { c: 2, d: 3 } })
+    expect(judgeInputHash(documentMatchQuestion, { b: { d: 3, c: 2 }, a: 1 })).toBe(hash)
+    expect(judgeInputHash(documentMatchQuestion, { a: 1, b: { c: 2, d: 4 } })).not.toBe(hash)
   })
 })

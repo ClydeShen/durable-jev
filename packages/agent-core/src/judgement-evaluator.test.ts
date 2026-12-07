@@ -1,12 +1,7 @@
-import {
-  JevJudge,
-  ScriptedJudge,
-  type SemanticJudge,
-  type SemanticJudgement,
-} from '@durable-jev/model-providers'
+import { JevJudge, type Judge, type Judgement, ScriptedJudge } from '@durable-jev/model-providers'
 import { type CaseFacts, evaluateRuleGraph, type RuleDefinition } from '@durable-jev/rule-engine'
 import { describe, expect, it } from 'vitest'
-import { semanticEvaluator } from './semantic-evaluator.js'
+import { judgementEvaluator } from './judgement-evaluator.js'
 
 const inspection: RuleDefinition = {
   ruleId: 'R18',
@@ -15,8 +10,8 @@ const inspection: RuleDefinition = {
   owner: 'cargo-assurance',
   scope: 'cargoItem',
   dependsOn: [],
-  evaluator: { kind: 'semantic', ref: 'R18' },
-  semantic: {
+  evaluation: { kind: 'judgement', ref: 'R18' },
+  judgement: {
     promptVersion: 'r18-v1',
     question: {
       kind: 'choice',
@@ -47,7 +42,7 @@ const facts: CaseFacts = {
   },
 }
 
-async function evaluateWith(rule: RuleDefinition, judge: SemanticJudge) {
+async function evaluateWith(rule: RuleDefinition, judge: Judge) {
   const graph = await evaluateRuleGraph(
     {
       ruleSetVersion: 'provider-contract',
@@ -56,7 +51,7 @@ async function evaluateWith(rule: RuleDefinition, judge: SemanticJudge) {
       rules: [rule],
     },
     facts,
-    { parameters: {}, evaluators: new Map([[rule.ruleId, semanticEvaluator(judge)]]) },
+    { parameters: {}, evaluators: new Map([[rule.ruleId, judgementEvaluator(judge)]]) },
   )
   return graph.outcomes.map(({ status, observedValue }) => ({ status, observedValue }))
 }
@@ -64,7 +59,7 @@ async function evaluateWith(rule: RuleDefinition, judge: SemanticJudge) {
 describe('provider substitution through the same rule graph (offline)', () => {
   const cases: {
     name: string
-    judgement: SemanticJudgement
+    judgement: Judgement
     mode: 'choice' | 'noul' | 'distribution'
     status: string
     observed: string | number | string[]
@@ -111,7 +106,7 @@ describe('provider substitution through the same rule graph (offline)', () => {
     async ({ mode, judgement, status, observed }) => {
       const rule: RuleDefinition = {
         ...inspection,
-        semantic: {
+        judgement: {
           promptVersion: 'provider-contract',
           state: { note: 'item.inspectionNote' },
           question:
@@ -185,7 +180,7 @@ describe('provider substitution through the same rule graph (offline)', () => {
   it('refuses an out-of-range probability from a provider rather than passing the gate', async () => {
     const rule: RuleDefinition = {
       ...inspection,
-      semantic: {
+      judgement: {
         promptVersion: 'invalid-output',
         question: { kind: 'noul', text: 'The packaging is intact.' },
         state: {},
@@ -207,7 +202,7 @@ describe('provider substitution through the same rule graph (offline)', () => {
     expect(await evaluateWith(rule, judge)).toMatchObject([{ status: 'ERROR' }])
   })
 
-  it.each<SemanticJudgement>([
+  it.each<Judgement>([
     { kind: 'choice', choice: 'invented_label' },
     { kind: 'choice', choice: 'no_risk', confidence: 2 },
     { kind: 'choice', choice: 'no_risk', probabilities: { no_risk: -0.1 } },
@@ -223,12 +218,12 @@ describe('provider substitution through the same rule graph (offline)', () => {
   )
 })
 
-describe('semanticEvaluator', () => {
+describe('judgementEvaluator', () => {
   it('keeps the observed signal apart from the gate status', async () => {
     const judge = new ScriptedJudge([
       { questionId: 'R18', judgement: { kind: 'choice', choice: 'damaged_packaging' } },
     ])
-    const evaluation = await semanticEvaluator(judge)({
+    const evaluation = await judgementEvaluator(judge)({
       rule: inspection,
       scope: { kind: 'cargoItem', cargoItemId: 'ITEM-1' },
       facts,
@@ -242,13 +237,13 @@ describe('semanticEvaluator', () => {
   })
 })
 
-describe('semanticEvaluator as a classifier', () => {
+describe('judgementEvaluator as a classifier', () => {
   it('selects every label at or above the threshold, most likely first', async () => {
     const classifier: RuleDefinition = {
       ...inspection,
       ruleId: 'R42',
-      evaluator: { kind: 'semantic', ref: 'R42' },
-      semantic: {
+      evaluation: { kind: 'judgement', ref: 'R42' },
+      judgement: {
         promptVersion: 'r42-v1',
         question: {
           kind: 'choice',
@@ -269,7 +264,7 @@ describe('semanticEvaluator as a classifier', () => {
         },
       },
     ])
-    const evaluation = await semanticEvaluator(judge)({
+    const evaluation = await judgementEvaluator(judge)({
       rule: classifier,
       scope: { kind: 'cargoItem', cargoItemId: 'ITEM-1' },
       facts,

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { type RulePack, semanticEvaluator } from '@durable-jev/agent-core'
-import type { ScriptedJudgement, SemanticJudge } from '@durable-jev/model-providers'
+import { judgementEvaluator, type RulePack } from '@durable-jev/agent-core'
+import type { Judge, ScriptedJudgement } from '@durable-jev/model-providers'
 import { RuleIndex, type SelectionProfile } from '@durable-jev/rule-engine'
 
 interface ScreeningItem {
@@ -45,7 +45,7 @@ export function scriptedAnswers(
 export async function screenSample(
   sample: ScreeningSample,
   rulePack: RulePack,
-  judge: SemanticJudge,
+  judge: Judge,
 ): Promise<ScreeningResult> {
   const { ruleSet, parameters } = rulePack
   const classifier = ruleSet.rules.find(
@@ -71,7 +71,7 @@ export async function screenSample(
       })),
     },
   }
-  const classify = semanticEvaluator(judge)
+  const classify = judgementEvaluator(judge)
   const evaluations = await Promise.all(
     cargoItems.map((item) =>
       classify({

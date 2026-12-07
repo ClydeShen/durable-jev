@@ -1,4 +1,4 @@
-import type { ChoiceQuestion, NoulQuestion, SemanticState } from './semantic-judge.js'
+import type { ChoiceQuestion, JudgeState, NoulQuestion } from './judge.js'
 
 export const packagingRiskQuestion: ChoiceQuestion = {
   kind: 'choice',
@@ -19,7 +19,7 @@ export const documentMatchQuestion: NoulQuestion = {
   text: 'The safety data sheet describes the same goods as the declared cargo',
 }
 
-export const inspectionState: SemanticState = {
+export const inspectionState: JudgeState = {
   inspectionNote: 'Outer carton crushed on one corner, condensation inside, ice packs intact.',
   declaredCargo: 'Vaccines, 2-8C, 40 vials',
   safetyDataSheetSummary: 'Lithium batteries, UN3480',

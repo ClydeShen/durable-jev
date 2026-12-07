@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { documentMatchQuestion, inspectionState, packagingRiskQuestion } from './fixtures.js'
 import { JevJudge, pinnedJevModel } from './jev-judge.js'
-import { SemanticJudgeError } from './semantic-judge.js'
+import { JudgeError } from './judge.js'
 
 function recordedFetch(status: number, body: unknown) {
   const requests: unknown[] = []
@@ -76,7 +76,7 @@ describe('JevJudge', () => {
     const { fetch, requests } = recordedFetch(429, { error: { message: 'rate limited' } })
     await expect(
       new JevJudge({ apiKey: 'recorded', fetch }).ask(documentMatchQuestion, inspectionState),
-    ).rejects.toBeInstanceOf(SemanticJudgeError)
+    ).rejects.toBeInstanceOf(JudgeError)
     expect(requests).toHaveLength(1)
   })
 })

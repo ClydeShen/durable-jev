@@ -1,10 +1,10 @@
 import { canonicalJson } from '@durable-jev/contracts'
 import { applyRevision } from '@durable-jev/logistics'
 import {
+  type JudgeAnswer,
+  type JudgeQuestion,
+  type JudgeState,
   ScriptedJudge,
-  type SemanticAnswer,
-  type SemanticQuestion,
-  type SemanticState,
 } from '@durable-jev/model-providers'
 import { caseFile, FaultLab } from './faults/lab.js'
 
@@ -36,16 +36,16 @@ export const probeCases = [
 ] as const
 
 export interface ProbeInput {
-  question: SemanticQuestion
-  state: SemanticState
-  scripted: SemanticAnswer
+  question: JudgeQuestion
+  state: JudgeState
+  scripted: JudgeAnswer
 }
 
 /** Capture an existing rule's exact input offline; replaying a live answer performs no network IO. */
 export async function observeJevProbe(
   spec: (typeof probeCases)[number],
   materialsDirectory: string,
-  supplied?: { input: ProbeInput; answer: SemanticAnswer },
+  supplied?: { input: ProbeInput; answer: JudgeAnswer },
 ) {
   const sample = caseFile(spec.caseId)
   const scripted = new ScriptedJudge(sample.scriptedJudgements)

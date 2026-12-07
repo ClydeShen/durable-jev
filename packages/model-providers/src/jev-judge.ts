@@ -4,16 +4,16 @@ import {
   type NoulResponse,
   TypeSafeClient,
 } from '@typesafe-ai/sdk'
-import { semanticInputHash } from './input-hash.js'
+import { judgeInputHash } from './input-hash.js'
 import {
   assertLiveModelMode,
-  type SemanticAnswer,
-  type SemanticJudge,
-  SemanticJudgeError,
-  type SemanticJudgement,
-  type SemanticQuestion,
-  type SemanticState,
-} from './semantic-judge.js'
+  type Judge,
+  type JudgeAnswer,
+  JudgeError,
+  type Judgement,
+  type JudgeQuestion,
+  type JudgeState,
+} from './judge.js'
 
 export const pinnedJevModel = 'jev-1.14.0'
 
@@ -28,13 +28,13 @@ type JevQuestion =
   | { type: 'choice'; instructions: string; criteria: Record<string, string> }
   | { type: 'noul'; instructions: string }
 
-function toJevQuestion(question: SemanticQuestion): JevQuestion {
+function toJevQuestion(question: JudgeQuestion): JevQuestion {
   return question.kind === 'choice'
     ? { type: 'choice', instructions: question.text, criteria: question.options }
     : { type: 'noul', instructions: question.text }
 }
 
-function toJudgement(response: ChoiceResponse | NoulResponse): SemanticJudgement {
+function toJudgement(response: ChoiceResponse | NoulResponse): Judgement {
   return response.type === 'choice'
     ? {
         kind: 'choice',
@@ -45,7 +45,7 @@ function toJudgement(response: ChoiceResponse | NoulResponse): SemanticJudgement
     : { kind: 'noul', probability: response.noul }
 }
 
-export class JevJudge implements SemanticJudge {
+export class JevJudge implements Judge {
   readonly provider = 'jev'
   readonly modelId: string
   private readonly client: TypeSafeClient
@@ -63,25 +63,25 @@ export class JevJudge implements SemanticJudge {
     })
   }
 
-  async ask(question: SemanticQuestion, state: SemanticState): Promise<SemanticAnswer> {
+  async ask(question: JudgeQuestion, state: JudgeState): Promise<JudgeAnswer> {
     const startedAt = performance.now()
     const result = await this.client
       .systemOne({ state, questions: { answer: toJevQuestion(question) } })
       .catch((error: unknown) => {
-        throw new SemanticJudgeError(this.provider, question.questionId, String(error), {
+        throw new JudgeError(this.provider, question.questionId, String(error), {
           cause: error,
         })
       })
     const raw = result.answers.answer
     if (raw.type !== question.kind) {
-      throw new SemanticJudgeError(this.provider, question.questionId, `got ${raw.type} answer`)
+      throw new JudgeError(this.provider, question.questionId, `got ${raw.type} answer`)
     }
     return {
       questionId: question.questionId,
       promptVersion: question.promptVersion,
       provider: this.provider,
       modelId: result.model,
-      inputHash: semanticInputHash(question, state),
+      inputHash: judgeInputHash(question, state),
       judgement: toJudgement(raw as ChoiceResponse | NoulResponse),
       raw,
       usage: { inputTokens: result.usage.input_tokens, outputTokens: result.usage.output_tokens },

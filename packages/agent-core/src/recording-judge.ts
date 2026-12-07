@@ -1,20 +1,15 @@
-import type {
-  SemanticAnswer,
-  SemanticJudge,
-  SemanticQuestion,
-  SemanticState,
-} from '@durable-jev/model-providers'
+import type { Judge, JudgeAnswer, JudgeQuestion, JudgeState } from '@durable-jev/model-providers'
 
-export class RecordingJudge implements SemanticJudge {
-  readonly answers: SemanticAnswer[] = []
+export class RecordingJudge implements Judge {
+  readonly answers: JudgeAnswer[] = []
 
-  constructor(private readonly inner: SemanticJudge) {}
+  constructor(private readonly inner: Judge) {}
 
-  get provider(): SemanticJudge['provider'] {
+  get provider(): Judge['provider'] {
     return this.inner.provider
   }
 
-  async ask(question: SemanticQuestion, state: SemanticState): Promise<SemanticAnswer> {
+  async ask(question: JudgeQuestion, state: JudgeState): Promise<JudgeAnswer> {
     const answer = await this.inner.ask(question, state)
     this.answers.push(answer)
     return answer

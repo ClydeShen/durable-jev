@@ -1,9 +1,9 @@
 import { documentMatchQuestion, inspectionState, packagingRiskQuestion } from './fixtures.js'
 import { JevJudge } from './jev-judge.js'
-import type { SemanticJudge } from './semantic-judge.js'
+import type { Judge } from './judge.js'
 import { StructuredOutputJudge } from './structured-output-judge.js'
 
-const judges: SemanticJudge[] = [new JevJudge(), new StructuredOutputJudge()]
+const judges: Judge[] = [new JevJudge(), new StructuredOutputJudge()]
 let failures = 0
 
 for (const question of [packagingRiskQuestion, documentMatchQuestion]) {

@@ -1,27 +1,27 @@
 import type { CheckStatus } from '@durable-jev/contracts'
 import {
-  type SemanticJudge,
-  SemanticJudgeError,
-  type SemanticJudgement,
-  type SemanticQuestion,
-  type SemanticState,
+  type Judge,
+  JudgeError,
+  type Judgement,
+  type JudgeQuestion,
+  type JudgeState,
 } from '@durable-jev/model-providers'
 import {
   feelContext,
+  type JudgementRule,
+  judgementState,
   type LeafEvaluator,
   type PolicyParameters,
-  type SemanticRule,
-  semanticState,
 } from '@durable-jev/rule-engine'
 
-function questionFor(ruleId: string, semantic: SemanticRule): SemanticQuestion {
+function questionFor(ruleId: string, judgement: JudgementRule): JudgeQuestion {
   const identity = {
     questionId: ruleId,
-    promptVersion: semantic.promptVersion,
-    text: semantic.question.text,
+    promptVersion: judgement.promptVersion,
+    text: judgement.question.text,
   }
-  return semantic.question.kind === 'choice'
-    ? { ...identity, kind: 'choice', options: semantic.question.options }
+  return judgement.question.kind === 'choice'
+    ? { ...identity, kind: 'choice', options: judgement.question.options }
     : { ...identity, kind: 'noul' }
 }
 
@@ -30,7 +30,7 @@ function threshold(value: number | string, parameters: PolicyParameters): number
 }
 
 /** Every label at or above the threshold, most likely first; the answer's choice at least. */
-function selectedChoices(judgement: SemanticJudgement, minimum: number): string[] {
+function selectedChoices(judgement: Judgement, minimum: number): string[] {
   if (judgement.kind !== 'choice') return []
   const likely = Object.entries(judgement.probabilities ?? {})
     .filter(([, probability]) => probability >= minimum)
@@ -40,8 +40,8 @@ function selectedChoices(judgement: SemanticJudgement, minimum: number): string[
 }
 
 function gateStatusOf(
-  passWhen: SemanticRule['passWhen'],
-  judgement: SemanticJudgement,
+  passWhen: JudgementRule['passWhen'],
+  judgement: Judgement,
   parameters: PolicyParameters,
 ): CheckStatus {
   if ('selectChoicesAtLeast' in passWhen) return judgement.kind === 'choice' ? 'PASS' : 'ERROR'
@@ -61,8 +61,8 @@ function gateStatusOf(
 }
 
 function observedValueOf(
-  passWhen: SemanticRule['passWhen'],
-  judgement: SemanticJudgement,
+  passWhen: JudgementRule['passWhen'],
+  judgement: Judgement,
   parameters: PolicyParameters,
 ): string | number | string[] {
   if ('selectChoicesAtLeast' in passWhen) {
@@ -75,7 +75,7 @@ function isProbability(value: number): boolean {
   return Number.isFinite(value) && value >= 0 && value <= 1
 }
 
-function validJudgement(question: SemanticQuestion, judgement: SemanticJudgement): boolean {
+function validJudgement(question: JudgeQuestion, judgement: Judgement): boolean {
   if (question.kind === 'noul' && judgement.kind === 'noul')
     return isProbability(judgement.probability)
   if (question.kind !== 'choice' || judgement.kind !== 'choice') return false
@@ -88,26 +88,26 @@ function validJudgement(question: SemanticQuestion, judgement: SemanticJudgement
   )
 }
 
-export function semanticEvaluator(judge: SemanticJudge): LeafEvaluator {
+export function judgementEvaluator(judge: Judge): LeafEvaluator {
   return async ({ rule, scope, facts, parameters }) => {
-    const semantic = rule.semantic
-    if (!semantic) throw new Error(`${rule.ruleId} has no semantic question`)
-    const state = semanticState(
-      semantic.state,
+    const judgement = rule.judgement
+    if (!judgement) throw new Error(`${rule.ruleId} has no semantic question`)
+    const state = judgementState(
+      judgement.state,
       feelContext(facts, scope, parameters),
-    ) as SemanticState
-    const question = questionFor(rule.ruleId, semantic)
+    ) as JudgeState
+    const question = questionFor(rule.ruleId, judgement)
     const answer = await judge.ask(question, state)
     if (!validJudgement(question, answer.judgement)) {
-      throw new SemanticJudgeError(
+      throw new JudgeError(
         judge.provider,
         question.questionId,
         'invalid judgement or unsupported label',
       )
     }
     return {
-      status: gateStatusOf(semantic.passWhen, answer.judgement, parameters),
-      observedValue: observedValueOf(semantic.passWhen, answer.judgement, parameters),
+      status: gateStatusOf(judgement.passWhen, answer.judgement, parameters),
+      observedValue: observedValueOf(judgement.passWhen, answer.judgement, parameters),
     }
   }
 }

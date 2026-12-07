@@ -51,12 +51,12 @@ export const humanTaskStatusSchema = z.enum([
   'SUPERSEDED',
 ])
 
-export const ruleEngineKindSchema = z.enum([
+export const evaluationKindSchema = z.enum([
   'expression',
   'code',
-  'decisionTable',
-  'semantic',
+  'lookupTable',
+  'judgement',
   'humanGate',
   'combinator',
 ])
-export type RuleEngineKind = z.infer<typeof ruleEngineKindSchema>
+export type EvaluationKind = z.infer<typeof evaluationKindSchema>

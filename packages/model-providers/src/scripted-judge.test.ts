@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { documentMatchQuestion, inspectionState, packagingRiskQuestion } from './fixtures.js'
-import { semanticInputHash } from './input-hash.js'
+import { judgeInputHash } from './input-hash.js'
+import { JudgeError } from './judge.js'
 import { ScriptedJudge } from './scripted-judge.js'
-import { SemanticJudgeError } from './semantic-judge.js'
 
 describe('ScriptedJudge', () => {
-  const exactHash = semanticInputHash(packagingRiskQuestion, inspectionState)
+  const exactHash = judgeInputHash(packagingRiskQuestion, inspectionState)
   const judge = new ScriptedJudge([
     {
       questionId: packagingRiskQuestion.questionId,
@@ -49,7 +49,7 @@ describe('ScriptedJudge', () => {
 
   it('fails instead of guessing when nothing is scripted', async () => {
     await expect(judge.ask(documentMatchQuestion, inspectionState)).rejects.toBeInstanceOf(
-      SemanticJudgeError,
+      JudgeError,
     )
   })
 })

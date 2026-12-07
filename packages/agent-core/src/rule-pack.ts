@@ -8,6 +8,7 @@ import {
   validateRuleSet,
 } from '@durable-jev/rule-engine'
 import { z } from 'zod'
+import { fromMaterialRule } from './material-rule.js'
 import {
   type PolicyClause,
   type PolicyDocument,
@@ -58,6 +59,7 @@ export function loadRulePack(
     {
       rootScope: constraints.rootScope,
       ...document,
+      ...(Array.isArray(document.rules) ? { rules: document.rules.map(fromMaterialRule) } : {}),
       ...(document.selection
         ? {
             selection: {

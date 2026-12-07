@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import type { AgentClient } from '@durable-jev/agent-core'
 import { A2aAgentClient, a2aRoutes, agentCard } from '@durable-jev/agent-transport'
 import { applyRevision, loadLogisticsRulePack } from '@durable-jev/logistics'
-import { SemanticJudgeError } from '@durable-jev/model-providers'
+import { JudgeError } from '@durable-jev/model-providers'
 import { validateRuleSet } from '@durable-jev/rule-engine'
 import express from 'express'
 import { actor, caseFile, FaultLab, materials } from './lab.js'
@@ -136,7 +136,7 @@ export const scenarios: FaultScenario[] = [
           provider: 'jev',
           modelId: 'jev-1.14.0',
           ask: async (question) => {
-            throw new SemanticJudgeError('jev', question.questionId, 'request timed out after 10s')
+            throw new JudgeError('jev', question.questionId, 'request timed out after 10s')
           },
         }),
       })

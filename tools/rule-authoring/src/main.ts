@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { loadRulePack } from '@durable-jev/agent-core'
+import { loadRulePack, toMaterialRule } from '@durable-jev/agent-core'
 import { logisticsRuleConstraints } from '@durable-jev/logistics'
 import { createModels, type JsonValue } from '@earendil-works/pi-ai'
 import {
@@ -146,10 +146,13 @@ function apply(proposalPath: string) {
   const updated = {
     ...ruleSet,
     rules: [
-      ...ruleSet.rules.map((rule) => proposed.get(rule.ruleId) ?? rule),
-      ...proposal.rules.filter(
-        (rule) => !ruleSet.rules.some((existing) => existing.ruleId === rule.ruleId),
-      ),
+      ...ruleSet.rules.map((rule) => {
+        const replacement = proposed.get(rule.ruleId)
+        return replacement ? toMaterialRule(replacement) : rule
+      }),
+      ...proposal.rules
+        .filter((rule) => !ruleSet.rules.some((existing) => existing.ruleId === rule.ruleId))
+        .map(toMaterialRule),
     ],
   }
   const previous = readFileSync(rulesPath, 'utf8')

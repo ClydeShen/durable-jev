@@ -22,7 +22,7 @@ import {
   logisticsAgentIdSchema,
   scriptedJudgementsOf,
 } from '@durable-jev/logistics'
-import { JevJudge, ScriptedJudge, type SemanticJudge } from '@durable-jev/model-providers'
+import { JevJudge, type Judge, ScriptedJudge } from '@durable-jev/model-providers'
 import { createService, HttpError } from '@durable-jev/service-kit'
 import express from 'express'
 import { watchAgents } from './agent-watch.js'
@@ -50,8 +50,7 @@ function agentEndpoints(setting: string | undefined): Map<AgentId, string> {
 
 const catalog = loadCaseCatalog(join(materials, 'cases'))
 const store = CaseStore.open(join(dataDirectory, 'order-coordination.sqlite'), shipmentSchema.parse)
-const liveJudge: SemanticJudge | undefined =
-  process.env.MODEL_MODE === 'live' ? new JevJudge() : undefined
+const liveJudge: Judge | undefined = process.env.MODEL_MODE === 'live' ? new JevJudge() : undefined
 const { runtime, rulePack, reference } = createLogisticsRuntime({
   agentId: 'order-coordination',
   materialsDirectory: materials,

@@ -24,9 +24,9 @@ const classifier: RuleDefinition = {
   owner: 'destination-compliance',
   scope: 'cargoItem',
   dependsOn: [],
-  evaluator: { kind: 'semantic', ref: 'R42' },
+  evaluation: { kind: 'judgement', ref: 'R42' },
   parameters: ['commodityInclusionThreshold'],
-  semantic: {
+  judgement: {
     promptVersion: 'v1',
     question: {
       kind: 'choice',
@@ -46,7 +46,7 @@ const permit: RuleDefinition = {
   scope: 'order',
   applicability: { destinations: ['NZ'], commodityGroups: ['pharmaceutical'] },
   dependsOn: ['R42'],
-  evaluator: { kind: 'expression', ref: 'DEST-NZ-PHARMA-1' },
+  evaluation: { kind: 'expression', ref: 'DEST-NZ-PHARMA-1' },
   expression: { passWhen: 'list contains(order.documents.kind, "importPermit")' },
 }
 
@@ -58,7 +58,7 @@ const handover: RuleDefinition = {
   scope: 'order',
   applicability: { customers: ['CUS-ACME'] },
   dependsOn: [],
-  evaluator: { kind: 'expression', ref: 'CUST-ACME-1' },
+  evaluation: { kind: 'expression', ref: 'CUST-ACME-1' },
   expression: { passWhen: 'order.handover = "dock"' },
 }
 
@@ -112,9 +112,9 @@ describe('rule selection', () => {
       owner: 'record-review',
       scope: 'entry',
       dependsOn: [],
-      evaluator: { kind: 'semantic', ref: 'CLASS-01' },
+      evaluation: { kind: 'judgement', ref: 'CLASS-01' },
       invalidationTriggers: [],
-      semantic: {
+      judgement: {
         promptVersion: '1',
         question: { kind: 'choice', text: 'Which band?', options: { high: 'High', low: 'Low' } },
         state: { note: 'entry.note' },

@@ -3,8 +3,8 @@ import {
   type CheckStatus,
   checkScopeSchema,
   checkStatusSchema,
+  type EvaluationKind,
   isPendingCheckStatus,
-  type RuleEngineKind,
   type RuleId,
   ruleIdSchema,
 } from '@durable-jev/contracts'
@@ -25,8 +25,8 @@ import {
   evaluateFeel,
   feelContext,
   feelInputs,
+  judgementState,
   type PolicyParameters,
-  semanticState,
   statusOfPredicate,
 } from './feel.js'
 import { ruleInputFingerprint } from './fingerprint.js'
@@ -74,7 +74,7 @@ export interface EvaluationEnvironment {
 
 export interface EvaluationOptions {
   previous?: readonly RuleOutcome[]
-  reusableKinds?: readonly RuleEngineKind[]
+  reusableKinds?: readonly EvaluationKind[]
   executes?(rule: RuleDefinition): boolean
   provided?: readonly RuleOutcome[]
 }
@@ -196,8 +196,8 @@ class GraphState implements ExpressionContext {
     if (feelSources.length > 0) {
       return feelInputs(feelSources, feelContext(this.facts, scope, this.parameters))
     }
-    if (rule.semantic) {
-      return semanticState(rule.semantic.state, feelContext(this.facts, scope, this.parameters))
+    if (rule.judgement) {
+      return judgementState(rule.judgement.state, feelContext(this.facts, scope, this.parameters))
     }
     return Object.fromEntries(rule.inputPaths.map((path) => [path, this.factOf(path, scope)]))
   }
@@ -271,10 +271,10 @@ function runLeaf(
   environment: EvaluationEnvironment,
   inputFingerprint: string,
 ): LeafEvaluation | Promise<LeafEvaluation> {
-  if (rule.evaluator.kind === 'expression') {
+  if (rule.evaluation.kind === 'expression') {
     return evaluateExpressionRule(rule, scope, state, environment.parameters)
   }
-  if (rule.evaluator.kind === 'decisionTable') {
+  if (rule.evaluation.kind === 'lookupTable') {
     if (!rule.mixing) throw new Error(`${rule.ruleId} has no mixing table`)
     return evaluateMixing(
       state.mixingMatrix,
@@ -282,8 +282,8 @@ function runLeaf(
       state.feel(rule.mixing.qualifications, scope),
     )
   }
-  const evaluator = environment.evaluators.get(rule.evaluator.ref)
-  if (!evaluator) throw new Error(`no evaluator ${rule.evaluator.ref}`)
+  const evaluator = environment.evaluators.get(rule.evaluation.ref)
+  if (!evaluator) throw new Error(`no evaluator ${rule.evaluation.ref}`)
   return evaluator({
     rule,
     scope,
@@ -393,11 +393,11 @@ function selectionOutcome(
       }
 }
 
-const defaultReusableKinds: readonly RuleEngineKind[] = [
+const defaultReusableKinds: readonly EvaluationKind[] = [
   'expression',
   'code',
-  'decisionTable',
-  'semantic',
+  'lookupTable',
+  'judgement',
 ]
 
 function reusableOutcome(
@@ -436,7 +436,7 @@ export async function evaluateRuleGraph(
           return selectionOutcome(rule, scope, selection, ruleSet.selection?.classifierRuleId)
         }
         const inputFingerprint = state.fingerprintOf(rule, scope)
-        const reused = reusableKinds.has(rule.evaluator.kind)
+        const reused = reusableKinds.has(rule.evaluation.kind)
           ? reusableOutcome(
               previous.get(outcomeKey({ ruleId: rule.ruleId, scope })),
               inputFingerprint,

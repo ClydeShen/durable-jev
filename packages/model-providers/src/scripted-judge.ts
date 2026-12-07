@@ -1,31 +1,31 @@
-import { semanticInputHash } from './input-hash.js'
+import { judgeInputHash } from './input-hash.js'
 import {
-  type SemanticAnswer,
-  type SemanticJudge,
-  SemanticJudgeError,
-  type SemanticJudgement,
-  type SemanticQuestion,
-  type SemanticState,
-} from './semantic-judge.js'
+  type Judge,
+  type JudgeAnswer,
+  JudgeError,
+  type Judgement,
+  type JudgeQuestion,
+  type JudgeState,
+} from './judge.js'
 
 export interface ScriptedJudgement {
   questionId: string
   inputHash?: string
   stateIncludes?: string
-  judgement: SemanticJudgement
+  judgement: Judgement
 }
 
-export class ScriptedJudge implements SemanticJudge {
+export class ScriptedJudge implements Judge {
   readonly provider = 'scripted'
   readonly modelId = 'scripted'
 
   constructor(private readonly script: readonly ScriptedJudgement[]) {}
 
-  async ask(question: SemanticQuestion, state: SemanticState): Promise<SemanticAnswer> {
-    const inputHash = semanticInputHash(question, state)
+  async ask(question: JudgeQuestion, state: JudgeState): Promise<JudgeAnswer> {
+    const inputHash = judgeInputHash(question, state)
     const entry = this.findEntry(question.questionId, inputHash, state)
     if (!entry) {
-      throw new SemanticJudgeError(this.provider, question.questionId, `no script for ${inputHash}`)
+      throw new JudgeError(this.provider, question.questionId, `no script for ${inputHash}`)
     }
     return {
       questionId: question.questionId,
@@ -43,7 +43,7 @@ export class ScriptedJudge implements SemanticJudge {
   private findEntry(
     questionId: string,
     inputHash: string,
-    state: SemanticState,
+    state: JudgeState,
   ): ScriptedJudgement | undefined {
     const forQuestion = this.script.filter((entry) => entry.questionId === questionId)
     const serializedState = JSON.stringify(state)

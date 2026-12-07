@@ -13,7 +13,7 @@ import {
   rerouterModel,
   scriptedJudgementsOf,
 } from '@durable-jev/logistics'
-import { JevJudge, ScriptedJudge, type SemanticJudge } from '@durable-jev/model-providers'
+import { JevJudge, type Judge, ScriptedJudge } from '@durable-jev/model-providers'
 import { createService } from '@durable-jev/service-kit'
 import { investigationRoutes } from './investigation-routes.js'
 
@@ -29,8 +29,7 @@ const store = CaseStore.open(
   shipmentSchema.parse,
   agentMigrations(agentId),
 )
-const liveJudge: SemanticJudge | undefined =
-  process.env.MODEL_MODE === 'live' ? new JevJudge() : undefined
+const liveJudge: Judge | undefined = process.env.MODEL_MODE === 'live' ? new JevJudge() : undefined
 const { runtime, rulePack, reference } = createLogisticsRuntime({
   agentId,
   materialsDirectory: materials,

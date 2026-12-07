@@ -7,7 +7,7 @@ import {
 } from '@earendil-works/pi-ai/providers/faux'
 import { describe, expect, it } from 'vitest'
 import { documentMatchQuestion, inspectionState, packagingRiskQuestion } from './fixtures.js'
-import { SemanticJudgeError } from './semantic-judge.js'
+import { JudgeError } from './judge.js'
 import { StructuredOutputJudge } from './structured-output-judge.js'
 
 function scriptedJudge(...responses: Parameters<typeof fauxAssistantMessage>[0][]) {
@@ -37,14 +37,14 @@ describe('StructuredOutputJudge', () => {
   it('rejects labels outside the question', async () => {
     const judge = scriptedJudge(fauxToolCall('submit_answer', { choice: 'probably_fine' }))
     await expect(judge.ask(packagingRiskQuestion, inspectionState)).rejects.toBeInstanceOf(
-      SemanticJudgeError,
+      JudgeError,
     )
   })
 
   it('rejects a reply without the answer tool call', async () => {
     const judge = scriptedJudge(fauxText('It looks damaged.'))
     await expect(judge.ask(packagingRiskQuestion, inspectionState)).rejects.toBeInstanceOf(
-      SemanticJudgeError,
+      JudgeError,
     )
   })
 })

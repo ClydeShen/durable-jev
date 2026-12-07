@@ -1,12 +1,12 @@
 import type {
   AgentId,
   BusinessCase,
+  EvaluationKind,
   HumanTask,
   HumanTaskTarget,
-  RuleEngineKind,
 } from '@durable-jev/contracts'
 import { type Decision, decideHumanTask, type HumanAction } from '@durable-jev/human-tasks'
-import type { SemanticJudge } from '@durable-jev/model-providers'
+import type { Judge } from '@durable-jev/model-providers'
 import {
   type CaseFacts,
   type EntityChange,
@@ -19,15 +19,15 @@ import {
 } from '@durable-jev/rule-engine'
 import type { CaseRecord, CaseStore } from './case-store.js'
 import { HumanGateSession } from './human-gate.js'
+import { judgementEvaluator } from './judgement-evaluator.js'
 import { RecordingJudge } from './recording-judge.js'
 import type { RulePack } from './rule-pack.js'
-import { semanticEvaluator } from './semantic-evaluator.js'
 
 export interface CaseRuntimeOptions<T extends BusinessCase> {
   agentId?: AgentId
   store: CaseStore<T>
   rulePack: RulePack
-  judgeFor(data: T): SemanticJudge
+  judgeFor(data: T): Judge
   codeEvaluators: ReadonlyMap<string, LeafEvaluator>
   factsOf(data: T): CaseFacts
   now(): string
@@ -46,11 +46,7 @@ class CaseNotFoundError extends Error {
   }
 }
 
-const pureKinds: ReadonlySet<RuleEngineKind> = new Set([
-  'expression',
-  'decisionTable',
-  'combinator',
-])
+const pureKinds: ReadonlySet<EvaluationKind> = new Set(['expression', 'lookupTable', 'combinator'])
 
 const chainIdOf = (task: HumanTask) => task.humanTaskId.slice(0, task.humanTaskId.lastIndexOf('#'))
 
@@ -109,7 +105,7 @@ export class CaseRuntime<T extends BusinessCase = BusinessCase> {
 
   /**
    * Evaluates the pure rules (expressions, tables, combinators) against a candidate data
-   * without storing anything. Semantic, human and code rules keep their current outcomes.
+   * without storing anything. Judgement, human and code rules keep their current outcomes.
    */
   async whatIf(input: T): Promise<RuleOutcome[]> {
     const candidate = this.options.store.parse(input)
@@ -122,7 +118,7 @@ export class CaseRuntime<T extends BusinessCase = BusinessCase> {
       rulePack.ruleSet,
       factsOf(candidate),
       { evaluators: new Map(), parameters: rulePack.parameters },
-      { provided: current, executes: (rule) => pureKinds.has(rule.evaluator.kind) },
+      { provided: current, executes: (rule) => pureKinds.has(rule.evaluation.kind) },
     )
     return graph.outcomes
   }
@@ -182,19 +178,19 @@ export class CaseRuntime<T extends BusinessCase = BusinessCase> {
   private evaluatorFor(
     rule: RuleDefinition,
     gates: HumanGateSession,
-    semantic: LeafEvaluator,
+    judgement: LeafEvaluator,
   ): LeafEvaluator | undefined {
-    if (rule.evaluator.kind === 'semantic') return semantic
-    if (rule.evaluator.kind === 'humanGate') return gates.evaluator
-    return this.options.codeEvaluators.get(rule.evaluator.ref)
+    if (rule.evaluation.kind === 'judgement') return judgement
+    if (rule.evaluation.kind === 'humanGate') return gates.evaluator
+    return this.options.codeEvaluators.get(rule.evaluation.ref)
   }
 
-  private evaluatorsFor(gates: HumanGateSession, judge: SemanticJudge): Map<string, LeafEvaluator> {
-    const semantic = semanticEvaluator(judge)
+  private evaluatorsFor(gates: HumanGateSession, judge: Judge): Map<string, LeafEvaluator> {
+    const judgement = judgementEvaluator(judge)
     return new Map(
       this.options.rulePack.ruleSet.rules.flatMap((rule) => {
-        const evaluator = this.evaluatorFor(rule, gates, semantic)
-        return evaluator ? [[rule.evaluator.ref, evaluator] as const] : []
+        const evaluator = this.evaluatorFor(rule, gates, judgement)
+        return evaluator ? [[rule.evaluation.ref, evaluator] as const] : []
       }),
     )
   }

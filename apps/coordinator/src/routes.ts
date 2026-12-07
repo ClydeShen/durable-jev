@@ -293,16 +293,16 @@ function ruleAndAgentRoutes(
         owner: rule.owner,
         scope: rule.scope,
         dependsOn: rule.dependsOn,
-        kind: rule.evaluator.kind,
+        kind: rule.evaluation.kind,
         extension: rule.applicability !== undefined,
         clause: rulePack.clauses.get(rule.ruleId),
         definition: {
           appliesWhen: rule.appliesWhen,
           applicability: rule.applicability,
           expression: rule.expression,
-          semantic: rule.semantic && {
-            question: rule.semantic.question,
-            passWhen: rule.semantic.passWhen,
+          judgement: rule.judgement && {
+            question: rule.judgement.question,
+            passWhen: rule.judgement.passWhen,
           },
           humanGate: rule.humanGate,
           combiner: rule.combiner,

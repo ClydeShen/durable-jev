@@ -1,11 +1,11 @@
-import type { AgentId, Role, RuleEngineKind } from '@durable-jev/contracts'
+import type { AgentId, EvaluationKind, Role } from '@durable-jev/contracts'
 import type { CaseStore } from './case-store.js'
 import type { RulePack } from './rule-pack.js'
 
 export interface AgentSummary {
   agentId: AgentId
   rulePackVersion: string
-  rulesByKind: Partial<Record<RuleEngineKind, number>>
+  rulesByKind: Partial<Record<EvaluationKind, number>>
   cases: number
   openTasksByRole: Partial<Record<Role, number>>
 }
@@ -21,7 +21,7 @@ export function agentSummary(agentId: AgentId, rulePack: RulePack, store: CaseSt
   return {
     agentId,
     rulePackVersion: `${rulePack.policyVersion}/${rulePack.ruleSet.ruleSetVersion}`,
-    rulesByKind: countBy(owned.map((rule) => rule.evaluator.kind)),
+    rulesByKind: countBy(owned.map((rule) => rule.evaluation.kind)),
     cases: store.cases().length,
     openTasksByRole: countBy(store.openTasks().map((task) => task.requiredRole)),
   }

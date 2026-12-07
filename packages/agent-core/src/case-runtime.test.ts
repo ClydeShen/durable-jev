@@ -19,7 +19,7 @@ function rule(ruleId: string, overrides: Partial<RuleDefinition>): RuleDefinitio
     owner: 'order-coordination',
     scope: 'order',
     dependsOn: [],
-    evaluator: { kind: 'expression', ref: ruleId },
+    evaluation: { kind: 'expression', ref: ruleId },
     unknownPolicy: 'block',
     inputPaths: [],
     parameters: [],
@@ -32,7 +32,7 @@ const rules: RuleDefinition[] = [
   rule('R01', { expression: { passWhen: 'count(cargoItems) > 0' } }),
   rule('R39', {
     dependsOn: ['R01'],
-    evaluator: { kind: 'humanGate', ref: 'R39' },
+    evaluation: { kind: 'humanGate', ref: 'R39' },
     humanGate: {
       taskType: 'OPERATION',
       steps: [{ requiredRole: 'warehouseOperator' }],
@@ -44,7 +44,7 @@ const rules: RuleDefinition[] = [
   }),
   rule('R40', {
     dependsOn: ['R01', 'R39'],
-    evaluator: { kind: 'combinator', ref: 'R40' },
+    evaluation: { kind: 'combinator', ref: 'R40' },
     combiner: {
       op: 'and',
       of: [

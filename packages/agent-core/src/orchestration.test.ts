@@ -24,7 +24,7 @@ function rule(
     owner,
     scope: 'order',
     dependsOn: [],
-    evaluator: { kind: 'expression', ref: ruleId },
+    evaluation: { kind: 'expression', ref: ruleId },
     unknownPolicy: 'block',
     inputPaths: [],
     parameters: [],
@@ -41,7 +41,7 @@ const ruleSet: RuleSet = {
     rule('R05', 'transport-planning', { expression: { passWhen: 'count(cargoItems) <= 2' } }),
     rule('R40', 'order-coordination', {
       dependsOn: ['R05'],
-      evaluator: { kind: 'combinator', ref: 'R40' },
+      evaluation: { kind: 'combinator', ref: 'R40' },
       combiner: { op: 'ref', ruleId: 'R05' },
     }),
   ],

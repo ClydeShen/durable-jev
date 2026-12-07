@@ -1,9 +1,9 @@
 import type {
   CargoCategory,
   CheckStatus,
+  EvaluationKind,
   OrderStatus,
   Role,
-  RuleEngineKind,
   Shipment,
 } from '@durable-jev/contracts'
 
@@ -55,11 +55,11 @@ export const orderStatusLabels: Record<OrderStatus, string> = {
   TECHNICAL_FAILURE: 'Technical failure',
 }
 
-export const kindLabels: Record<RuleEngineKind, string> = {
+export const kindLabels: Record<EvaluationKind, string> = {
   expression: 'Expression',
   code: 'Code',
-  decisionTable: 'Decision table',
-  semantic: 'Jev',
+  lookupTable: 'Lookup table',
+  judgement: 'Judgement',
   humanGate: 'Human',
   combinator: 'Combined',
 }
@@ -80,11 +80,11 @@ export function mostSevere(statuses: readonly CheckStatus[]): CheckStatus | unde
 }
 
 /** What a rule of each kind does, in words for the audience. */
-export const kindExplanations: Record<RuleEngineKind, string> = {
+export const kindExplanations: Record<EvaluationKind, string> = {
   expression: 'decided automatically by a formula',
   code: 'decided by a piece of code',
-  decisionTable: 'decided by looking up a decision table',
-  semantic: 'decided by Jev after reading the text',
+  lookupTable: 'decided by looking up a lookup table',
+  judgement: 'decided by Jev after reading the text',
   humanGate: 'needs a person to approve or act',
   combinator: "combines other rules' results",
 }

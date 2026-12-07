@@ -20,7 +20,7 @@ export function evaluateFeel(expression: string, context: Facts): unknown {
   return evaluate(expression, context).value
 }
 
-export function semanticState(
+export function judgementState(
   stateExpressions: Record<string, string>,
   context: Facts,
 ): Record<string, unknown> {

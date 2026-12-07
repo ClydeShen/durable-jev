@@ -8,16 +8,16 @@ import {
   validateToolArguments,
 } from '@earendil-works/pi-ai'
 import { nvidiaProvider } from '@earendil-works/pi-ai/providers/nvidia'
-import { semanticInputHash } from './input-hash.js'
+import { judgeInputHash } from './input-hash.js'
 import {
   assertLiveModelMode,
-  type SemanticAnswer,
-  type SemanticJudge,
-  SemanticJudgeError,
-  type SemanticJudgement,
-  type SemanticQuestion,
-  type SemanticState,
-} from './semantic-judge.js'
+  type Judge,
+  type JudgeAnswer,
+  JudgeError,
+  type Judgement,
+  type JudgeQuestion,
+  type JudgeState,
+} from './judge.js'
 
 const pinnedStructuredOutputModel = {
   provider: 'nvidia',
@@ -42,7 +42,7 @@ const systemPrompt = [
   `Always respond by calling ${answerToolName} exactly once.`,
 ].join('\n')
 
-function answerTool(question: SemanticQuestion): Tool {
+function answerTool(question: JudgeQuestion): Tool {
   const parameters =
     question.kind === 'choice'
       ? Type.Object(
@@ -67,7 +67,7 @@ function answerTool(question: SemanticQuestion): Tool {
   return { name: answerToolName, description: 'Submit the answer to the question', parameters }
 }
 
-function questionPrompt(question: SemanticQuestion, state: SemanticState): string {
+function questionPrompt(question: JudgeQuestion, state: JudgeState): string {
   const ask =
     question.kind === 'choice'
       ? [
@@ -88,7 +88,7 @@ function findAnswerCall(message: AssistantMessage): ToolCall | undefined {
   )
 }
 
-function toJudgement(question: SemanticQuestion, args: Record<string, unknown>): SemanticJudgement {
+function toJudgement(question: JudgeQuestion, args: Record<string, unknown>): Judgement {
   return question.kind === 'choice'
     ? { kind: 'choice', choice: String(args.choice) }
     : { kind: 'noul', probability: Number(args.probability) }
@@ -100,7 +100,7 @@ function nvidiaModels(): Models {
   return models
 }
 
-export class StructuredOutputJudge implements SemanticJudge {
+export class StructuredOutputJudge implements Judge {
   readonly provider = 'structured-output'
   readonly modelId: string
   private readonly models: Models
@@ -115,14 +115,10 @@ export class StructuredOutputJudge implements SemanticJudge {
     this.models = options.models ?? nvidiaModels()
   }
 
-  async ask(question: SemanticQuestion, state: SemanticState): Promise<SemanticAnswer> {
+  async ask(question: JudgeQuestion, state: JudgeState): Promise<JudgeAnswer> {
     const model = this.models.getModel(this.providerId, this.modelId)
     if (!model) {
-      throw new SemanticJudgeError(
-        this.provider,
-        question.questionId,
-        `unknown model ${this.modelId}`,
-      )
+      throw new JudgeError(this.provider, question.questionId, `unknown model ${this.modelId}`)
     }
     const tool = answerTool(question)
     const startedAt = performance.now()
@@ -146,7 +142,7 @@ export class StructuredOutputJudge implements SemanticJudge {
     )
     const durationMs = Math.round(performance.now() - startedAt)
     if (message.stopReason === 'error' || message.stopReason === 'aborted') {
-      throw new SemanticJudgeError(
+      throw new JudgeError(
         this.provider,
         question.questionId,
         message.errorMessage ?? message.stopReason,
@@ -154,7 +150,7 @@ export class StructuredOutputJudge implements SemanticJudge {
     }
     const call = findAnswerCall(message)
     if (!call) {
-      throw new SemanticJudgeError(this.provider, question.questionId, 'no answer tool call')
+      throw new JudgeError(this.provider, question.questionId, 'no answer tool call')
     }
     const args = this.validatedArguments(question, tool, call)
     return {
@@ -162,7 +158,7 @@ export class StructuredOutputJudge implements SemanticJudge {
       promptVersion: question.promptVersion,
       provider: this.provider,
       modelId: message.model,
-      inputHash: semanticInputHash(question, state),
+      inputHash: judgeInputHash(question, state),
       judgement: toJudgement(question, args),
       raw: call.arguments,
       usage: { inputTokens: message.usage.input, outputTokens: message.usage.output },
@@ -171,14 +167,14 @@ export class StructuredOutputJudge implements SemanticJudge {
   }
 
   private validatedArguments(
-    question: SemanticQuestion,
+    question: JudgeQuestion,
     tool: Tool,
     call: ToolCall,
   ): Record<string, unknown> {
     try {
       return validateToolArguments(tool, call)
     } catch (error) {
-      throw new SemanticJudgeError(this.provider, question.questionId, String(error), {
+      throw new JudgeError(this.provider, question.questionId, String(error), {
         cause: error,
       })
     }

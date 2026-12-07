@@ -16,7 +16,7 @@ type ValidationIssueCode =
   | 'MISSING_REFERENCE'
   | 'UNDECLARED_DEPENDENCY'
   | 'SCOPE_MISMATCH'
-  | 'EVALUATOR_SHAPE'
+  | 'EVALUATION_SHAPE'
   | 'UNKNOWN_EVALUATOR'
   | 'MISSING_PARAMETER'
   | 'UNDECLARED_PARAMETER'
@@ -146,23 +146,23 @@ function referenceIssues(
 }
 
 const configByKind = {
-  decisionTable: 'mixing',
+  lookupTable: 'mixing',
   combinator: 'combiner',
   humanGate: 'humanGate',
   expression: 'expression',
-  semantic: 'semantic',
+  judgement: 'judgement',
 } as const
 
-function evaluatorIssues(
+function evaluationIssues(
   rule: RuleDefinition,
   environment: ValidationEnvironment,
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = []
-  const { kind, ref } = rule.evaluator
+  const { kind, ref } = rule.evaluation
   for (const [configuredKind, field] of Object.entries(configByKind)) {
     if ((kind === configuredKind) !== Boolean(rule[field])) {
       issues.push({
-        code: 'EVALUATOR_SHAPE',
+        code: 'EVALUATION_SHAPE',
         ruleId: rule.ruleId,
         message: `${configuredKind} rules need ${field} and other rules must not have it`,
       })
@@ -170,7 +170,7 @@ function evaluatorIssues(
   }
   if (rule.humanGate?.taskType === 'OPERATION' && rule.humanGate.steps.length !== 1) {
     issues.push({
-      code: 'EVALUATOR_SHAPE',
+      code: 'EVALUATION_SHAPE',
       ruleId: rule.ruleId,
       message: 'an operation gate has exactly one step; only approvals form chains',
     })
@@ -214,21 +214,21 @@ function feelExpressionsOf(rule: RuleDefinition): string[] {
     rule.expression?.observe,
     rule.mixing?.categories,
     rule.mixing?.qualifications,
-    ...Object.values(rule.semantic?.state ?? {}),
+    ...Object.values(rule.judgement?.state ?? {}),
     ...expressionsOf(rule).flatMap(feelConditionsIn),
   ].filter((expression): expression is string => expression !== undefined)
 }
 
-type SemanticPassWhen = NonNullable<RuleDefinition['semantic']>['passWhen']
+type JudgementPassWhen = NonNullable<RuleDefinition['judgement']>['passWhen']
 
-function thresholdOf(passWhen: Exclude<SemanticPassWhen, { choiceIn: unknown }>): number | string {
+function thresholdOf(passWhen: Exclude<JudgementPassWhen, { choiceIn: unknown }>): number | string {
   if ('probabilityAtLeast' in passWhen) return passWhen.probabilityAtLeast
   if ('probabilityAtMost' in passWhen) return passWhen.probabilityAtMost
   return passWhen.selectChoicesAtLeast
 }
 
-function semanticThresholdParameter(rule: RuleDefinition): string[] {
-  const passWhen = rule.semantic?.passWhen
+function judgementThresholdParameter(rule: RuleDefinition): string[] {
+  const passWhen = rule.judgement?.passWhen
   if (!passWhen || 'choiceIn' in passWhen) return []
   const threshold = thresholdOf(passWhen)
   return typeof threshold === 'string' ? [threshold] : []
@@ -236,7 +236,7 @@ function semanticThresholdParameter(rule: RuleDefinition): string[] {
 
 function feelIssues(rule: RuleDefinition): ValidationIssue[] {
   const declared = new Set(rule.parameters)
-  const thresholdIssues = semanticThresholdParameter(rule)
+  const thresholdIssues = judgementThresholdParameter(rule)
     .filter((name) => !declared.has(name))
     .map((name) => ({
       code: 'UNDECLARED_PARAMETER' as const,
@@ -268,14 +268,14 @@ function feelIssues(rule: RuleDefinition): ValidationIssue[] {
   ]
 }
 
-function semanticIssues(rule: RuleDefinition): ValidationIssue[] {
-  const semantic = rule.semantic
-  if (!semantic || !('choiceIn' in semantic.passWhen)) return []
-  const labels = semantic.question.kind === 'choice' ? Object.keys(semantic.question.options) : []
-  return semantic.passWhen.choiceIn
+function judgementIssues(rule: RuleDefinition): ValidationIssue[] {
+  const judgement = rule.judgement
+  if (!judgement || !('choiceIn' in judgement.passWhen)) return []
+  const labels = judgement.question.kind === 'choice' ? Object.keys(judgement.question.options) : []
+  return judgement.passWhen.choiceIn
     .filter((label) => !labels.includes(label))
     .map((label) => ({
-      code: 'EVALUATOR_SHAPE',
+      code: 'EVALUATION_SHAPE',
       ruleId: rule.ruleId,
       message: `passWhen label ${label} is not an option of the question`,
     }))
@@ -328,11 +328,11 @@ function applicabilityIssues(
 function classifierLabels(ruleSet: RuleSet): string[] | undefined {
   const classifierId = ruleSet.selection?.classifierRuleId
   const classifier = ruleSet.rules.find((rule) => rule.ruleId === classifierId)
-  const semantic = classifier?.semantic
-  if (semantic?.question.kind !== 'choice' || !('selectChoicesAtLeast' in semantic.passWhen)) {
+  const judgement = classifier?.judgement
+  if (judgement?.question.kind !== 'choice' || !('selectChoicesAtLeast' in judgement.passWhen)) {
     return undefined
   }
-  return Object.keys(semantic.question.options)
+  return Object.keys(judgement.question.options)
 }
 
 function selectionIssues(ruleSet: RuleSet, constraints?: RuleConstraints): ValidationIssue[] {
@@ -488,10 +488,10 @@ export function validateRuleSet(
     ...ruleSet.rules.flatMap((rule) => [
       ...referenceIssues(rule, scopeOf, ruleSet.rootScope),
       ...domainIssues(rule, environment.constraints),
-      ...evaluatorIssues(rule, environment),
+      ...evaluationIssues(rule, environment),
       ...parameterIssues(rule, environment),
       ...feelIssues(rule),
-      ...semanticIssues(rule),
+      ...judgementIssues(rule),
       ...applicabilityIssues(rule, environment.constraints),
     ]),
     ...cycles,

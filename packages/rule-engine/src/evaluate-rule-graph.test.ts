@@ -20,7 +20,7 @@ function rule(ruleId: string, overrides: Partial<RuleDefinition>): RuleDefinitio
     owner: 'cargo-assurance',
     scope: 'cargoItem',
     dependsOn: [],
-    evaluator: { kind: 'code', ref: ruleId },
+    evaluation: { kind: 'code', ref: ruleId },
     unknownPolicy: 'block',
     inputPaths: [],
     parameters: [],
@@ -30,7 +30,7 @@ function rule(ruleId: string, overrides: Partial<RuleDefinition>): RuleDefinitio
 }
 
 const combinator = (ruleId: string, overrides: Partial<RuleDefinition>) =>
-  rule(ruleId, { evaluator: { kind: 'combinator', ref: ruleId }, ...overrides })
+  rule(ruleId, { evaluation: { kind: 'combinator', ref: ruleId }, ...overrides })
 
 const ruleSet: RuleSet = {
   ruleSetVersion: 'test',
@@ -48,7 +48,7 @@ const ruleSet: RuleSet = {
     rule('R02', {
       dependsOn: ['R01'],
       parameters: ['maxItemWeightGrams'],
-      evaluator: { kind: 'expression', ref: 'R02' },
+      evaluation: { kind: 'expression', ref: 'R02' },
       expression: {
         passWhen: 'item.weightGrams <= params.maxItemWeightGrams',
         observe: 'item.weightGrams',
@@ -59,7 +59,7 @@ const ruleSet: RuleSet = {
     rule('R13', {
       dependsOn: ['R04', 'R09'],
       appliesWhen: controlledBranch,
-      evaluator: { kind: 'humanGate', ref: 'R13' },
+      evaluation: { kind: 'humanGate', ref: 'R13' },
       humanGate: {
         taskType: 'APPROVAL',
         steps: [{ requiredRole: 'complianceReviewer' }],

@@ -32,7 +32,7 @@ const baseline = {
   owner: 'order-coordination',
   scope: 'order',
   dependsOn: [],
-  evaluator: { kind: 'expression', ref: 'PROBE-001' },
+  evaluation: { kind: 'expression', ref: 'PROBE-001' },
   expression: { passWhen: 'order.amount <= params.limit' },
   unknownPolicy: 'block',
   inputPaths: ['order.amount'],
@@ -78,7 +78,7 @@ const report = {
     inspect('New invalidation dimension', { invalidationTriggers: ['applicant'] }),
     inspect('New applicability dimension', { applicability: { riskLevels: ['high'] } }),
     inspect('New approval role', {
-      evaluator: { kind: 'humanGate', ref: 'PROBE-001' },
+      evaluation: { kind: 'humanGate', ref: 'PROBE-001' },
       expression: undefined,
       humanGate: {
         taskType: 'APPROVAL',

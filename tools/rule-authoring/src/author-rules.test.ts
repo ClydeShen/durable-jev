@@ -16,7 +16,7 @@ const existing: RuleDefinition = {
   owner: 'order-coordination',
   scope: 'order',
   dependsOn: [],
-  evaluator: { kind: 'expression', ref: 'R01' },
+  evaluation: { kind: 'expression', ref: 'R01' },
   expression: { passWhen: 'count(cargoItems) > 0' },
   unknownPolicy: 'block',
   inputPaths: [],
@@ -30,7 +30,7 @@ const weightRule = (passWhen: string): RuleDefinition => ({
   title: 'Weight within limit',
   scope: 'cargoItem',
   dependsOn: ['R01'],
-  evaluator: { kind: 'expression', ref: 'R02' },
+  evaluation: { kind: 'expression', ref: 'R02' },
   expression: { passWhen },
   parameters: ['maxItemWeightGrams'],
 })
@@ -93,6 +93,14 @@ describe('authorRules', () => {
     const result = await authorRules(input, scripted([changed], [{ ...changed, version: '2' }]))
     expect(result.accepted).toBe(true)
     expect(result.attempts[0]?.issues).toContain('changed rule R02 needs a new version')
+  })
+
+  it('accepts a recording in the materials format and returns contract-shaped rules', async () => {
+    const { evaluation, ...rest } = weightRule('item.weightGrams <= params.maxItemWeightGrams')
+    const recorded = { ...rest, evaluator: evaluation } as unknown as RuleDefinition
+    const result = await authorRules(request, scripted([recorded]), 1)
+    expect(result.accepted).toBe(true)
+    expect(result.rules[0]?.evaluation).toEqual({ kind: 'expression', ref: 'R02' })
   })
 
   it('retains request failures with unknown token usage instead of inventing zero cost', async () => {

@@ -11,7 +11,7 @@ function rule(ruleId: string, overrides: Partial<RuleDefinition> = {}): RuleDefi
     owner: 'cargo-assurance',
     scope: 'cargoItem',
     dependsOn: [],
-    evaluator: { kind: 'code', ref: ruleId },
+    evaluation: { kind: 'code', ref: ruleId },
     unknownPolicy: 'block',
     inputPaths: [],
     parameters: [],
@@ -38,13 +38,13 @@ const baseRules: RuleDefinition[] = [
   rule('R02', {
     dependsOn: ['R01'],
     parameters: ['maxItemWeightGrams'],
-    evaluator: { kind: 'expression', ref: 'R02' },
+    evaluation: { kind: 'expression', ref: 'R02' },
     expression: { passWhen: 'item.weightGrams <= params.maxItemWeightGrams' },
   }),
   rule('R03', {
     dependsOn: ['R01'],
-    evaluator: { kind: 'semantic', ref: 'R03' },
-    semantic: {
+    evaluation: { kind: 'judgement', ref: 'R03' },
+    judgement: {
       promptVersion: 'v1',
       question: { kind: 'noul', text: 'The description matches the declared category' },
       state: { description: 'item.description' },
@@ -53,7 +53,7 @@ const baseRules: RuleDefinition[] = [
   }),
   rule('R13', {
     dependsOn: ['R03'],
-    evaluator: { kind: 'humanGate', ref: 'R13' },
+    evaluation: { kind: 'humanGate', ref: 'R13' },
     humanGate: {
       taskType: 'APPROVAL',
       steps: [{ requiredRole: 'complianceReviewer' }, { requiredRole: 'qualityReviewer' }],
@@ -67,13 +67,13 @@ const baseRules: RuleDefinition[] = [
     scope: 'order',
     owner: 'order-coordination',
     dependsOn: ['R02', 'R13'],
-    evaluator: { kind: 'combinator', ref: 'R37' },
+    evaluation: { kind: 'combinator', ref: 'R37' },
     combiner: allOf('cargoItem', and(ref('R02'), ref('R13'))),
   }),
   rule('CUST-C07-001', {
     scope: 'order',
     owner: 'commercial-control',
-    evaluator: { kind: 'expression', ref: 'CUST-C07-001' },
+    evaluation: { kind: 'expression', ref: 'CUST-C07-001' },
     expression: { passWhen: 'order.handover = "dock"' },
     applicability: { customers: ['CUS-7'] },
   }),
@@ -125,7 +125,7 @@ describe('validateRuleSet', () => {
   it('does not infer domain selection requirements from a rule identifier', () => {
     const document = {
       ...ruleSet,
-      rules: [rule('POLICY-1', { scope: 'order', evaluator: { kind: 'code', ref: 'R01' } })],
+      rules: [rule('POLICY-1', { scope: 'order', evaluation: { kind: 'code', ref: 'R01' } })],
       mixingMatrix: [],
     }
     const generic = validateRuleSet(document, {
@@ -175,7 +175,7 @@ describe('validateRuleSet', () => {
     const undeclared = rule('R37', {
       scope: 'order',
       dependsOn: ['R02'],
-      evaluator: { kind: 'combinator', ref: 'R37' },
+      evaluation: { kind: 'combinator', ref: 'R37' },
       combiner: allOf('cargoItem', and(ref('R02'), ref('R13'))),
     })
     expect(codesOf(withRules(undeclared))).toEqual(['UNDECLARED_DEPENDENCY'])
@@ -185,7 +185,7 @@ describe('validateRuleSet', () => {
     const direct = rule('R37', {
       scope: 'order',
       dependsOn: ['R02'],
-      evaluator: { kind: 'combinator', ref: 'R37' },
+      evaluation: { kind: 'combinator', ref: 'R37' },
       combiner: ref('R02'),
     })
     expect(codesOf(withRules(direct))).toEqual(['SCOPE_MISMATCH'])
@@ -201,13 +201,13 @@ describe('validateRuleSet', () => {
     expect(
       codesOf(
         withRules(
-          rule('R13', { dependsOn: ['R03'], evaluator: { kind: 'humanGate', ref: 'R13' } }),
+          rule('R13', { dependsOn: ['R03'], evaluation: { kind: 'humanGate', ref: 'R13' } }),
         ),
       ),
-    ).toEqual(['EVALUATOR_SHAPE'])
+    ).toEqual(['EVALUATION_SHAPE'])
     expect(
       codesOf(
-        withRules(rule('R01', { scope: 'order', evaluator: { kind: 'code', ref: 'R01-v2' } })),
+        withRules(rule('R01', { scope: 'order', evaluation: { kind: 'code', ref: 'R01-v2' } })),
       ),
     ).toEqual(['UNKNOWN_EVALUATOR'])
   })
@@ -216,23 +216,23 @@ describe('validateRuleSet', () => {
     const broken = rule('R02', {
       dependsOn: ['R01'],
       parameters: ['maxItemWeightGrams'],
-      evaluator: { kind: 'expression', ref: 'R02' },
+      evaluation: { kind: 'expression', ref: 'R02' },
       expression: { passWhen: 'item.weightGrams <= ' },
     })
     expect(codesOf(withRules(broken))).toEqual(['EXPRESSION_SYNTAX'])
     const undeclared = rule('R02', {
       dependsOn: ['R01'],
-      evaluator: { kind: 'expression', ref: 'R02' },
+      evaluation: { kind: 'expression', ref: 'R02' },
       expression: { passWhen: 'item.weightGrams <= params.maxItemWeightGrams' },
     })
     expect(codesOf(withRules(undeclared))).toEqual(['UNDECLARED_PARAMETER'])
   })
 
-  it('requires semantic pass labels to be options of the question', () => {
+  it('requires judgement pass labels to be options of the question', () => {
     const mislabelled = rule('R03', {
       dependsOn: ['R01'],
-      evaluator: { kind: 'semantic', ref: 'R03' },
-      semantic: {
+      evaluation: { kind: 'judgement', ref: 'R03' },
+      judgement: {
         promptVersion: 'v1',
         question: {
           kind: 'choice',
@@ -243,13 +243,13 @@ describe('validateRuleSet', () => {
         passWhen: { choiceIn: ['none'] },
       },
     })
-    expect(codesOf(withRules(mislabelled))).toEqual(['EVALUATOR_SHAPE'])
+    expect(codesOf(withRules(mislabelled))).toEqual(['EVALUATION_SHAPE'])
   })
 
   it('requires extension rules to declare applicability', () => {
     const unselectable = rule('CUST-C07-001', {
       scope: 'order',
-      evaluator: { kind: 'expression', ref: 'CUST-C07-001' },
+      evaluation: { kind: 'expression', ref: 'CUST-C07-001' },
       expression: { passWhen: 'order.handover = "dock"' },
     })
     expect(codesOf(withRules(unselectable))).toEqual(['MISSING_APPLICABILITY'])
@@ -258,7 +258,7 @@ describe('validateRuleSet', () => {
   it('limits approval chains to three roles', () => {
     const fourSteps = rule('R13', {
       dependsOn: ['R03'],
-      evaluator: { kind: 'humanGate', ref: 'R13' },
+      evaluation: { kind: 'humanGate', ref: 'R13' },
       humanGate: {
         taskType: 'APPROVAL',
         steps: [

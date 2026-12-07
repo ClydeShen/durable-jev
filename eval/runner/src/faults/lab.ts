@@ -14,7 +14,7 @@ import {
   type RerouteDeskOptions,
   scriptedRerouter,
 } from '@durable-jev/logistics'
-import { ScriptedJudge, type SemanticJudge } from '@durable-jev/model-providers'
+import { type Judge, ScriptedJudge } from '@durable-jev/model-providers'
 
 const repositoryRoot = fileURLToPath(new URL('../../../../', import.meta.url))
 export const materials = join(repositoryRoot, 'eval/materials')
@@ -31,7 +31,7 @@ export const actor = (id: string, role: Role) => ({ id, role })
 export interface LabOptions {
   dataDirectory?: string
   materialsDirectory?: string
-  judgeFor?(shipment: Shipment): SemanticJudge
+  judgeFor?(shipment: Shipment): Judge
 }
 
 /** The five agents of one demo case, in process, with a controllable clock. */

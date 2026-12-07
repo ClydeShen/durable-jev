@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import { semanticEvaluator } from '@durable-jev/agent-core'
+import { judgementEvaluator } from '@durable-jev/agent-core'
 import { ScriptedJudge } from '@durable-jev/model-providers'
 import { evaluateRuleGraph, type LeafEvaluator } from '@durable-jev/rule-engine'
 import { describe, expect, it } from 'vitest'
@@ -15,15 +15,15 @@ describe('LOG-001 materials', () => {
     const pack = loadLogisticsRulePack(materials)
     const caseFile = loadCaseFile(`${materials}cases/LOG-001.json`)
     const facts = buildCaseFacts(caseFile.shipment, loadReferenceData(`${materials}mock-data`))
-    const semantic = semanticEvaluator(new ScriptedJudge(caseFile.scriptedJudgements))
+    const judgement = judgementEvaluator(new ScriptedJudge(caseFile.scriptedJudgements))
     const stub =
       (status: 'PASS' | 'WAITING_HUMAN'): LeafEvaluator =>
       () => ({ status })
     const evaluators = new Map(
       pack.ruleSet.rules.map((rule): [string, LeafEvaluator] => [
-        rule.evaluator.ref,
-        rule.evaluator.kind === 'semantic'
-          ? semantic
+        rule.evaluation.ref,
+        rule.evaluation.kind === 'judgement'
+          ? judgement
           : stub(rule.ruleId === 'R39' ? 'WAITING_HUMAN' : 'PASS'),
       ]),
     )

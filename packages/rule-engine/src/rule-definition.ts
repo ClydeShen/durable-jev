@@ -1,7 +1,7 @@
 import {
   agentIdSchema,
+  evaluationKindSchema,
   roleSchema,
-  ruleEngineKindSchema,
   ruleIdSchema,
 } from '@durable-jev/contracts'
 import { z } from 'zod'
@@ -38,7 +38,7 @@ const mixingTableSchema = z.object({
   qualifications: z.string().min(1),
 })
 
-const semanticRuleSchema = z.object({
+const judgementRuleSchema = z.object({
   promptVersion: z.string().min(1),
   question: z.discriminatedUnion('kind', [
     z.object({
@@ -57,7 +57,7 @@ const semanticRuleSchema = z.object({
     z.object({ selectChoicesAtLeast: probabilityThresholdSchema }),
   ]),
 })
-export type SemanticRule = z.infer<typeof semanticRuleSchema>
+export type JudgementRule = z.infer<typeof judgementRuleSchema>
 
 /** Index keys of an extension rule: it is selected only when every declared dimension matches. */
 const applicabilitySchema = z.record(z.string().min(1), z.array(z.string().min(1)).min(1))
@@ -70,11 +70,11 @@ export const ruleDefinitionSchema = z.object({
   applicability: applicabilitySchema.optional(),
   appliesWhen: expressionSchema.optional(),
   dependsOn: z.array(ruleIdSchema),
-  evaluator: z.object({ kind: ruleEngineKindSchema, ref: z.string().min(1) }),
+  evaluation: z.object({ kind: evaluationKindSchema, ref: z.string().min(1) }),
   combiner: expressionSchema.optional(),
   expression: expressionRuleSchema.optional(),
   mixing: mixingTableSchema.optional(),
-  semantic: semanticRuleSchema.optional(),
+  judgement: judgementRuleSchema.optional(),
   unknownPolicy: z.enum(['block', 'escalateToHuman']),
   inputPaths: z.array(z.string().min(1)),
   parameters: z.array(z.string().min(1)),

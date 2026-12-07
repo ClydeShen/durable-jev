@@ -21,11 +21,11 @@ export {
 export {
   type CheckStatus,
   checkStatusSchema,
+  type EvaluationKind,
+  evaluationKindSchema,
   isPendingCheckStatus,
   type OrderStatus,
   orderStatusSchema,
   type Role,
-  type RuleEngineKind,
   roleSchema,
-  ruleEngineKindSchema,
 } from './statuses.js'

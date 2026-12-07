@@ -82,14 +82,14 @@ export function ExpressionLine({ expression, onOpenRule }: ExpressionProps): Rea
   }
 }
 
-function SemanticCheck({
-  semantic,
+function JudgementCheck({
+  judgement,
   parameters,
 }: {
-  semantic: NonNullable<RuleCheck['semantic']>
+  judgement: NonNullable<RuleCheck['judgement']>
   parameters: Parameters
 }) {
-  const { question, passWhen } = semantic
+  const { question, passWhen } = judgement
   let verdict: string
   if ('choiceIn' in passWhen)
     verdict = `Passes when the answer is ${passWhen.choiceIn.join(' or ')}`
@@ -174,7 +174,7 @@ export function RuleCheckView({ check, parameters, onOpenRule }: Props) {
           <code className="formula">{check.expression.passWhen}</code>
         </Field>
       )}
-      {check.semantic && <SemanticCheck semantic={check.semantic} parameters={parameters} />}
+      {check.judgement && <JudgementCheck judgement={check.judgement} parameters={parameters} />}
       {check.humanGate && <HumanCheck gate={check.humanGate} onOpenRule={onOpenRule} />}
       {check.combiner && <ExpressionLine expression={check.combiner} onOpenRule={onOpenRule} />}
       {check.mixing && (

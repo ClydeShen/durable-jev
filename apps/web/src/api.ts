@@ -1,13 +1,13 @@
 import type {
   CheckStatus,
+  EvaluationKind,
   HumanTask,
   OrderOptions,
   OrderStatus,
   Role,
-  RuleEngineKind,
   Shipment,
 } from '@durable-jev/contracts'
-import type { RuleDefinition, RuleOutcome, SemanticRule } from '@durable-jev/rule-engine'
+import type { JudgementRule, RuleDefinition, RuleOutcome } from '@durable-jev/rule-engine'
 import { refusalMessages } from './labels'
 
 export interface CaseSummary {
@@ -61,7 +61,7 @@ export interface RuleInfo {
   owner: string
   scope: 'order' | 'cargoItem' | 'leg'
   dependsOn: string[]
-  kind: RuleEngineKind
+  kind: EvaluationKind
   /** Selected per order by destination, customer or commodity group. */
   extension: boolean
   /** The policy text that defines the rule. */
@@ -82,7 +82,7 @@ export type RuleCheck = Pick<
   | 'mixing'
   | 'unknownPolicy'
   | 'invalidationTriggers'
-> & { semantic?: Pick<SemanticRule, 'question' | 'passWhen'> }
+> & { judgement?: Pick<JudgementRule, 'question' | 'passWhen'> }
 
 export type AgentNames = Readonly<Record<string, string>>
 
@@ -91,7 +91,7 @@ export interface AgentStatus {
   available: boolean
   summary?: {
     rulePackVersion: string
-    rulesByKind: Partial<Record<RuleEngineKind, number>>
+    rulesByKind: Partial<Record<EvaluationKind, number>>
     cases: number
     openTasksByRole: Partial<Record<Role, number>>
   }

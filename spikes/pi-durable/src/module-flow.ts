@@ -2,9 +2,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
   JevJudge,
+  type Judge,
+  type JudgeQuestion,
   ScriptedJudge,
-  type SemanticJudge,
-  type SemanticQuestion,
 } from '@durable-jev/model-providers'
 import { BACKGROUND_CONTEXT } from '@earendil-works/chord/context'
 import { createModels } from '@earendil-works/pi-ai/models'
@@ -35,7 +35,7 @@ function logEvaluation(ruleId: string, detail: string) {
   writeFileSync(evaluationLogPath, JSON.stringify([...log, { mode, ruleId, detail }]))
 }
 
-const packagingRiskQuestion: SemanticQuestion = {
+const packagingRiskQuestion: JudgeQuestion = {
   kind: 'choice',
   questionId: 'R18.packagingRisk',
   promptVersion: 'v1',
@@ -47,7 +47,7 @@ const packagingRiskQuestion: SemanticQuestion = {
   },
 }
 
-const judge: SemanticJudge =
+const judge: Judge =
   process.env.MODEL_MODE === 'live'
     ? new JevJudge()
     : new ScriptedJudge([

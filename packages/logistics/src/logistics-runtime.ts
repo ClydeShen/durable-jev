@@ -9,7 +9,7 @@ import {
   type RulePack,
 } from '@durable-jev/agent-core'
 import { type AgentId, type Shipment, shipmentSchema } from '@durable-jev/contracts'
-import type { SemanticJudge } from '@durable-jev/model-providers'
+import type { Judge } from '@durable-jev/model-providers'
 import type { LeafEvaluator } from '@durable-jev/rule-engine'
 import type { Migration } from '@durable-jev/store'
 import { buildCaseFacts } from './case-facts.js'
@@ -36,7 +36,7 @@ export interface LogisticsRuntimeOptions {
   agentId: AgentId
   materialsDirectory: string
   store: CaseStore<Shipment>
-  judgeFor(shipment: Shipment): SemanticJudge
+  judgeFor(shipment: Shipment): Judge
   now(): string
 }
 
