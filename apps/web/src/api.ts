@@ -19,7 +19,7 @@ import type {
   TimelineEntry,
 } from '@durable-jev/agent-api'
 import { refusalMessages } from './labels'
-import type { Incident, OrderOptions, OrderStatus, RerouteProposal, Shipment } from './order-entry'
+import type { CaseStatus, Incident, OrderOptions, RerouteProposal, Shipment } from './order-entry'
 
 export type {
   A2aAgentCard,
@@ -32,9 +32,9 @@ export type {
   TimelineEntry,
 }
 
-export type CaseSummary = ApiCaseSummary<OrderStatus>
+export type CaseSummary = ApiCaseSummary<CaseStatus>
 export type Investigation = ApiInvestigation<Incident, RerouteProposal>
-export type CaseDetail = ApiCaseDetail<OrderStatus, Shipment, Investigation>
+export type CaseDetail = ApiCaseDetail<CaseStatus, Shipment, Investigation>
 export type OrderForm = EntryForm<Shipment, OrderOptions>
 
 export type AgentNames = Readonly<Record<string, string>>

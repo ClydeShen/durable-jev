@@ -38,7 +38,7 @@ export function DemoActions({ detail, onRevise, onReportIncident }: Props) {
   const [open, setOpen] = useState<'revise' | 'incident'>()
   const revision = detail.revisions.find((candidate) => !candidate.applied)
   const incident = detail.incidents[detail.investigations.length]
-  if (detail.status === 'DISPATCHED' || !(revision || incident)) return null
+  if (detail.status === 'COMPLETED' || !(revision || incident)) return null
   const close = () => setOpen(undefined)
   const confirm = (run: () => void) => {
     close()

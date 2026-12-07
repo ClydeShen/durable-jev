@@ -105,7 +105,7 @@ function stepFor(
         ruleIds: [ruleId],
         tone: 'task',
       }
-    case 'case.dispatched':
+    case 'case.completed':
       return {
         upTo: index,
         text: `Dispatcher ${payload.confirmedBy} confirms dispatch`,

@@ -67,7 +67,7 @@ export function NextSteps({ detail, rules, onShowRule }: Props) {
         <span className="next-step-action">confirms the reroute</span>
       </li>
     )),
-    ...(detail.status === 'READY_TO_DISPATCH'
+    ...(detail.status === 'READY'
       ? [
           <li key="dispatch">
             <RoleChip forRole="dispatcher" />
@@ -76,7 +76,7 @@ export function NextSteps({ detail, rules, onShowRule }: Props) {
         ]
       : []),
   ]
-  if (detail.status === 'DISPATCHED') {
+  if (detail.status === 'COMPLETED') {
     return (
       <section className="next-steps done" aria-label="Next steps">
         <span className="next-label">✓ Dispatched</span>

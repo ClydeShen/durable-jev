@@ -11,8 +11,8 @@ import type { CheckStatus, Role } from '@durable-jev/agent-api'
  */
 import { createContext, type MouseEvent, type ReactNode, useContext } from 'react'
 import type { Investigation } from '../api'
-import { checkStatusLabels, demoOperator, orderStatusLabels, roleLabels } from '../labels'
-import type { OrderStatus } from '../order-entry'
+import { caseStatusLabels, checkStatusLabels, demoOperator, roleLabels } from '../labels'
+import type { CaseStatus } from '../order-entry'
 
 /** Cross-links the chips follow: switch to a role, open an agent's card. Provided by the app. */
 export const ConsoleLinks = createContext<{
@@ -45,19 +45,18 @@ export function StatusBadge({ status }: { status?: CheckStatus }) {
 }
 
 /** An order's status in the colour of the rule status it corresponds to. */
-const orderTones: Record<OrderStatus, CheckStatus> = {
+const caseTones: Record<CaseStatus, CheckStatus> = {
   SUBMITTED: 'BLOCKED_DEPENDENCY',
   EVALUATING: 'BLOCKED_DEPENDENCY',
   ON_HOLD: 'UNKNOWN',
   AWAITING_HUMAN: 'WAITING_HUMAN',
-  READY_TO_DISPATCH: 'PASS',
-  DISPATCHED: 'PASS',
-  REJECTED: 'FAIL',
+  READY: 'PASS',
+  COMPLETED: 'PASS',
   TECHNICAL_FAILURE: 'ERROR',
 }
 
-export function OrderStatusBadge({ status }: { status: OrderStatus }) {
-  return <Badge tone={orderTones[status]}>{orderStatusLabels[status]}</Badge>
+export function CaseStatusBadge({ status }: { status: CaseStatus }) {
+  return <Badge tone={caseTones[status]}>{caseStatusLabels[status]}</Badge>
 }
 
 const investigationLabels: Record<Investigation['status'], string> = {

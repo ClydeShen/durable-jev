@@ -1,6 +1,6 @@
 import type { CaseSummary } from '../api'
 import { countOf, roleLabels } from '../labels'
-import { OrderStatusBadge } from './chips'
+import { CaseStatusBadge } from './chips'
 import { IconButton } from './ui'
 
 interface Props {
@@ -26,7 +26,7 @@ export function CaseList({ cases, selected, onSelect, onNewOrder }: Props) {
           onClick={() => onSelect(summary.caseId)}
         >
           <strong className="case-id">{summary.caseId}</strong>
-          <OrderStatusBadge status={summary.status} />
+          <CaseStatusBadge status={summary.status} />
           <span className="case-roles">
             <span className="case-roles-count">
               {summary.waitingOn.length > 0

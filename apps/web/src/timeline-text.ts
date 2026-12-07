@@ -18,7 +18,7 @@ export const eventLabels: Record<string, string> = {
   'investigation.confirmed': 'Reroute confirmed',
   'investigation.rejected': 'Reroute rejected',
   'investigation.stale': 'Proposal out of date',
-  'case.dispatched': 'Dispatched',
+  'case.completed': 'Dispatched',
 }
 
 /** Payload fields a person reads to judge what happened, with their names. */
@@ -159,7 +159,7 @@ export function summary(entry: TimelineEntry, titles: ReadonlyMap<string, string
     case 'investigation.confirmed':
     case 'investigation.rejected':
       return `Decided by ${(payload.decidedBy as { id?: string } | undefined)?.id ?? ''}`
-    case 'case.dispatched':
+    case 'case.completed':
       return `${payload.confirmedBy} confirmed dispatch of revision r${payload.caseRevision}`
     default:
       return ''

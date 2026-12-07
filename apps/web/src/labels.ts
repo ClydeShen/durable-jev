@@ -1,5 +1,5 @@
 import type { CheckStatus, EvaluationKind, Role } from '@durable-jev/agent-api'
-import type { CargoCategory, OrderStatus, Shipment } from './order-entry'
+import type { CargoCategory, CaseStatus, Shipment } from './order-entry'
 
 export const roleLabels: Record<Role, string> = {
   transportPlanner: 'Transport planner',
@@ -38,14 +38,13 @@ export const checkStatusLabels: Record<CheckStatus, string> = {
   INVALIDATED: 'Invalidated',
 }
 
-export const orderStatusLabels: Record<OrderStatus, string> = {
+export const caseStatusLabels: Record<CaseStatus, string> = {
   SUBMITTED: 'Submitted',
   EVALUATING: 'Evaluating',
   ON_HOLD: 'On hold',
   AWAITING_HUMAN: 'Action required',
-  READY_TO_DISPATCH: 'Ready to dispatch',
-  DISPATCHED: 'Dispatched',
-  REJECTED: 'Rejected',
+  READY: 'Ready to dispatch',
+  COMPLETED: 'Dispatched',
   TECHNICAL_FAILURE: 'Technical failure',
 }
 
@@ -151,10 +150,10 @@ export const refusalMessages: Record<string, string> = {
   WRONG_TASK_TYPE:
     'This task is not handled that way: approve or reject an approval; complete a field operation with its evidence.',
   AGENT_UNAVAILABLE: 'The agent that owns this rule is unavailable. Try again shortly.',
-  NOT_DISPATCHER: 'Only the dispatcher can confirm dispatch. Switch to the dispatcher.',
-  ALREADY_DISPATCHED: 'This case has already been dispatched.',
+  ROLE_NOT_ALLOWED: 'Only the dispatcher can confirm dispatch. Switch to the dispatcher.',
+  ALREADY_COMPLETED: 'This case has already been dispatched.',
   CHANGED: 'The case changed before you confirmed. Check the latest results, then confirm again.',
-  NOT_RELEASABLE:
+  NOT_READY:
     'Some rules have not passed or still wait for a person, so it cannot be dispatched yet.',
 }
 

@@ -4,14 +4,13 @@ import type { CheckStatus } from '@durable-jev/agent-api'
 
 export type CargoCategory = 'general' | 'coldChain' | 'controlled'
 
-export type OrderStatus =
+export type CaseStatus =
   | 'SUBMITTED'
   | 'EVALUATING'
   | 'ON_HOLD'
   | 'AWAITING_HUMAN'
-  | 'READY_TO_DISPATCH'
-  | 'DISPATCHED'
-  | 'REJECTED'
+  | 'READY'
+  | 'COMPLETED'
   | 'TECHNICAL_FAILURE'
 
 export interface CargoItem {

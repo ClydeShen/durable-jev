@@ -1,6 +1,6 @@
 import type { Actor, CaseDetail } from '../api'
 import { countOf } from '../labels'
-import { OrderStatusBadge, RoleChip } from './chips'
+import { CaseStatusBadge, RoleChip } from './chips'
 import { DemoActions } from './DemoActions'
 import { IconButton } from './ui'
 
@@ -30,12 +30,12 @@ export function CaseHeader({
   onReportIncident,
   onReset,
 }: Props) {
-  const canDispatch = actor.role === 'dispatcher' && detail.status === 'READY_TO_DISPATCH'
+  const canDispatch = actor.role === 'dispatcher' && detail.status === 'READY'
   return (
     <section className="case-header">
       <div className="case-title">
         <h2>{detail.caseId}</h2>
-        <OrderStatusBadge status={detail.status} />
+        <CaseStatusBadge status={detail.status} />
         <div className="case-title-actions">
           {canDispatch && (
             <button type="button" className="primary-action" onClick={onDispatch}>
