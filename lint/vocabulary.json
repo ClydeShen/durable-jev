@@ -136,6 +136,11 @@
     },
     {
       "file": ".harness/spec.md",
+      "term": "decision table",
+      "reason": "names the material format the owner keeps unedited (section 18.4)"
+    },
+    {
+      "file": ".harness/spec.md",
       "term": "rule service",
       "reason": "the Agent definition and ADR 0001 define an agent as a \"durable rule service\""
     },
