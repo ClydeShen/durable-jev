@@ -1,11 +1,14 @@
 import type { AgentStatus as AgentStatusWire, CaseSummary, Endpoints } from '@durable-jev/agent-api'
-import type {
-  AgentSummary,
-  CaseOrchestrator,
-  CaseRuntime,
-  CaseStore,
-  CaseView,
-  RulePack,
+import {
+  type AgentSummary,
+  type CaseOrchestrator,
+  type CaseRuntime,
+  type CaseStore,
+  type CaseView,
+  caseStatusOf,
+  completeCase,
+  type RulePack,
+  rolesWaitedOn,
 } from '@durable-jev/agent-core'
 import { type OrderOptions, type Shipment, shipmentSchema } from '@durable-jev/contracts'
 import type { HumanAction } from '@durable-jev/human-tasks'
@@ -13,11 +16,9 @@ import {
   applyRevision,
   type CaseCatalog,
   caseFileOf,
-  dispatchCase,
+  logisticsCompletion,
   logisticsRoleSchema,
   newOrderId,
-  orderStatusOf,
-  rolesWaitedOn,
 } from '@durable-jev/logistics'
 import { HttpError, type IdentityProvider } from '@durable-jev/service-kit'
 import { Router } from 'express'
@@ -72,7 +73,7 @@ function summaryOf(view: CaseView<Shipment>, catalog: CaseCatalog): CaseSummary 
   return {
     caseId: shipment.caseId,
     story: storyOf(catalog, shipment.caseId),
-    status: orderStatusOf(view),
+    status: caseStatusOf(view, logisticsCompletion),
     caseRevision: shipment.caseRevision,
     waitingOn: rolesWaitedOn(view),
     updatedAt: view.record.updatedAt,
@@ -172,15 +173,16 @@ function caseRoutes(router: Router, dependencies: CoordinatorDependencies, caseV
   router.post('/cases/:caseId/dispatch', async (request, response) => {
     const { caseId } = request.params
     await caseView(caseId)
-    const result = await dispatchCase(
+    const result = await completeCase(
       orchestrator,
       coordination.store,
+      logisticsCompletion,
       caseId,
       dependencies.identity.actorOf(request),
       dependencies.now,
     )
     if (!result.ok) {
-      response.status(result.reason === 'NOT_DISPATCHER' ? 403 : 409).json(result)
+      response.status(result.reason === 'ROLE_NOT_ALLOWED' ? 403 : 409).json(result)
       return
     }
     response.json(summaryOf(await caseView(caseId), catalog))
