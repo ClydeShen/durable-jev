@@ -320,6 +320,7 @@ export interface DomainView {
   operators: { byRole: Record<Role, string>; initialRole: Role }
 }
 
+// jscpd:ignore-start
 type ViewChoice = { value: string; label: string; group?: string; note?: string }
 
 /** An input of the entry form; the shapes mirror the domain contract's `EntryInput`. */
@@ -370,6 +371,7 @@ export interface ViewEntryForm {
   }[]
   sampleTags?: { path: string; labels?: Record<string, string>; minCount?: number; unit?: string }[]
 }
+// jscpd:ignore-end
 
 /** The body of `POST /orders`. */
 export interface NewEntry<TEntry = object> {

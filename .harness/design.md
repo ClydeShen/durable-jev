@@ -430,3 +430,14 @@ The total rule graph retains its existing layout without agent-region background
 - Identifiers provide case/revision correlation. Cross-service `traceparent` propagation and
   restart span linking remain T6.2; do not infer them from the separate M0 trace spike.
 - Business correctness does not depend on the observation store.
+
+### 9.2 The console knows no domain
+
+The console renders `GET /api/domain`, a view of the domain's `presentation`: case name, labels,
+`entryForm` (sections of inputs, repeated cards, read-only lists, summary rows, sample tags), case
+facts, completion and investigation words, scope names, event sentences, refusal texts, check notes
+and demo operators. No console source file names a domain word; `entry-form.ts` holds the pure form
+logic (number scales, grouped choices, summary, changed sections, sample tags) and is unit-tested.
+Role colours follow a role's place among `roleLabels`. Repeated items are edited, not added or
+removed (the logistics form never did). `validateDomain` checks every declaration.
+

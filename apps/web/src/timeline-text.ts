@@ -2,7 +2,7 @@ import type { CheckStatus } from '@durable-jev/agent-api'
 import type { TimelineEntry } from './api'
 import { checkStatusLabels, domainWords, eventSentence, scopeName } from './labels'
 
-export const eventLabels: Record<string, string> = {
+const eventLabels: Record<string, string> = {
   'case.submitted': 'Order received',
   'rule.evaluated': 'Rule result',
   'result.invalidated': 'Result invalidated',
@@ -19,7 +19,7 @@ export const eventLabels: Record<string, string> = {
 }
 
 /** Payload fields a person reads to judge what happened, with their names. */
-export const fieldLabels: Record<string, string> = {
+const fieldLabels: Record<string, string> = {
   ruleId: 'Rule',
   scope: 'Scope',
   status: 'Status',

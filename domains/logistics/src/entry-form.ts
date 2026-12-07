@@ -195,7 +195,7 @@ export function entryFormOf(reference: ReferenceData): EntryForm {
 }
 
 /** The reference choices an order is entered with: who orders it, who carries it, and where. */
-export function entryOptions(reference: ReferenceData) {
+function entryOptions(reference: ReferenceData) {
   return {
     customers: [...reference.customers.values()].map((customer) => ({
       customerId: customer.customerId,
