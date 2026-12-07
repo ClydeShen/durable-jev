@@ -313,18 +313,28 @@ MemoryStorage; a file path uses Pi SQLite storage. There are no separate AgentRu
 AgentSession, ToolRegistry or RunBudgetGuard implementations.
 
 `InvestigationTool<Scope>` supplies name, description, parameter schema and execute function.
-Tools are read-only or idempotent result submission and registered as replay-safe. Logistics
-implements `get_case`, `search_capacity_offers`, `check_plan` and `submit_investigation_result`.
-The reroute investigation explores replacement transport capacity.
+Tools are registered as replay-safe. The rule core builds them from a domain's `defineTool`
+declarations (`investigationTools` in `packages/agent-core/src/tool-runtime.ts`): the model gets
+the zod input as JSON Schema, each call is validated against `input`, and its result against
+`output` before the model sees it; an invalid result is a failed call recorded as a refusal. A
+read tool gets a read-only database (`prepare` throws for a statement SQLite does not report as
+read-only) and no durable port; a draft tool gets the database, the durable port and `record`.
+The core's `InvestigationDesk` (`packages/agent-core/src/investigation-desk.ts`) runs one
+investigation per case revision from an `InvestigationDefinition` and supplies the result tool
+`submit-investigation-result`. Logistics declares `get-case`, `search-capacity-offers` and
+`check-plan` for the reroute investigation, which explores replacement transport capacity; its
+`accepts` check repeats the rule pre-check before a proposal is recorded. The tool block an
+investigation sends is generated in name order and kept under a token budget (a test in
+`packages/logistics/src/investigations/reroute.test.ts`).
 
-The experimental logistics `evidence-tools.ts` adapter registers `read_case_evidence` and
-`submit_evidence_draft`. The trusted caller supplies case ID, case revision and investigation ID;
-model arguments cannot select that scope. Reads return shipment documents with canonical-JSON
+The experimental logistics tools `read-case-evidence` and `submit-evidence-draft` are not part of
+the reroute investigation. The trusted call context supplies the case, its revision and the
+investigation ID; model arguments cannot select that scope. Reads return shipment documents with canonical-JSON
 SHA-256 fingerprints. Draft submission transactionally checks the current case revision and
 cited document IDs, versions and fingerprints before using `runOnce` to record one draft event.
 Identical retries return the saved result; conflicting replacement requests raise a conflict.
 Validation precedes deduplication, so changed evidence can invalidate a retry. Fingerprints prove
-content identity, not semantic support or proof of reading. The adapter provides no authentication,
+content identity, not semantic support or proof of reading. The tools provide no authentication,
 referral, approval, shipment mutation or release capability and has no browser/API route.
 Document-tool schemas reject additional properties. Draft storage selects declared fields and
 applies trusted scope separately, including for internal callers that bypass Pi validation.
@@ -339,7 +349,7 @@ Protocols and recovery evidence belong to `docs/open-question-pilot.md`.
 | Idempotent writes | Business operation ids and SQLite unique constraints; proposal confirmation checks current revision |
 | Crash recovery | Pi reuses completed tool results; replay-safe tool implementations must tolerate unfinished-call retries |
 | Isolated input | `assembleInput` fences case data as reference material, separate from system instructions; not a universal prompt-injection guarantee |
-| Output has no authority | The agent can only `submit_investigation_result`; the rule engine and human gates decide |
+| Output has no authority | The agent can only `submit-investigation-result`; the rule engine and human gates decide |
 | Revision binding | Domain proposals carry their investigated revision; confirmation refuses a stale proposal; human tasks bind revision and fingerprint |
 | Loops and repeated crashes | Tool budget and timeout are implemented; restart count is not capped and restart resets the in-memory tool budget |
 | Traceability | Tool calls and investigation transitions emit domain events; semantic answers are recorded separately |
