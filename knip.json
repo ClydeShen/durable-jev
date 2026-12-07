@@ -27,8 +27,7 @@
     },
     "apps/coordinator": {
       "entry": ["src/main.ts"],
-      "project": ["src/**/*.ts"],
-      "ignoreDependencies": ["@durable-jev/domain-logistics"]
+      "project": ["src/**/*.ts"]
     },
     "apps/web": {
       "entry": ["src/main.tsx"],

@@ -1,0 +1,2758 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Durable agent coordinator API",
+    "version": "0.0.0",
+    "description": "The published HTTP API of the agents and the coordinator, as the console uses it. Everything a domain contributes is an opaque JSON object here. All paths are relative to the coordinator's `/api`."
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "paths": {
+    "/cases": {
+      "get": {
+        "operationId": "getCases",
+        "summary": "Every case in the list.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CaseSummary"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{caseId}": {
+      "get": {
+        "operationId": "getCasesCaseId",
+        "summary": "One case with its rule outcomes, tasks and scripted actions.",
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{caseId}/timeline": {
+      "get": {
+        "operationId": "getCasesCaseIdTimeline",
+        "summary": "The case's events, oldest first.",
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TimelineEntry"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{caseId}/revisions/{index}": {
+      "post": {
+        "operationId": "postCasesCaseIdRevisionsIndex",
+        "summary": "Applies a scripted revision.",
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$",
+              "description": "The position of the scripted action in the case."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{caseId}/reset": {
+      "post": {
+        "operationId": "postCasesCaseIdReset",
+        "summary": "Starts the case over from its first submission.",
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{caseId}/dispatch": {
+      "post": {
+        "operationId": "postCasesCaseIdDispatch",
+        "summary": "Dispatches a ready case; needs the actor headers.",
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-demo-role",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "header"
+          },
+          {
+            "name": "x-demo-user",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{caseId}/incidents/{index}": {
+      "post": {
+        "operationId": "postCasesCaseIdIncidentsIndex",
+        "summary": "Reports a scripted incident: the investigation it started.",
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$",
+              "description": "The position of the scripted action in the case."
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Investigation"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/investigations/{investigationId}/decision": {
+      "post": {
+        "operationId": "postInvestigationsInvestigationIdDecision",
+        "summary": "Confirms or rejects an investigation's proposal.",
+        "parameters": [
+          {
+            "name": "investigationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-demo-role",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "header"
+          },
+          {
+            "name": "x-demo-user",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvestigationDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/domain": {
+      "get": {
+        "operationId": "getDomain",
+        "summary": "What the console renders of the domain.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/order-form": {
+      "get": {
+        "operationId": "getOrderForm",
+        "summary": "The new-case form.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryForm"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders": {
+      "post": {
+        "operationId": "postOrders",
+        "summary": "Submits a new case.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewEntry"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks": {
+      "get": {
+        "operationId": "getTasks",
+        "summary": "Open human tasks, optionally for one role.",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "A role a person acts in; the domain defines the names."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HumanTask"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks/{taskId}/decision": {
+      "post": {
+        "operationId": "postTasksTaskIdDecision",
+        "summary": "Decides or completes a human task; needs the actor headers.",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-demo-role",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "header"
+          },
+          {
+            "name": "x-demo-user",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskDecisionAccepted"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/policy": {
+      "get": {
+        "operationId": "getPolicy",
+        "summary": "The policy text.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyText"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rules": {
+      "get": {
+        "operationId": "getRules",
+        "summary": "Every rule with its definition.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ruleSetVersion": {
+                      "type": "string"
+                    },
+                    "rules": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RuleInfo"
+                      }
+                    }
+                  },
+                  "required": ["ruleSetVersion", "rules"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agents": {
+      "get": {
+        "operationId": "getAgents",
+        "summary": "Every agent's state.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AgentStatus"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agents/{agentId}/card": {
+      "get": {
+        "operationId": "getAgentsAgentIdCard",
+        "summary": "The agent's A2A Agent Card.",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/A2aAgentCard"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/demo/services/{name}/{verb}": {
+      "post": {
+        "operationId": "postDemoServicesNameVerb",
+        "summary": "Crashes or starts a service (demo mode only).",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "verb",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["crash", "start"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/demo/reset": {
+      "post": {
+        "operationId": "postDemoReset",
+        "summary": "Restores the demo cases.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cases": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["cases"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status: the reason the request was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "A2aAgentCard": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "supportedInterfaces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "protocolBinding": {
+                  "type": "string"
+                },
+                "protocolVersion": {
+                  "type": "string"
+                }
+              },
+              "required": ["url", "protocolBinding", "protocolVersion"]
+            }
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "streaming": {
+                "type": "boolean"
+              },
+              "pushNotifications": {
+                "type": "boolean"
+              }
+            }
+          },
+          "defaultInputModes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "defaultOutputModes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": ["id", "name", "description", "tags"]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "version",
+          "supportedInterfaces",
+          "capabilities",
+          "defaultInputModes",
+          "defaultOutputModes",
+          "skills"
+        ],
+        "description": "The A2A Agent Card an agent publishes at /.well-known/agent-card.json (the parts shown)."
+      },
+      "AgentStatus": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "agentId": {
+                "type": "string"
+              },
+              "domain": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "required": ["id", "version"],
+                "description": "The domain the agent belongs to."
+              },
+              "rulePackVersion": {
+                "type": "string"
+              },
+              "rulePacks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "policyVersion": {
+                      "type": "string"
+                    },
+                    "ruleSetVersion": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["policyVersion", "ruleSetVersion"]
+                }
+              },
+              "evaluationKinds": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EvaluationKind"
+                },
+                "description": "The evaluation kinds the agent's rules use."
+              },
+              "rulesByKind": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "#/components/schemas/EvaluationKind"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "cases": {
+                "type": "number"
+              },
+              "openTasksByRole": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "description": "A role a person acts in; the domain defines the names."
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "agentId",
+              "domain",
+              "rulePackVersion",
+              "rulePacks",
+              "evaluationKinds",
+              "rulesByKind",
+              "cases",
+              "openTasksByRole"
+            ]
+          },
+          "card": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": ["name", "description", "url"]
+          },
+          "responsibilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the agent does, for its card in the console."
+          },
+          "transport": {
+            "type": "string",
+            "enum": ["native", "a2a"]
+          },
+          "a2aTasks": {
+            "type": "number"
+          }
+        },
+        "required": ["agentId", "available", "responsibilities", "transport", "a2aTasks"],
+        "description": "An agent's state, as `GET /agents` reports it."
+      },
+      "CaseDetail": {
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string"
+          },
+          "story": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "The domain's own case status."
+          },
+          "caseRevision": {
+            "type": "number"
+          },
+          "waitingOn": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A role a person acts in; the domain defines the names."
+            }
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "caseData": {
+            "description": "The domain's own case data.",
+            "type": "object"
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleOutcome"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HumanTask"
+            }
+          },
+          "revisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "situation": {
+                  "type": "string"
+                },
+                "outcome": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "index": {
+                  "type": "number"
+                },
+                "changes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "applied": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["label", "situation", "outcome", "index", "changes", "applied"]
+            }
+          },
+          "incidents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "situation": {
+                  "type": "string"
+                },
+                "outcome": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "index": {
+                  "type": "number"
+                }
+              },
+              "required": ["label", "situation", "outcome", "index"]
+            }
+          },
+          "investigations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Investigation"
+            }
+          }
+        },
+        "required": [
+          "caseId",
+          "story",
+          "status",
+          "caseRevision",
+          "waitingOn",
+          "updatedAt",
+          "caseData",
+          "outcomes",
+          "tasks",
+          "revisions",
+          "incidents",
+          "investigations"
+        ],
+        "description": "A case with its rule outcomes, human tasks and scripted actions. A scripted action is a demo scene: what happened, then how the rule core responds."
+      },
+      "CaseSummary": {
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string"
+          },
+          "story": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "The domain's own case status."
+          },
+          "caseRevision": {
+            "type": "number"
+          },
+          "waitingOn": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A role a person acts in; the domain defines the names."
+            }
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": ["caseId", "story", "status", "caseRevision", "waitingOn", "updatedAt"],
+        "description": "A case in the list."
+      },
+      "CheckScope": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          }
+        },
+        "required": ["kind"],
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "What a check ran on: `kind` names the scope, the other keys carry its entity identifiers."
+      },
+      "CheckStatus": {
+        "type": "string",
+        "enum": [
+          "PASS",
+          "FAIL",
+          "UNKNOWN",
+          "NOT_APPLICABLE",
+          "ERROR",
+          "BLOCKED_DEPENDENCY",
+          "WAITING_HUMAN",
+          "INVALIDATED"
+        ],
+        "description": "The result of one rule on one scope."
+      },
+      "DomainView": {
+        "type": "object",
+        "properties": {
+          "domainId": {
+            "type": "string"
+          },
+          "caseName": {
+            "type": "object",
+            "properties": {
+              "singular": {
+                "type": "string"
+              },
+              "plural": {
+                "type": "string"
+              }
+            },
+            "required": ["singular", "plural"]
+          },
+          "fieldLabels": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "summaryFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "statusLabels": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "roleLabels": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "description": "A role a person acts in; the domain defines the names."
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "entryForm": {
+            "$ref": "#/components/schemas/ViewEntryForm"
+          },
+          "caseFacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              },
+              "required": ["label", "path"]
+            }
+          },
+          "completion": {
+            "description": "The completion: the role that confirms it and the words of its action.",
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "description": "A role a person acts in; the domain defines the names."
+              },
+              "label": {
+                "type": "string"
+              },
+              "nextStep": {
+                "type": "string"
+              },
+              "doneLabel": {
+                "type": "string"
+              }
+            },
+            "required": ["role", "label", "nextStep", "doneLabel"]
+          },
+          "investigation": {
+            "description": "The investigation: who decides it and how its incident and proposal read.",
+            "type": "object",
+            "properties": {
+              "deciderRole": {
+                "type": "string",
+                "description": "A role a person acts in; the domain defines the names."
+              },
+              "agentLabel": {
+                "type": "string"
+              },
+              "lead": {
+                "type": "string"
+              },
+              "confirmLabel": {
+                "type": "string"
+              },
+              "nextStep": {
+                "type": "string"
+              },
+              "proposalFields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "format": {
+                      "type": "string",
+                      "enum": ["text", "chip", "money", "time", "checks", "reasoning"],
+                      "description": "How a proposal value is shown; `checks` lists rule results and `reasoning` is quoted."
+                    }
+                  },
+                  "required": ["path", "label"]
+                }
+              },
+              "statusLabels": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "enum": ["RUNNING", "PROPOSED", "ESCALATED", "CONFIRMED", "REJECTED", "STALE"]
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "deciderRole",
+              "agentLabel",
+              "lead",
+              "confirmLabel",
+              "nextStep",
+              "proposalFields",
+              "statusLabels"
+            ]
+          },
+          "scopes": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "rule": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "idPath": {
+                  "type": "string"
+                }
+              },
+              "required": ["rule", "name", "idPath"]
+            }
+          },
+          "changeLabels": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "refusalTexts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "eventTexts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "short": {
+                  "type": "string"
+                },
+                "narration": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "toast": {
+                  "type": "string"
+                }
+              },
+              "required": ["short"]
+            }
+          },
+          "checkNotes": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "operators": {
+            "type": "object",
+            "properties": {
+              "byRole": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "description": "A role a person acts in; the domain defines the names."
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "initialRole": {
+                "type": "string",
+                "description": "A role a person acts in; the domain defines the names."
+              }
+            },
+            "required": ["byRole", "initialRole"]
+          }
+        },
+        "required": [
+          "domainId",
+          "caseName",
+          "fieldLabels",
+          "summaryFields",
+          "statusLabels",
+          "roleLabels",
+          "caseFacts",
+          "scopes",
+          "changeLabels",
+          "refusalTexts",
+          "eventTexts",
+          "checkNotes",
+          "operators"
+        ],
+        "description": "What the console renders of a domain: the words and the form, never code."
+      },
+      "EntryForm": {
+        "type": "object",
+        "properties": {
+          "samples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sampleId": {
+                  "type": "string"
+                },
+                "story": {
+                  "type": "string"
+                },
+                "entry": {
+                  "description": "The domain's own entry shape.",
+                  "type": "object"
+                }
+              },
+              "required": ["sampleId", "story", "entry"]
+            }
+          },
+          "options": {
+            "description": "The domain's reference choices.",
+            "type": "object"
+          }
+        },
+        "required": ["samples", "options"],
+        "description": "The new-case form: sample entries to start from and the reference choices (domain-owned)."
+      },
+      "ErrorBody": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": false
+          },
+          "reason": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "issues": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "description": "The body of every non-2xx response: `reason` is a stable code, `message` is for people."
+      },
+      "EvaluationKind": {
+        "type": "string",
+        "enum": ["expression", "code", "lookupTable", "judgement", "humanGate", "combinator"],
+        "description": "How a rule gets its result."
+      },
+      "HumanGate": {
+        "type": "object",
+        "properties": {
+          "taskType": {
+            "type": "string",
+            "enum": ["APPROVAL", "OPERATION"]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "requiredRole": {
+                  "type": "string",
+                  "description": "A role a person acts in; the domain defines the names."
+                },
+                "appliesWhen": {
+                  "$ref": "#/components/schemas/RuleExpression"
+                }
+              },
+              "required": ["requiredRole"],
+              "description": "A person's step in a human gate."
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["sequential", "parallel"]
+          },
+          "distinctActors": {
+            "type": "boolean"
+          },
+          "evidenceRequirements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expiresAfterHours": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "taskType",
+          "steps",
+          "mode",
+          "distinctActors",
+          "evidenceRequirements",
+          "expiresAfterHours"
+        ],
+        "description": "The human gate a rule declares."
+      },
+      "HumanTask": {
+        "type": "object",
+        "properties": {
+          "humanTaskId": {
+            "type": "string"
+          },
+          "caseId": {
+            "type": "string"
+          },
+          "ruleId": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/CheckScope"
+          },
+          "taskType": {
+            "type": "string",
+            "enum": ["APPROVAL", "OPERATION"]
+          },
+          "requiredRole": {
+            "type": "string",
+            "description": "A role a person acts in; the domain defines the names."
+          },
+          "prerequisites": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidenceRequirements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "target": {
+            "type": "object",
+            "properties": {
+              "caseRevision": {
+                "type": "number"
+              },
+              "entityVersions": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "inputFingerprint": {
+                "type": "string"
+              }
+            },
+            "required": ["caseRevision", "entityVersions", "inputFingerprint"]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "APPROVED",
+              "REJECTED",
+              "COMPLETED",
+              "EXPIRED",
+              "CANCELLED",
+              "SUPERSEDED"
+            ]
+          },
+          "decision": {
+            "type": "object",
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "enum": ["APPROVED", "REJECTED"]
+              },
+              "decidedByRole": {
+                "type": "string",
+                "description": "A role a person acts in; the domain defines the names."
+              },
+              "decidedBy": {
+                "type": "string"
+              },
+              "decidedAt": {
+                "type": "string"
+              },
+              "comment": {
+                "type": "string"
+              }
+            },
+            "required": ["outcome", "decidedByRole", "decidedBy", "decidedAt"]
+          },
+          "actionEvidence": {
+            "type": "object",
+            "properties": {
+              "completedByRole": {
+                "type": "string",
+                "description": "A role a person acts in; the domain defines the names."
+              },
+              "completedBy": {
+                "type": "string"
+              },
+              "completedAt": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "evidenceRefs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["completedByRole", "completedBy", "completedAt", "fields", "evidenceRefs"]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "supersededBy": {
+            "type": "string"
+          },
+          "approvalChain": {
+            "type": "object",
+            "properties": {
+              "chainId": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["sequential", "parallel"]
+              },
+              "distinctActors": {
+                "type": "boolean"
+              },
+              "stepIndex": {
+                "type": "number"
+              },
+              "stepCount": {
+                "type": "number"
+              }
+            },
+            "required": ["chainId", "mode", "distinctActors", "stepIndex", "stepCount"]
+          }
+        },
+        "required": [
+          "humanTaskId",
+          "caseId",
+          "ruleId",
+          "scope",
+          "taskType",
+          "requiredRole",
+          "prerequisites",
+          "evidenceRequirements",
+          "target",
+          "status",
+          "createdAt",
+          "expiresAt"
+        ],
+        "description": "A task a person must decide or perform before a rule has its result."
+      },
+      "Investigation": {
+        "type": "object",
+        "properties": {
+          "investigationId": {
+            "type": "string"
+          },
+          "caseId": {
+            "type": "string"
+          },
+          "caseRevision": {
+            "type": "number"
+          },
+          "conversationId": {
+            "type": "number"
+          },
+          "startedAt": {
+            "type": "string"
+          },
+          "incident": {
+            "description": "The domain's own incident shape.",
+            "type": "object"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["RUNNING", "PROPOSED", "ESCALATED", "CONFIRMED", "REJECTED", "STALE"]
+          },
+          "proposal": {
+            "description": "The domain's own proposal shape.",
+            "type": "object"
+          },
+          "escalation": {
+            "type": "string"
+          },
+          "decidedBy": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string",
+                "description": "A role a person acts in; the domain defines the names."
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "role", "at"]
+          }
+        },
+        "required": [
+          "investigationId",
+          "caseId",
+          "caseRevision",
+          "conversationId",
+          "startedAt",
+          "incident",
+          "status"
+        ],
+        "description": "An investigation of a case. The incident and the proposal are the domain's own shapes."
+      },
+      "InvestigationDecision": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["confirm", "reject"]
+          }
+        },
+        "required": ["type"],
+        "description": "The body of `POST /investigations/:investigationId/decision`."
+      },
+      "JudgementCheck": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "choice"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "options": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": ["kind", "text", "options"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "noul"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": ["kind", "text"]
+              }
+            ]
+          },
+          "passWhen": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "choiceIn": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": ["choiceIn"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "probabilityAtLeast": {
+                    "type": ["number", "string"]
+                  }
+                },
+                "required": ["probabilityAtLeast"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "probabilityAtMost": {
+                    "type": ["number", "string"]
+                  }
+                },
+                "required": ["probabilityAtMost"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "selectChoicesAtLeast": {
+                    "type": ["number", "string"]
+                  }
+                },
+                "required": ["selectChoicesAtLeast"]
+              }
+            ]
+          }
+        },
+        "required": ["question", "passWhen"],
+        "description": "The question a judgement rule asks, and the answer that passes."
+      },
+      "NewEntry": {
+        "type": "object",
+        "properties": {
+          "sampleId": {
+            "type": "string"
+          },
+          "entry": {
+            "description": "The domain's own entry shape.",
+            "type": "object"
+          }
+        },
+        "required": ["sampleId", "entry"],
+        "description": "The body of `POST /orders`."
+      },
+      "PolicyText": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "preamble": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string"
+                },
+                "level": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "const": 2
+                    },
+                    {
+                      "type": "number",
+                      "const": 3
+                    }
+                  ]
+                },
+                "paragraphs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": ["heading", "level", "paragraphs"]
+            }
+          }
+        },
+        "required": ["version", "title", "preamble", "sections"],
+        "description": "The policy document the rules were authored from, as written."
+      },
+      "RuleCheck": {
+        "type": "object",
+        "properties": {
+          "appliesWhen": {
+            "$ref": "#/components/schemas/RuleExpression"
+          },
+          "applicability": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "expression": {
+            "type": "object",
+            "properties": {
+              "passWhen": {
+                "type": "string"
+              },
+              "observe": {
+                "type": "string"
+              }
+            },
+            "required": ["passWhen"]
+          },
+          "humanGate": {
+            "$ref": "#/components/schemas/HumanGate"
+          },
+          "combiner": {
+            "$ref": "#/components/schemas/RuleExpression"
+          },
+          "mixing": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "string"
+              },
+              "qualifications": {
+                "type": "string"
+              }
+            },
+            "required": ["categories", "qualifications"]
+          },
+          "unknownPolicy": {
+            "type": "string",
+            "enum": ["block", "escalateToHuman"]
+          },
+          "invalidationTriggers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "judgement": {
+            "$ref": "#/components/schemas/JudgementCheck"
+          }
+        },
+        "required": ["unknownPolicy", "invalidationTriggers"],
+        "description": "How a rule is checked, as the rule definition states it."
+      },
+      "RuleExpression": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "ref"
+              },
+              "ruleId": {
+                "type": "string"
+              }
+            },
+            "required": ["op", "ruleId"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "feel"
+              },
+              "expression": {
+                "type": "string"
+              }
+            },
+            "required": ["op", "expression"]
+          },
+          {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "type": "string",
+                    "const": "observed"
+                  },
+                  "ruleId": {
+                    "type": "string"
+                  },
+                  "equals": {
+                    "description": "A value a rule observes.",
+                    "type": ["string", "number", "boolean"]
+                  }
+                },
+                "required": ["op", "ruleId", "equals"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "type": "string",
+                    "const": "observed"
+                  },
+                  "ruleId": {
+                    "type": "string"
+                  },
+                  "includes": {
+                    "description": "A value a rule observes.",
+                    "type": ["string", "number", "boolean"]
+                  }
+                },
+                "required": ["op", "ruleId", "includes"]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "and"
+              },
+              "of": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RuleExpression"
+                }
+              }
+            },
+            "required": ["op", "of"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "or"
+              },
+              "of": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RuleExpression"
+                }
+              }
+            },
+            "required": ["op", "of"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "not"
+              },
+              "of": {
+                "$ref": "#/components/schemas/RuleExpression"
+              }
+            },
+            "required": ["op", "of"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "ifThen"
+              },
+              "condition": {
+                "$ref": "#/components/schemas/RuleExpression"
+              },
+              "consequence": {
+                "$ref": "#/components/schemas/RuleExpression"
+              }
+            },
+            "required": ["op", "condition", "consequence"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "allOf"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "of": {
+                "$ref": "#/components/schemas/RuleExpression"
+              }
+            },
+            "required": ["op", "scope", "of"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "anyOf"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "of": {
+                "$ref": "#/components/schemas/RuleExpression"
+              }
+            },
+            "required": ["op", "scope", "of"]
+          }
+        ],
+        "description": "A rule's condition tree, as the rule definition states it."
+      },
+      "RuleInfo": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "dependsOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EvaluationKind"
+          },
+          "extension": {
+            "type": "boolean",
+            "description": "Selected per case by the domain's own dimensions."
+          },
+          "clause": {
+            "description": "The policy text that defines the rule.",
+            "type": "object",
+            "properties": {
+              "section": {
+                "type": "string"
+              },
+              "paragraphs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["section", "paragraphs"]
+          },
+          "definition": {
+            "$ref": "#/components/schemas/RuleCheck"
+          },
+          "parameters": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": ["string", "number", "boolean"]
+            },
+            "description": "The policy parameters the rule reads, with their values."
+          }
+        },
+        "required": [
+          "ruleId",
+          "title",
+          "owner",
+          "scope",
+          "dependsOn",
+          "kind",
+          "extension",
+          "definition",
+          "parameters"
+        ],
+        "description": "A rule as the console lists it."
+      },
+      "RuleOutcome": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/CheckScope"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "observedValue": {},
+          "blockedBy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inputFingerprint": {
+            "type": "string"
+          },
+          "reused": {
+            "type": "boolean"
+          },
+          "invalidatedBy": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "filtered": {
+            "description": "Set when rule selection filtered this extension rule out without evaluating it.",
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": ["ruleId", "scope", "status", "blockedBy", "inputFingerprint"],
+        "description": "One rule's result on one scope."
+      },
+      "TaskDecision": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["approve", "reject"]
+              },
+              "comment": {
+                "type": "string"
+              }
+            },
+            "required": ["type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "complete"
+              },
+              "fields": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "evidenceRefs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["type", "fields", "evidenceRefs"]
+          }
+        ],
+        "description": "The body of `POST /tasks/:taskId/decision`."
+      },
+      "TaskDecisionAccepted": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": ["ok"],
+        "additionalProperties": {},
+        "description": "A task decision the agent accepted."
+      },
+      "TimelineEntry": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "eventName": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": ["eventId", "agentId", "eventName", "payload", "createdAt"],
+        "description": "One event of a case, as the agents emitted it."
+      },
+      "ViewEntryForm": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "description": "The domain's reference choices.",
+            "type": "object"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "hint": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ViewEntryInput"
+                  }
+                },
+                "repeat": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "idPath": {
+                      "type": "string"
+                    },
+                    "headline": {
+                      "type": "object",
+                      "properties": {
+                        "fromPath": {
+                          "type": "string"
+                        },
+                        "toPath": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["fromPath", "toPath"]
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ViewEntryInput"
+                      }
+                    }
+                  },
+                  "required": ["path", "idPath", "fields"]
+                },
+                "list": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "titlePath": {
+                      "type": "string"
+                    },
+                    "titleLabels": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "tagPath": {
+                      "type": "string"
+                    },
+                    "textPath": {
+                      "type": "string"
+                    },
+                    "empty": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["path", "titlePath", "tagPath", "textPath", "empty"]
+                }
+              },
+              "required": ["title"]
+            }
+          },
+          "summary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string",
+                  "enum": ["text", "time", "money", "count", "route"]
+                },
+                "currencyPath": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "scale": {
+                      "type": "number"
+                    },
+                    "unit": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["path", "scale", "unit"]
+                },
+                "fromPath": {
+                  "type": "string"
+                },
+                "toPath": {
+                  "type": "string"
+                }
+              },
+              "required": ["label", "path"]
+            }
+          },
+          "sampleTags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "labels": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "minCount": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              },
+              "required": ["path"]
+            }
+          }
+        },
+        "required": ["sections", "summary"]
+      },
+      "ViewEntryInput": {
+        "description": "An input of the entry form; the shapes mirror the domain contract's `EntryInput`.",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "wide": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "const": "text"
+              },
+              "multiline": {
+                "type": "boolean"
+              },
+              "uppercase": {
+                "type": "boolean"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "maxLength": {
+                "type": "number"
+              }
+            },
+            "required": ["path", "label", "type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "wide": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "const": "number"
+              },
+              "scale": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number"
+              },
+              "min": {
+                "type": "number"
+              },
+              "suffixPath": {
+                "type": "string"
+              }
+            },
+            "required": ["path", "label", "type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "wide": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "const": "time"
+              }
+            },
+            "required": ["path", "label", "type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "wide": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "const": "choice"
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "group": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["value", "label"]
+                }
+              },
+              "groupBy": {
+                "type": "string"
+              },
+              "noteLabel": {
+                "type": "string"
+              }
+            },
+            "required": ["path", "label", "type", "choices"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "wide": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "const": "tags"
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "group": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["value", "label"]
+                }
+              }
+            },
+            "required": ["path", "label", "type", "choices"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "wide": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "const": "range"
+              },
+              "toPath": {
+                "type": "string"
+              },
+              "scale": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number"
+              }
+            },
+            "required": ["path", "label", "type", "toPath"]
+          }
+        ]
+      }
+    }
+  }
+}
