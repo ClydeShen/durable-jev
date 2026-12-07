@@ -1,7 +1,7 @@
 import { type Shipment, shipmentSchema } from '@durable-jev/contracts'
 import { type Db, type Migration, migrate, openDatabase } from '@durable-jev/store'
 
-const orderBookMigrations: readonly Migration[] = [
+export const orderBookMigrations: readonly Migration[] = [
   {
     version: 1,
     name: 'orders entered in the console',
@@ -11,6 +11,11 @@ const orderBookMigrations: readonly Migration[] = [
         shipment_json TEXT NOT NULL
       );
     `,
+  },
+  {
+    version: 2,
+    name: 'generic case column name',
+    sql: 'ALTER TABLE orders RENAME COLUMN shipment_json TO case_json;',
   },
 ]
 
@@ -26,17 +31,15 @@ export class OrderBook {
 
   put(shipment: Shipment) {
     this.db
-      .prepare('INSERT INTO orders (case_id, shipment_json) VALUES (?, ?)')
+      .prepare('INSERT INTO orders (case_id, case_json) VALUES (?, ?)')
       .run(shipment.caseId, JSON.stringify(shipment))
   }
 
   original(caseId: string): Shipment | undefined {
     const row = this.db
-      .prepare<[string], { shipment_json: string }>(
-        'SELECT shipment_json FROM orders WHERE case_id = ?',
-      )
+      .prepare<[string], { case_json: string }>('SELECT case_json FROM orders WHERE case_id = ?')
       .get(caseId)
-    return row && shipmentSchema.parse(JSON.parse(row.shipment_json))
+    return row && shipmentSchema.parse(JSON.parse(row.case_json))
   }
 
   clear() {

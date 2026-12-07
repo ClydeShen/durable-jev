@@ -8,8 +8,8 @@ import {
   openStore,
 } from '@durable-jev/store'
 
-const caseMigrations: readonly Migration[] = [
-  // Historical SQL names stay stable so existing demo stores open without a data migration.
+/** Migrations 10 and 11 are applied in existing stores and never edited; 12 renames their columns. */
+export const caseMigrations: readonly Migration[] = [
   {
     version: 10,
     name: 'cases, rule results and human tasks',
@@ -46,6 +46,14 @@ const caseMigrations: readonly Migration[] = [
       );
     `,
   },
+  {
+    version: 12,
+    name: 'generic case column names',
+    sql: `
+      ALTER TABLE cases RENAME COLUMN shipment_json TO case_json;
+      ALTER TABLE cases RENAME COLUMN dispatched_at TO completed_at;
+    `,
+  },
 ]
 
 export interface CaseRecord<T extends BusinessCase = BusinessCase> {
@@ -55,8 +63,8 @@ export interface CaseRecord<T extends BusinessCase = BusinessCase> {
 }
 
 interface CaseRow {
-  shipment_json: string
-  dispatched_at: string | null
+  case_json: string
+  completed_at: string | null
   updated_at: string
 }
 
@@ -65,8 +73,8 @@ function toRecord<T extends BusinessCase>(
   parse: (input: unknown) => T,
 ): CaseRecord<T> {
   return {
-    data: parse(JSON.parse(row.shipment_json)),
-    ...(row.dispatched_at ? { completedAt: row.dispatched_at } : {}),
+    data: parse(JSON.parse(row.case_json)),
+    ...(row.completed_at ? { completedAt: row.completed_at } : {}),
     updatedAt: row.updated_at,
   }
 }
@@ -93,8 +101,8 @@ export class CaseStore<T extends BusinessCase = BusinessCase> {
     const validated = this.parse(data)
     this.db
       .prepare(
-        `INSERT INTO cases (case_id, shipment_json, updated_at) VALUES (?, ?, ?)
-         ON CONFLICT (case_id) DO UPDATE SET shipment_json = excluded.shipment_json, updated_at = excluded.updated_at`,
+        `INSERT INTO cases (case_id, case_json, updated_at) VALUES (?, ?, ?)
+         ON CONFLICT (case_id) DO UPDATE SET case_json = excluded.case_json, updated_at = excluded.updated_at`,
       )
       .run(validated.caseId, JSON.stringify(validated), now)
   }
@@ -102,7 +110,7 @@ export class CaseStore<T extends BusinessCase = BusinessCase> {
   caseRecord(caseId: string): CaseRecord<T> | undefined {
     const row = this.db
       .prepare<[string], CaseRow>(
-        'SELECT shipment_json, dispatched_at, updated_at FROM cases WHERE case_id = ?',
+        'SELECT case_json, completed_at, updated_at FROM cases WHERE case_id = ?',
       )
       .get(caseId)
     return row ? toRecord(row, this.parse) : undefined
@@ -111,7 +119,7 @@ export class CaseStore<T extends BusinessCase = BusinessCase> {
   cases(): CaseRecord<T>[] {
     return this.db
       .prepare<[], CaseRow>(
-        'SELECT shipment_json, dispatched_at, updated_at FROM cases ORDER BY case_id',
+        'SELECT case_json, completed_at, updated_at FROM cases ORDER BY case_id',
       )
       .all()
       .map((row) => toRecord(row, this.parse))
@@ -119,7 +127,7 @@ export class CaseStore<T extends BusinessCase = BusinessCase> {
 
   markCompleted(caseId: string, now: string): void {
     this.db
-      .prepare('UPDATE cases SET dispatched_at = ?, updated_at = ? WHERE case_id = ?')
+      .prepare('UPDATE cases SET completed_at = ?, updated_at = ? WHERE case_id = ?')
       .run(now, now, caseId)
   }
 
