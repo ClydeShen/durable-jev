@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react'
 import type { RuleCheck } from '../api'
-import { evidenceLabels, moneyOf, roleLabels } from '../labels'
+import { domainWords, evidenceLabels, moneyOf, roleLabels, scopeNoun } from '../labels'
 import { Chip, Tags } from './chips'
 import { Field, Fields } from './ui'
 
 type Expression = NonNullable<RuleCheck['combiner']>
 type Parameters = Record<string, string | number | boolean | undefined>
-
-const collectionLabels: Readonly<Record<string, string>> = { cargoItem: 'item', leg: 'leg' }
 
 /** Shows a parameter's value in the unit its name declares. */
 function parameterValue(name: string, value: string | number | boolean): string {
@@ -71,14 +69,9 @@ export function ExpressionLine({ expression, onOpenRule }: ExpressionProps): Rea
         expression.consequence,
       ])
     case 'allOf':
-      return children(`Every ${collectionLabels[expression.scope] ?? expression.scope} meets:`, [
-        expression.of,
-      ])
+      return children(`Every ${scopeNoun(expression.scope)} meets:`, [expression.of])
     case 'anyOf':
-      return children(
-        `At least one ${collectionLabels[expression.scope] ?? expression.scope} meets:`,
-        [expression.of],
-      )
+      return children(`At least one ${scopeNoun(expression.scope)} meets:`, [expression.of])
   }
 }
 
@@ -177,13 +170,7 @@ export function RuleCheckView({ check, parameters, onOpenRule }: Props) {
       {check.judgement && <JudgementCheck judgement={check.judgement} parameters={parameters} />}
       {check.humanGate && <HumanCheck gate={check.humanGate} onOpenRule={onOpenRule} />}
       {check.combiner && <ExpressionLine expression={check.combiner} onOpenRule={onOpenRule} />}
-      {check.mixing && (
-        <p>
-          Compares the mix of every item's categories in the order with the policy's mixing table: a
-          forbidden mix fails, and a mix that needs a qualification checks each leg's carrier for
-          it.
-        </p>
-      )}
+      {check.mixing && domainWords.checkNotes.mixing && <p>{domainWords.checkNotes.mixing}</p>}
       {Object.keys(parameters).length > 0 && (
         <Fields>
           {Object.entries(parameters).map(([name, value]) => (

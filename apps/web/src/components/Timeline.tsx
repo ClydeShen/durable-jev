@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import type { AgentNames, TimelineEntry } from '../api'
-import { eventLabels, summary } from '../timeline-text'
+import { eventLabel, summary } from '../timeline-text'
 import { AgentChip } from './chips'
 import { EventDetail } from './EventDetail'
 
@@ -45,7 +45,7 @@ export function Timeline({ entries, agentNames, titles }: Props) {
                       type="button"
                       className="node-open"
                       aria-expanded={expanded}
-                      aria-label={`${eventLabels[entry.eventName] ?? entry.eventName}: ${summary(entry, titles)}, ${expanded ? 'hide' : 'show'} details`}
+                      aria-label={`${eventLabel(entry.eventName)}: ${summary(entry, titles)}, ${expanded ? 'hide' : 'show'} details`}
                       onClick={(event) => {
                         event.stopPropagation()
                         toggle(entry.eventId)
@@ -64,7 +64,7 @@ export function Timeline({ entries, agentNames, titles }: Props) {
                     />
                   </td>
                   <td className="event-label" title={entry.eventName}>
-                    {eventLabels[entry.eventName] ?? entry.eventName}
+                    {eventLabel(entry.eventName)}
                   </td>
                   <td className="event-summary">{summary(entry, titles)}</td>
                 </tr>

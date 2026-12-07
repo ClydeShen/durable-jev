@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { api, type EntryFormView } from '../api'
-import { capitalised, useDomain } from '../domain-context'
-import { EntryFields } from './EntryFields'
+import { useDomain } from '../domain-context'
+import { EntrySectionFields } from './EntryFields'
 import { EntrySummary } from './EntrySummary'
 import { type Sample, SamplePicker } from './SamplePicker'
 
@@ -34,7 +34,7 @@ function Step({ number, title, children }: { number: number; title: string; chil
 
 /** The entry point for a new case: starts from a sample, edits the declared fields, submits. */
 export function NewCase({ onSubmit, onCancel }: Props) {
-  const { caseName, entryFields } = useDomain()
+  const { caseName, entryForm } = useDomain()
   const [form, setForm] = useState<EntryFormView>()
   const [failure, setFailure] = useState<string>()
   const [draft, setDraft] = useState<Draft>()
@@ -49,6 +49,7 @@ export function NewCase({ onSubmit, onCancel }: Props) {
     )
   }, [])
 
+  if (!entryForm) return null
   return (
     <section className="new-order">
       <header className="case-header">
@@ -68,24 +69,27 @@ export function NewCase({ onSubmit, onCancel }: Props) {
           <div className="order-steps">
             <Step number={1} title="Pick a sample">
               <SamplePicker
+                form={entryForm}
                 samples={form.samples}
                 selected={draft.sample.sampleId}
                 onSelect={(sample) => setDraft(startFrom(sample))}
               />
             </Step>
-            <Step number={2} title={capitalised(caseName.singular)}>
-              <EntryFields
-                fields={entryFields}
-                entry={draft.entry}
-                onChange={(entry) => setDraft({ ...draft, entry })}
-              />
-            </Step>
+            {entryForm.sections.map((section, index) => (
+              <Step key={section.title} number={index + 2} title={section.title}>
+                <EntrySectionFields
+                  section={section}
+                  entry={draft.entry}
+                  onChange={(entry) => setDraft({ ...draft, entry })}
+                />
+              </Step>
+            ))}
           </div>
           <EntrySummary
             sampleId={draft.sample.sampleId}
             sample={draft.sample.entry}
             entry={draft.entry}
-            fields={entryFields}
+            form={entryForm}
             onRestore={() => setDraft(startFrom(draft.sample))}
             onCancel={onCancel}
           />

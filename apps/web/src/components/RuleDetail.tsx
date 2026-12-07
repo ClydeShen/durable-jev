@@ -1,6 +1,13 @@
 import type { CheckScope, HumanTask, RuleOutcome } from '@durable-jev/agent-api'
 import type { AgentNames, RuleInfo } from '../api'
-import { changeLabels, kindExplanations, kindLabels, mostSevere, ruleScopeLabels } from '../labels'
+import {
+  domainWords,
+  kindExplanations,
+  kindLabels,
+  mostSevere,
+  scopeName,
+  scopeRuleText,
+} from '../labels'
 import { Chip, RoleChip, StatusBadge, Tag, Tags } from './chips'
 import { ExpressionLine, RuleCheckView } from './RuleCheckView'
 import { Drawer, Field, Fields, Section } from './ui'
@@ -11,11 +18,7 @@ const applicabilityLabels: Record<string, string> = {
   customers: 'customer',
 }
 
-function scopeLabel(scope: CheckScope): string {
-  if (scope.kind === 'cargoItem') return `Item ${scope.cargoItemId}`
-  if (scope.kind === 'leg') return `Leg ${scope.legId}`
-  return 'Whole order'
-}
+const scopeLabel = (scope: CheckScope) => scopeName(scope, true)
 
 const sameScope = (a: CheckScope, b: CheckScope) => scopeLabel(a) === scopeLabel(b)
 
@@ -123,7 +126,7 @@ function Relations({
   return (
     <Fields>
       <Field label="Owned by">{agentNames[rule.owner] ?? rule.owner}</Field>
-      <Field label="Checked">{ruleScopeLabels[rule.scope] ?? rule.scope}</Field>
+      <Field label="Checked">{scopeRuleText(rule.scope)}</Field>
       <Field label="Waits for rules">
         <RuleChips ruleIds={rule.dependsOn} onOpenRule={onOpenRule} />
       </Field>
@@ -149,7 +152,9 @@ function Relations({
       </Field>
       <Field label="Decided again when these change">
         <Tags
-          items={definition.invalidationTriggers.map((change) => changeLabels[change] ?? change)}
+          items={definition.invalidationTriggers.map(
+            (change) => domainWords.changeLabels[change] ?? change,
+          )}
         />
       </Field>
     </Fields>

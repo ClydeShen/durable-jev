@@ -19,7 +19,7 @@ import type {
   TaskDecisionAccepted,
   TimelineEntry,
 } from '@durable-jev/agent-api'
-import { refusalMessages } from './labels'
+import { refusalText } from './labels'
 
 export type {
   A2aAgentCard,
@@ -45,7 +45,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const body: unknown = await response.json()
   if (!response.ok) {
     const { reason, message, error } = body as ErrorBody
-    throw new Error((reason && refusalMessages[reason]) ?? message ?? error ?? response.statusText)
+    throw new Error((reason && refusalText(reason)) ?? message ?? error ?? response.statusText)
   }
   return body as T
 }

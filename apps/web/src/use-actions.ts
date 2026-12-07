@@ -1,5 +1,6 @@
 import type { HumanTask } from '@durable-jev/agent-api'
 import { type Actor, api, type Investigation, type TaskDecision } from './api'
+import { domainWords } from './labels'
 
 /**
  * What the presenter can do, each reporting its outcome in a message and refreshing the page's
@@ -39,14 +40,13 @@ export function useActions(
     reportIncident: (caseId: string, index: number) =>
       report(
         () => api.reportIncident(caseId, index),
-        'Transport agent notified; it is investigating',
+        'The agent was notified; it is investigating',
       ),
     decideProposal: (investigation: Investigation, type: 'confirm' | 'reject') =>
       report(
         () => api.decideProposal(investigation.investigationId, type, actor),
-        type === 'confirm'
-          ? 'Reroute confirmed; the affected agents are evaluating again'
-          : 'Reroute proposal rejected',
+        domainWords.eventTexts[`investigation.${type === 'confirm' ? 'confirmed' : 'rejected'}`]
+          ?.toast ?? 'Decision recorded',
       ),
     controlService: (agentId: string, verb: 'crash' | 'start') =>
       report(

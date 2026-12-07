@@ -1,6 +1,6 @@
-import type { CheckScope, CheckStatus, HumanTask, Role, RuleOutcome } from '@durable-jev/agent-api'
+import type { CheckStatus, HumanTask, Role, RuleOutcome } from '@durable-jev/agent-api'
 import type { TimelineEntry } from './api'
-import { checkStatusLabels, roleLabels } from './labels'
+import { checkStatusLabels, domainWords, eventSentence, roleLabels, scopeName } from './labels'
 import { toolCallText } from './timeline-text'
 
 export type PlaybackSpeed = 'realtime' | 'fast' | 'medium' | 'slow'
@@ -35,17 +35,9 @@ export interface PlaybackStep {
 }
 
 function keyOf(ruleId: unknown, scope: unknown): string {
-  const value = scope as CheckScope
-  if (value.kind === 'cargoItem') return `${String(ruleId)}@cargoItem:${value.cargoItemId}`
-  if (value.kind === 'leg') return `${String(ruleId)}@leg:${value.legId}`
-  return `${String(ruleId)}@order`
-}
-
-function scopeText(scope: unknown): string {
-  const value = scope as CheckScope
-  if (value.kind === 'cargoItem') return `item ${value.cargoItemId}`
-  if (value.kind === 'leg') return `leg ${value.legId}`
-  return 'whole order'
+  const value = scope as Record<string, unknown>
+  const idPath = domainWords.scopes[String(value.kind)]?.idPath
+  return `${String(ruleId)}@${String(value.kind)}${idPath ? `:${String(value[idPath])}` : ''}`
 }
 
 const decisionVerbs: Record<string, string> = {
@@ -78,7 +70,7 @@ function stepFor(
       const status = payload.status as CheckStatus
       return {
         upTo: index,
-        text: `${ruleId} "${title}" (${scopeText(payload.scope)}): ${checkStatusLabels[status]}`,
+        text: `${ruleId} "${title}" (${scopeName(payload.scope)}): ${checkStatusLabels[status]}`,
         ruleIds: [ruleId],
         tone: 'rule',
         status,
@@ -108,14 +100,14 @@ function stepFor(
     case 'case.completed':
       return {
         upTo: index,
-        text: `Dispatcher ${payload.confirmedBy} confirms dispatch`,
+        text: eventSentence('case.completed', payload, 'narration') ?? '',
         ruleIds: [],
         tone: 'info',
       }
     case 'investigation.started':
       return {
         upTo: index,
-        text: `The carrier of ${(payload.incident as { legId?: string } | undefined)?.legId ?? ''} cancelled: the transport planning agent starts an investigation to find a replacement`,
+        text: eventSentence('investigation.started', payload, 'narration') ?? '',
         ruleIds: [],
         tone: 'info',
       }
@@ -129,14 +121,14 @@ function stepFor(
     case 'investigation.proposed':
       return {
         upTo: index,
-        text: 'The helper proposes a reroute (see the investigation card above) and waits for the transport planner; the order does not change until then',
+        text: eventSentence('investigation.proposed', payload, 'narration') ?? '',
         ruleIds: [],
         tone: 'info',
       }
     case 'investigation.confirmed':
       return {
         upTo: index,
-        text: 'The transport planner confirms the reroute: the order gets a new revision, and rules that use the route, carrier or quote are decided again',
+        text: eventSentence('investigation.confirmed', payload, 'narration') ?? '',
         ruleIds: [],
         tone: 'info',
       }

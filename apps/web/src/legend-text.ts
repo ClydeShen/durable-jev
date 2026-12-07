@@ -1,6 +1,6 @@
 import type { CheckStatus } from '@durable-jev/agent-api'
 
-/** One line of a graph legend: a colour or mark, its short name, and what it means for the order. */
+/** One line of a graph legend: a colour or mark, its short name, and what it means for the {case}. */
 interface LegendEntry {
   /** A status colour, or one of the highlight colours. */
   colour: CheckStatus | 'upstream' | 'downstream'
@@ -8,6 +8,7 @@ interface LegendEntry {
   meaning: string
 }
 
+/** Texts may say `{case}`; the legend fills in the domain's case name. */
 export interface Legend {
   /** Shown in the small strip on the graph. */
   entries: LegendEntry[]
@@ -22,7 +23,7 @@ const statusEntries: LegendEntry[] = [
   {
     colour: 'FAIL',
     name: 'Failed',
-    meaning: 'A problem was found; the order cannot go on until its data changes.',
+    meaning: 'A problem was found; the {case} cannot go on until its data changes.',
   },
   {
     colour: 'WAITING_HUMAN',
@@ -38,7 +39,7 @@ const statusEntries: LegendEntry[] = [
     colour: 'INVALIDATED',
     name: 'Invalidated',
     meaning:
-      'The order changed; the old result no longer counts and is decided again on the new data.',
+      'The {case} changed; the old result no longer counts and is decided again on the new data.',
   },
   { colour: 'UNKNOWN', name: 'Unknown', meaning: 'Not enough data to decide yet.' },
 ]
@@ -61,18 +62,18 @@ export const ruleLegend: Legend = {
     {
       mark: '↻ r2',
       meaning:
-        'Decided again after the order changed to revision 2. After a change, a rule without this mark kept its earlier result.',
+        'Decided again after the {case} changed to revision 2. After a change, a rule without this mark kept its earlier result.',
     },
     { mark: 'Waits for + role', meaning: 'The rule waits for someone in this role.' },
     {
       mark: 'Grey box',
-      meaning: 'The rule does not apply to this order, or its turn has not come.',
+      meaning: 'The rule does not apply to this {case}, or its turn has not come.',
     },
     { mark: 'Dashed box', meaning: "Showing one agent: another agent's rule it depends on." },
     {
       mark: 'Specific rules',
       meaning:
-        'Import requirements and customer contract terms, which apply only to certain destinations, commodity groups or customers; the graph shows the ones that apply to this order.',
+        'Rules that apply only in some situations; the graph shows the ones that apply to this {case}.',
     },
     {
       mark: 'Moving line',
@@ -85,7 +86,7 @@ export const agentLegend: Legend = {
   entries: statusEntries.filter((entry) => entry.colour !== 'BLOCKED_DEPENDENCY'),
   highlights: [],
   notes: [
-    { mark: 'Card border', meaning: "The agent's most pressing status in this order." },
+    { mark: 'Card border', meaning: "The agent's most pressing status in this {case}." },
     {
       mark: 'Arrow',
       meaning: "One agent's rules use another agent's results; the number says how many.",

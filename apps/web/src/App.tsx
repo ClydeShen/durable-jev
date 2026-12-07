@@ -10,7 +10,7 @@ import { RoleBar } from './components/RoleBar'
 import { Sidebar } from './components/Sidebar'
 import { TaskPanel } from './components/TaskPanel'
 import { DomainContext } from './domain-context'
-import { demoOperator, demoOperators, roleLabels } from './labels'
+import { demoOperator, domainWords, hueOf, loadDomainWords } from './labels'
 import type { PlaybackSpeed } from './playback'
 import { useActions } from './use-actions'
 import { useCaseSelection } from './use-case-selection'
@@ -20,7 +20,7 @@ export function App() {
   const [domain, setDomain] = useState<DomainView>()
   useEffect(() => {
     void api.domain().then((loaded) => {
-      Object.assign(roleLabels, loaded.roleLabels)
+      loadDomainWords(loaded)
       setDomain(loaded)
     })
   }, [])
@@ -34,8 +34,8 @@ export function App() {
 
 function Console() {
   const [actor, setActor] = useState<Actor>({
-    id: demoOperators.warehouseOperator,
-    role: 'warehouseOperator',
+    id: demoOperator(domainWords.operators.initialRole) ?? '',
+    role: domainWords.operators.initialRole,
   })
   const selection = useCaseSelection()
   const { showFirst } = selection
@@ -73,7 +73,7 @@ function Console() {
 
   return (
     <ConsoleLinks.Provider value={links}>
-      <div className="app" data-role={actor.role}>
+      <div className="app" data-hue={hueOf(actor.role)}>
         <RoleBar actor={actor} onChange={setActor} onReset={actions.reset} />
         <Sidebar
           speed={speed}

@@ -1,7 +1,7 @@
 import type { Role } from '@durable-jev/agent-api'
 import { useId, useRef, useState } from 'react'
 import type { Actor } from '../api'
-import { demoOperator, roleLabels } from '../labels'
+import { demoOperator, hueOf, roleLabels } from '../labels'
 import { useDismiss } from '../use-dismiss'
 import { PolicyDialog } from './PolicyDialog'
 
@@ -24,7 +24,7 @@ function RoleMenu({ actor, onChange }: { actor: Actor; onChange(actor: Actor): v
       <button
         type="button"
         className="entity-chip role-current"
-        data-role={actor.role}
+        data-hue={hueOf(actor.role)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
@@ -46,7 +46,7 @@ function RoleMenu({ actor, onChange }: { actor: Actor; onChange(actor: Actor): v
               type="button"
               role="menuitemradio"
               aria-checked={role === actor.role}
-              data-role={role}
+              data-hue={hueOf(role)}
               onClick={() => choose(role)}
             >
               <span className="entity-dot" aria-hidden="true" />

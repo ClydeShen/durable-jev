@@ -1428,36 +1428,36 @@ button.node-open:focus-visible {
  * change of role is visible at a glance while buttons and status colours stay the same. Every
  * hue reaches 3:1 against the surface in both themes.
  */
-[data-role="warehouseOperator"] {
+[data-hue="4"] {
   --role: #0284c7;
 }
-[data-role="dispatcher"] {
+[data-hue="5"] {
   --role: #c2410c;
 }
-[data-role="complianceReviewer"] {
+[data-hue="1"] {
   --role: #4f46e5;
 }
-[data-role="qualityReviewer"] {
+[data-hue="2"] {
   --role: #c026d3;
 }
-[data-role="commercialManager"] {
+[data-hue="3"] {
   --role: #a16207;
 }
-[data-role="transportPlanner"] {
+[data-hue="0"] {
   --role: #0d9488;
 }
-[data-role="technicalEvaluator"] {
+[data-hue="6"] {
   --role: #475569;
 }
 
 @media (prefers-color-scheme: dark) {
-  [data-role="complianceReviewer"] {
+  [data-hue="1"] {
     --role: #6366f1;
   }
-  [data-role="commercialManager"] {
+  [data-hue="3"] {
     --role: #ca8a04;
   }
-  [data-role="technicalEvaluator"] {
+  [data-hue="6"] {
     --role: #94a3b8;
   }
 }
@@ -2032,7 +2032,7 @@ main:has(> .new-order) {
   gap: 8px;
 }
 
-.order-leg-route {
+.order-card-route {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;

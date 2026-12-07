@@ -1,6 +1,6 @@
-import type { CheckScope, CheckStatus } from '@durable-jev/agent-api'
+import type { CheckStatus } from '@durable-jev/agent-api'
 import type { TimelineEntry } from './api'
-import { checkStatusLabels } from './labels'
+import { checkStatusLabels, domainWords, eventSentence, scopeName } from './labels'
 
 export const eventLabels: Record<string, string> = {
   'case.submitted': 'Order received',
@@ -15,10 +15,7 @@ export const eventLabels: Record<string, string> = {
   'investigation.tool_called': 'Helper looked something up',
   'investigation.proposed': 'Helper proposed',
   'investigation.escalated': 'Handed to a person',
-  'investigation.confirmed': 'Reroute confirmed',
-  'investigation.rejected': 'Reroute rejected',
   'investigation.stale': 'Proposal out of date',
-  'case.completed': 'Dispatched',
 }
 
 /** Payload fields a person reads to judge what happened, with their names. */
@@ -42,13 +39,6 @@ export const fieldLabels: Record<string, string> = {
   escalation: 'Handed over because',
   decidedBy: 'Decided by',
   confirmedBy: 'Confirmed by',
-  legId: 'Leg',
-  offerId: 'Capacity offer',
-  carrierId: 'Carrier',
-  vehicleId: 'Vehicle',
-  plannedDeparture: 'Planned departure',
-  plannedArrival: 'Planned arrival',
-  extraCostCents: 'Extra cost',
   role: 'Role',
   id: 'Name',
   at: 'Time',
@@ -78,19 +68,7 @@ export const taskStatusLabels: Record<string, string> = {
   SUPERSEDED: 'Replaced by a new revision',
 }
 
-export function scopeText(scope: unknown): string {
-  // Scopes come as objects in rule events and as "leg:LEG-1" strings in pre-check results.
-  const value =
-    typeof scope === 'string'
-      ? Object.fromEntries([
-          ['kind', scope.split(':')[0]],
-          ['id', scope.split(':')[1]],
-        ])
-      : (scope as (CheckScope & { id?: string }) | undefined)
-  if (value?.kind === 'cargoItem') return `item ${value.cargoItemId ?? value.id}`
-  if (value?.kind === 'leg') return `leg ${value.legId ?? value.id}`
-  return 'whole order'
-}
+export const scopeText = (scope: unknown) => scopeName(scope)
 
 const statusText = (status: unknown) => checkStatusLabels[status as CheckStatus] ?? String(status)
 
@@ -135,19 +113,26 @@ export function summary(entry: TimelineEntry, titles: ReadonlyMap<string, string
     case 'human_task.closed':
       return `${rule}: ${taskStatusLabels[String(payload.status)] ?? payload.status}`
     case 'investigation.started':
-      return `The carrier of ${(payload.incident as { legId?: string } | undefined)?.legId ?? ''} cancelled; searching for a replacement`
+      return eventSentence('investigation.started', payload) ?? ''
     case 'investigation.tool_called':
       return toolCallText(payload.tool, payload.blocked, payload.activity)
     case 'investigation.proposed':
-      return `Proposes rerouting to ${(payload.proposal as { offerId?: string } | undefined)?.offerId ?? ''}`
+      return eventSentence('investigation.proposed', payload) ?? ''
     case 'investigation.escalated':
       return String(payload.escalation)
     case 'investigation.confirmed':
     case 'investigation.rejected':
-      return `Decided by ${(payload.decidedBy as { id?: string } | undefined)?.id ?? ''}`
     case 'case.completed':
-      return `${payload.confirmedBy} confirmed dispatch of revision r${payload.caseRevision}`
+      return eventSentence(entry.eventName, payload) ?? ''
     default:
       return ''
   }
 }
+
+/** A payload field's name: the console's, else the domain's, else the field itself. */
+export const fieldLabel = (name: string) =>
+  fieldLabels[name] ?? domainWords.fieldLabels[name] ?? name
+
+/** An event's name in the timeline. */
+export const eventLabel = (type: string) =>
+  domainWords.eventTexts[type]?.label ?? eventLabels[type] ?? type

@@ -1,6 +1,6 @@
 import type { CaseSummary } from '../api'
 import { useDomain } from '../domain-context'
-import { countOf } from '../labels'
+import { countOf, hueOf } from '../labels'
 import { CaseStatusBadge } from './chips'
 import { IconButton } from './ui'
 
@@ -35,7 +35,12 @@ export function CaseList({ cases, selected, onSelect, onNewCase }: Props) {
                 : 'No open tasks'}
             </span>
             {summary.waitingOn.map((role) => (
-              <span key={role} className="entity-dot" data-role={role} title={roleLabels[role]} />
+              <span
+                key={role}
+                className="entity-dot"
+                data-hue={hueOf(role)}
+                title={roleLabels[role]}
+              />
             ))}
           </span>
         </button>

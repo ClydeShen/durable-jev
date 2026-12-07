@@ -1,10 +1,11 @@
 import type { RuleOutcome } from '@durable-jev/agent-api'
 import { describe, expect, it } from 'vitest'
 import type { TimelineEntry } from './api'
-import { roleLabels } from './labels'
+import { domainWords, roleLabels } from './labels'
 import { outcomesAt, playbackSteps } from './playback'
 
 Object.assign(roleLabels, { warehouseOperator: 'Warehouse operator' })
+domainWords.caseName = 'order'
 
 const order = { kind: 'order' } as const
 

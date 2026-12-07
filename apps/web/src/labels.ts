@@ -1,22 +1,82 @@
-import type { CheckStatus, EvaluationKind, Role } from '@durable-jev/agent-api'
+import type { CheckStatus, DomainView, EvaluationKind, Role } from '@durable-jev/agent-api'
 
 /** The domain's role words; filled once when the console loads the domain. */
 export const roleLabels: Record<Role, string> = {}
 
-/** The person who acts in each role, as in the demo script; switching role switches person. */
-export const demoOperators = {
-  transportPlanner: 'pat',
-  complianceReviewer: 'alice',
-  qualityReviewer: 'bob',
-  commercialManager: 'carol',
-  warehouseOperator: 'wen',
-  dispatcher: 'dee',
-  technicalEvaluator: 'eve',
-} satisfies Record<Role, string>
+export interface DomainWords {
+  caseName: string
+  scopes: DomainView['scopes']
+  changeLabels: DomainView['changeLabels']
+  refusalTexts: DomainView['refusalTexts']
+  eventTexts: DomainView['eventTexts']
+  checkNotes: DomainView['checkNotes']
+  operators: DomainView['operators']
+  fieldLabels: DomainView['fieldLabels']
+}
 
-export function demoOperator(role: Role): string | undefined {
-  const operators: Partial<Record<Role, string>> = demoOperators
-  return operators[role]
+/** The domain's other words; filled once when the console loads the domain. */
+export const domainWords: DomainWords = {
+  caseName: 'case',
+  scopes: {},
+  changeLabels: {},
+  refusalTexts: {},
+  eventTexts: {},
+  checkNotes: {},
+  operators: { byRole: {}, initialRole: '' },
+  fieldLabels: {},
+}
+
+export function loadDomainWords(view: DomainView) {
+  Object.assign(roleLabels, view.roleLabels)
+  Object.assign(domainWords, { ...view, caseName: view.caseName.singular })
+}
+
+/** A role's hue index in the console's palette: its place among the domain's roles. */
+export const hueOf = (role: Role): number => Object.keys(roleLabels).indexOf(role)
+
+export const demoOperator = (role: Role): string | undefined => domainWords.operators.byRole[role]
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
+/** A scope as a person names it: "item X1", "whole order"; `Item X1` when capitalised. */
+export function scopeName(scope: unknown, capitalised = false): string {
+  const value = (
+    typeof scope === 'string'
+      ? { kind: scope.split(':')[0], id: scope.split(':')[1] }
+      : (scope ?? {})
+  ) as Record<string, unknown>
+  const words = domainWords.scopes[String(value.kind)]
+  const name = words
+    ? `${words.name} ${String(value[words.idPath] ?? value.id ?? '')}`
+    : `whole ${domainWords.caseName}`
+  return capitalised ? capital(name) : name
+}
+
+/** How often a rule of this scope kind is checked, after "Checked". */
+export const scopeRuleText = (kind: string): string =>
+  `checked once ${domainWords.scopes[kind]?.rule ?? `for the whole ${domainWords.caseName}`}`
+
+/** The noun for one instance of a scope kind. */
+export const scopeNoun = (kind: string): string => domainWords.scopes[kind]?.name ?? kind
+
+/** An event's sentence of the domain: `{path}` is replaced by that path of the payload. */
+export function eventSentence(
+  type: string,
+  payload: Record<string, unknown>,
+  kind: 'short' | 'narration' = 'short',
+): string | undefined {
+  const text = domainWords.eventTexts[type]
+  const template = text && (kind === 'narration' ? (text.narration ?? text.short) : text.short)
+  return template?.replace(/\{([^}]+)\}/g, (_match, path: string) =>
+    String(
+      path
+        .split('.')
+        .reduce<unknown>(
+          (value, key) => (value as Record<string, unknown> | undefined)?.[key],
+          payload,
+        ) ?? '',
+    ),
+  )
 }
 
 export const checkStatusLabels: Record<CheckStatus, string> = {
@@ -64,20 +124,6 @@ export const kindExplanations: Record<EvaluationKind, string> = {
   combinator: "combines other rules' results",
 }
 
-export const ruleScopeLabels: Record<string, string> = {
-  order: 'checked once for the whole order',
-  cargoItem: 'checked once for each cargo item',
-  leg: 'checked once for each leg',
-}
-
-export const changeLabels: Record<string, string> = {
-  cargo: 'cargo',
-  route: 'route',
-  carrier: 'carrier',
-  quote: 'quote',
-  documents: 'documents',
-}
-
 /** Field names a human task asks for, as the person filling them in reads them. */
 export const evidenceLabels: Record<string, string> = {
   loadScanId: 'Load scan ID',
@@ -90,7 +136,7 @@ export const evidenceLabels: Record<string, string> = {
 }
 
 /** Why an action was refused, said so the presenter knows what to do next. */
-export const refusalMessages: Record<string, string> = {
+const refusalMessages: Record<string, string> = {
   STALE_TARGET:
     'The case changed, so this task no longer applies. Your tasks are refreshed; work on the new one.',
   MISSING_EVIDENCE: 'Some required evidence is missing. Fill in every field, then submit.',
@@ -103,11 +149,9 @@ export const refusalMessages: Record<string, string> = {
   WRONG_TASK_TYPE:
     'This task is not handled that way: approve or reject an approval; complete a field operation with its evidence.',
   AGENT_UNAVAILABLE: 'The agent that owns this rule is unavailable. Try again shortly.',
-  ROLE_NOT_ALLOWED: 'Only the dispatcher can confirm dispatch. Switch to the dispatcher.',
-  ALREADY_COMPLETED: 'This case has already been dispatched.',
   CHANGED: 'The case changed before you confirmed. Check the latest results, then confirm again.',
   NOT_READY:
-    'Some rules have not passed or still wait for a person, so it cannot be dispatched yet.',
+    'Some rules have not passed or still wait for a person, so it cannot be completed yet.',
 }
 
 /** A count with its noun, singular or plural: "1 item", "2 items". */
@@ -115,7 +159,7 @@ export const countOf = (count: number, noun: string) => `${count} ${noun}${count
 
 /**
  * An amount in hundredths of its currency, written as a New Zealander reads it: "$1,850" for NZD,
- * "US$1,850" for USD. Policy thresholds, credit and carrier prices are in NZD, the base currency;
+ * "US$1,850" for USD. Policy thresholds and prices are in NZD, the base currency;
  * a quote is in its customer's invoice currency.
  */
 export const moneyOf = (cents: number, currency = 'NZD') =>
@@ -125,3 +169,7 @@ export const moneyOf = (cents: number, currency = 'NZD') =>
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(cents / 100)
+
+/** Why an action was refused: the domain's own text first, else the console's. */
+export const refusalText = (reason: string): string | undefined =>
+  domainWords.refusalTexts[reason] ?? refusalMessages[reason]

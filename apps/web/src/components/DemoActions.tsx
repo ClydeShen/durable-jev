@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react'
 import type { CaseDetail } from '../api'
-import { changeLabels } from '../labels'
+import { domainWords } from '../labels'
 import { Modal } from './ui'
 
 type Scene = CaseDetail['incidents'][number]
@@ -77,8 +77,10 @@ export function DemoActions({ detail, onRevise, onReportIncident }: Props) {
           <SceneBody scene={revision}>
             <p className="scene-note">
               Data that changes:{' '}
-              {revision.changes.map((entity) => changeLabels[entity] ?? entity).join(', ')} · New
-              revision r{detail.caseRevision + 1}
+              {revision.changes
+                .map((entity) => domainWords.changeLabels[entity] ?? entity)
+                .join(', ')}{' '}
+              · New revision r{detail.caseRevision + 1}
             </p>
           </SceneBody>
         </Modal>

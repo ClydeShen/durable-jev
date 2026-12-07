@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react'
+import { useDomain } from '../domain-context'
 import type { Legend } from '../legend-text'
 import { useDismiss } from '../use-dismiss'
 
@@ -6,7 +7,14 @@ import { useDismiss } from '../use-dismiss'
  * A small strip of a graph's colours; clicking it opens a panel that says what each colour and
  * mark means, in words the audience understands.
  */
-export function GraphLegend({ legend }: { legend: Legend }) {
+export function GraphLegend({ legend: declared }: { legend: Legend }) {
+  const name = useDomain().caseName.singular
+  const fill = (text: string) => text.replaceAll('{case}', name)
+  const legend: Legend = {
+    entries: declared.entries.map((entry) => ({ ...entry, meaning: fill(entry.meaning) })),
+    highlights: declared.highlights.map((entry) => ({ ...entry, meaning: fill(entry.meaning) })),
+    notes: declared.notes.map((note) => ({ ...note, meaning: fill(note.meaning) })),
+  }
   const panelId = useId()
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)

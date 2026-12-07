@@ -3,7 +3,7 @@ import { Fragment, type ReactNode, useState } from 'react'
 import type { TimelineEntry } from '../api'
 import { checkStatusLabels, moneyOf, roleLabels } from '../labels'
 import {
-  fieldLabels,
+  fieldLabel,
   jevAnswer,
   scopeText,
   taskStatusLabels,
@@ -16,7 +16,7 @@ const isStatus = (value: unknown): value is CheckStatus =>
 
 const isRole = (value: unknown): value is Role => typeof value === 'string' && value in roleLabels
 
-/** A person who acted, such as a task's actor or the planner who confirmed: their role chip. */
+/** A person who acted, such as a task's actor or the person who confirmed: their role chip. */
 const isPerson = (value: unknown): value is { role: Role } =>
   typeof value === 'object' && value !== null && isRole((value as { role?: unknown }).role)
 
@@ -50,7 +50,7 @@ function RecordTable({ records }: { records: readonly Record<string, unknown>[] 
       <thead>
         <tr>
           {columns.map((column) => (
-            <th key={column}>{fieldLabels[column] ?? column}</th>
+            <th key={column}>{fieldLabel(column)}</th>
           ))}
         </tr>
       </thead>
@@ -116,7 +116,7 @@ function Facts({ payload }: { payload: Record<string, unknown> }) {
     <div className="facts">
       {fields.map(([name, value]) => (
         <div key={name} className={isWide(name, value) && !isPerson(value) ? 'fact wide' : 'fact'}>
-          <span className="fact-label">{fieldLabels[name] ?? name}</span>
+          <span className="fact-label">{fieldLabel(name)}</span>
           <span className="fact-value">
             <Value name={name} value={value} />
           </span>

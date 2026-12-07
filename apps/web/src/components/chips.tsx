@@ -12,7 +12,7 @@ import type { CheckStatus, Role } from '@durable-jev/agent-api'
 import { createContext, type MouseEvent, type ReactNode, useContext } from 'react'
 import type { Investigation } from '../api'
 import { useDomain } from '../domain-context'
-import { checkStatusLabels, demoOperator } from '../labels'
+import { checkStatusLabels, demoOperator, hueOf } from '../labels'
 
 /** Cross-links the chips follow: switch to a role, open an agent's card. Provided by the app. */
 export const ConsoleLinks = createContext<{
@@ -62,9 +62,9 @@ export function CaseStatusBadge({ status }: { status: string }) {
 
 const investigationLabels: Record<Investigation['status'], string> = {
   RUNNING: 'Investigating',
-  PROPOSED: 'Awaiting the planner',
+  PROPOSED: 'Awaiting a decision',
   ESCALATED: 'Handed to a person',
-  CONFIRMED: 'Reroute confirmed',
+  CONFIRMED: 'Confirmed',
   REJECTED: 'Rejected',
   STALE: 'Out of date',
 }
@@ -79,7 +79,12 @@ const investigationTones: Record<Investigation['status'], CheckStatus> = {
 }
 
 export function InvestigationBadge({ status }: { status: Investigation['status'] }) {
-  return <Badge tone={investigationTones[status]}>{investigationLabels[status]}</Badge>
+  const declared = useDomain().investigation?.statusLabels
+  return (
+    <Badge tone={investigationTones[status]}>
+      {declared?.[status] ?? investigationLabels[status]}
+    </Badge>
+  )
 }
 
 /** An identifier such as a rule id; clickable when it leads somewhere. */
@@ -137,7 +142,7 @@ export function Tags({ items, empty = 'None' }: { items: readonly string[]; empt
 
 interface EntityChipProps {
   /** The colour comes from the role or agent this attribute names. */
-  colour: { 'data-role': Role } | { 'data-agent': string }
+  colour: { 'data-hue': number } | { 'data-agent': string }
   children: ReactNode
   title?: string
   /** What clicking does; without it the chip is a plain label. */
@@ -193,7 +198,7 @@ export function RoleChip({ forRole, note }: { forRole: Role; note?: string }) {
   const current = forRole === currentRole
   return (
     <EntityChip
-      colour={{ 'data-role': forRole }}
+      colour={{ 'data-hue': hueOf(forRole) }}
       title={current ? 'Current role' : `Switch to ${roleLabels[forRole]}`}
       onClick={current || !demoOperator(forRole) ? undefined : () => switchRole(forRole)}
       action="⇄"
@@ -224,7 +229,7 @@ export function AgentChip({ agentId, name }: { agentId: string; name: string }) 
 export function RoleLabel({ forRole, prefix }: { forRole: Role; prefix?: string }) {
   const { roleLabels } = useDomain()
   return (
-    <EntityChip colour={{ 'data-role': forRole }}>
+    <EntityChip colour={{ 'data-hue': hueOf(forRole) }}>
       {prefix}
       {roleLabels[forRole]}
     </EntityChip>

@@ -1,26 +1,22 @@
-import type { DomainView } from '@durable-jev/agent-api'
+import type { ViewEntryForm } from '@durable-jev/agent-api'
 import { capitalised, useDomain } from '../domain-context'
-import { valueAt } from '../entry-paths'
+import { changedSections, summaryText } from '../entry-form'
 import { Chip, Tags } from './chips'
 import { Field, Fields } from './ui'
 
 interface Props {
+  form: ViewEntryForm
   sampleId: string
   sample: object
   entry: object
-  fields: DomainView['entryFields']
   onRestore(): void
   onCancel(): void
 }
 
-const shown = (value: unknown) => (typeof value === 'string' ? value : JSON.stringify(value))
-
 /** The case as it will be submitted, beside the form, with what changed from the sample. */
-export function EntrySummary({ sampleId, sample, entry, fields, onRestore, onCancel }: Props) {
+export function EntrySummary({ form, sampleId, sample, entry, onRestore, onCancel }: Props) {
   const name = useDomain().caseName.singular
-  const changed = fields
-    .filter((field) => shown(valueAt(sample, field.path)) !== shown(valueAt(entry, field.path)))
-    .map((field) => field.label)
+  const changed = changedSections(form, sample, entry)
   return (
     <aside className="order-summary" aria-label={`${capitalised(name)} summary`}>
       <h3>{capitalised(name)} summary</h3>
@@ -28,11 +24,23 @@ export function EntrySummary({ sampleId, sample, entry, fields, onRestore, onCan
         <Field label="Sample">
           <Chip>{sampleId}</Chip>
         </Field>
-        {fields.map((field) => (
-          <Field key={field.path} label={field.label}>
-            {shown(valueAt(entry, field.path))}
-          </Field>
-        ))}
+        {form.summary.map((row) => {
+          const text = summaryText(form, row, entry)
+          return (
+            <Field key={row.label} label={row.label}>
+              {typeof text === 'string' ? (
+                text
+              ) : (
+                <ol className="order-route">
+                  {text.map((place, index) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: places repeat and keep their order
+                    <li key={index}>{place}</li>
+                  ))}
+                </ol>
+              )}
+            </Field>
+          )
+        })}
         <Field label="Changed">
           {changed.length === 0 ? (
             <span className="muted">Same as the sample</span>
