@@ -12,6 +12,9 @@
       "path": "../contracts"
     },
     {
+      "path": "../domain-contract"
+    },
+    {
       "path": "../rule-engine"
     },
     {

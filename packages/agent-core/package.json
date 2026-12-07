@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@durable-jev/contracts": "workspace:*",
+    "@durable-jev/domain-contract": "workspace:*",
     "@durable-jev/human-tasks": "workspace:*",
     "@durable-jev/model-providers": "workspace:*",
     "@durable-jev/rule-engine": "workspace:*",

@@ -352,6 +352,9 @@ importers:
       '@durable-jev/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@durable-jev/domain-contract':
+        specifier: workspace:*
+        version: link:../domain-contract
       '@durable-jev/human-tasks':
         specifier: workspace:*
         version: link:../human-tasks
@@ -453,6 +456,9 @@ importers:
       '@durable-jev/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@durable-jev/domain-contract':
+        specifier: workspace:*
+        version: link:../domain-contract
       '@durable-jev/model-providers':
         specifier: workspace:*
         version: link:../model-providers
