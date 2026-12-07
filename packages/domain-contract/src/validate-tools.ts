@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import type { DomainDefinition } from './define-domain.js'
 import { inputSchemaOf } from './define-tool.js'
 import { type DomainIssue, issueAt } from './domain-issue.js'
@@ -128,8 +129,58 @@ function unknownValue(
   return issueAt(contractType, path, 'UNKNOWN_REFERENCE', message, validValues)
 }
 
-/** Reports an investigation whose owner, tools or decider role are not declared. */
+function proposalFieldsOf(
+  investigation: DomainDefinition['investigations'][number],
+): string[] | undefined {
+  try {
+    const schema = z.toJSONSchema(investigation.proposal, { io: 'input' })
+    return schema.type === 'object' ? Object.keys(schema.properties ?? {}) : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function resultActivityIssues(definition: DomainDefinition): DomainIssue[] {
+  return definition.investigations.flatMap((investigation, index) => {
+    const proposalFields = proposalFieldsOf(investigation)
+    return (['propose', 'escalate'] as const).flatMap((kind) => {
+      const path = `investigations[${index}].activity.${kind}`
+      const sentence = investigation.activity[kind]
+      if (sentence.trim() === '') {
+        return [
+          issueAt(
+            'InvestigationDefinition',
+            path,
+            'INVESTIGATION_ACTIVITY_EMPTY',
+            `investigation ${investigation.id} needs an ${kind} activity sentence`,
+          ),
+        ]
+      }
+      if (kind === 'escalate' || !proposalFields) return []
+      return [...sentence.matchAll(placeholder)].flatMap((match) => {
+        const field = match[1] ?? ''
+        return proposalFields.includes(field)
+          ? []
+          : [
+              issueAt(
+                'InvestigationDefinition',
+                path,
+                'UNKNOWN_ACTIVITY_FIELD',
+                `activity of investigation ${investigation.id} uses {${field}}, which is not a top-level proposal field`,
+                proposalFields,
+              ),
+            ]
+      })
+    })
+  })
+}
+
+/** Reports an investigation whose owner, tools, decider role or activity break the contract. */
 export function investigationIssues(definition: DomainDefinition): DomainIssue[] {
+  return [...referenceIssues(definition), ...resultActivityIssues(definition)]
+}
+
+function referenceIssues(definition: DomainDefinition): DomainIssue[] {
   const agentIds = definition.agents.map((agent) => agent.id)
   const toolIds = definition.tools.map((tool) => tool.id)
   const { roles } = definition.vocabulary

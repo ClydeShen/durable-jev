@@ -547,6 +547,30 @@ describe('validateDomain on seeded invalid investigations', () => {
     ])
   })
 
+  it('reports a result activity placeholder that is not a proposal field, with the fields', () => {
+    const activity = { propose: 'Proposes {offerId}', escalate: 'Hands over' }
+    expect(issuesOf(withInvestigation({ activity }))).toEqual([
+      {
+        code: 'UNKNOWN_ACTIVITY_FIELD',
+        contractType: 'InvestigationDefinition',
+        path: 'investigations[0].activity.propose',
+        message:
+          'activity of investigation review-claim uses {offerId}, which is not a top-level proposal field',
+        validValues: ['amountCents'],
+      },
+    ])
+  })
+
+  it('reports an empty result activity', () => {
+    const activity = { propose: 'Proposes {amountCents}', escalate: ' ' }
+    expect(issuesOf(withInvestigation({ activity }))).toEqual([
+      expect.objectContaining({
+        code: 'INVESTIGATION_ACTIVITY_EMPTY',
+        path: 'investigations[0].activity.escalate',
+      }),
+    ])
+  })
+
   it('reports an investigation without its file', () => {
     const directory = copyOfFixture()
     rmSync(join(directory, 'src/investigations/review-claim.ts'))

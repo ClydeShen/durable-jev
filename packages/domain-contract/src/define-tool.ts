@@ -45,8 +45,18 @@ export interface DraftToolContext {
  */
 export interface ToolCallContext<Case = unknown> {
   case: Case
-  investigation: { id: string; incident: unknown }
+  /** `caseRevision` is the revision the investigation began on; the case may have moved on since. */
+  investigation: { id: string; incident: unknown; caseRevision: number }
   trial(patch: JsonMergePatch): Promise<readonly RuleOutcome[]>
+}
+
+/**
+ * What a draft tool gets with each call: everything a read tool gets, and `record`, which appends
+ * an event to the case's timeline. Call it inside the `durable.once` operation so a repeated call
+ * records one event.
+ */
+export interface DraftToolCallContext<Case = unknown> extends ToolCallContext<Case> {
+  record(eventName: string, payload: Record<string, unknown>): void
 }
 
 /**
@@ -55,8 +65,13 @@ export interface ToolCallContext<Case = unknown> {
  * validated against the tool's `output` schema; a thrown error is reported to the investigation
  * as a failed call.
  */
-export type ToolFunction<Input, Output, Case> = {
-  run(input: Input, call: ToolCallContext<Case>): Output | Promise<Output>
+export type ToolFunction<
+  Input,
+  Output,
+  Case,
+  Call extends ToolCallContext<Case> = ToolCallContext<Case>,
+> = {
+  run(input: Input, call: Call): Output | Promise<Output>
 }['run']
 
 interface ToolBase<Input, Output> {
@@ -93,7 +108,7 @@ export interface DraftToolDefinition<Case = unknown, Input = unknown, Output = u
   extends ToolBase<Input, Output> {
   mode: 'draft'
   /** Called once per agent start; the returned function is called once per tool call. */
-  create(context: DraftToolContext): ToolFunction<Input, Output, Case>
+  create(context: DraftToolContext): ToolFunction<Input, Output, Case, DraftToolCallContext<Case>>
 }
 
 /**

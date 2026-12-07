@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { JsonMergePatch } from './define-tool.js'
+import type { JsonMergePatch, ToolCallContext } from './define-tool.js'
 
 /** The id of the tool the core supplies to submit an investigation's result. */
 export const investigationResultToolId = 'submit-investigation-result'
@@ -27,6 +27,28 @@ export type ScriptedStep = { call: string; args: Record<string, unknown> } | { a
  * {@link InvestigationResult}. A live model never uses it.
  */
 export type ScriptedInvestigator = (results: readonly ObservedToolResult[]) => ScriptedStep
+
+/**
+ * What the console shows when the investigation calls the core's result tool: one sentence for a
+ * proposal, with `{field}` placeholders over top-level fields of the proposal, and one for an
+ * escalation. A model never sees it.
+ *
+ * @example
+ * { propose: 'The helper submits its finding: reroute to {offerId}', escalate: 'The helper hands the case to a person' }
+ */
+export interface InvestigationActivity {
+  propose: string
+  escalate: string
+}
+
+/**
+ * The answer of `accepts`. A refusal reaches the model as a failed submission and the
+ * investigation stays running. `details` are what a person reviews beside the proposal, such as
+ * rule pre-check results; the core records them with it.
+ */
+export type ProposalAcceptance =
+  | { ok: true; details?: Record<string, unknown> }
+  | { ok: false; reason: string }
 
 /** What `revisionOf` knows besides the case and the proposal. */
 export interface RevisionContext<Incident = unknown> {
@@ -57,6 +79,17 @@ export interface InvestigationDefinition<Case = unknown, Incident = unknown, Pro
   incident: z.ZodType<Incident>
   /** What a proposal contains. */
   proposal: z.ZodType<Proposal>
+  /** The console sentences for the core's result tool. */
+  activity: InvestigationActivity
+  /**
+   * Checks a proposal before the core records it, with the same capabilities a tool call has
+   * (including `trial`). Omit it to accept every proposal that matches the `proposal` schema.
+   */
+  accepts?(
+    proposal: Proposal,
+    call: ToolCallContext<Case>,
+    context: { materialsDirectory: string },
+  ): ProposalAcceptance | Promise<ProposalAcceptance>
   /** The role of the person who confirms or rejects a proposal. */
   deciderRole: string
   /** Turns a confirmed proposal into the revision of the case; must be pure. */

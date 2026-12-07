@@ -24,15 +24,18 @@ export {
 } from './define-evaluator.js'
 export {
   defineInvestigation,
+  type InvestigationActivity,
   type InvestigationDefinition,
   type InvestigationResult,
   investigationResultToolId,
   type ObservedToolResult,
+  type ProposalAcceptance,
   type RevisionContext,
   type ScriptedInvestigator,
   type ScriptedStep,
 } from './define-investigation.js'
 export {
+  type DraftToolCallContext,
   type DraftToolContext,
   type DraftToolDefinition,
   defineTool,

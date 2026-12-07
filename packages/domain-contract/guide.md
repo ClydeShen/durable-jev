@@ -173,8 +173,10 @@ A tool is usable by an investigation only if listed in its `tools`; an agent lis
   tool also gets `durable` and a writable `db`, and records through `durable.once` so a repeated
   call stores one draft.
 - The function `create` returns is called as `(input, call)`. `call` holds `case` (the case data
-  under investigation), `investigation` (`id`, `incident`) and `trial(patch)`, which returns every
+  under investigation), `investigation` (`id`, `incident`, `caseRevision` it began on) and `trial(patch)`, which returns every
   rule's outcome as if the merge patch were applied, without changing the case.
+  A draft tool's call context also has `record(eventName, payload)`, which appends an event to the
+  case's timeline; call it inside `durable.once`.
 - `activity`: a sentence for the console with `{field}` placeholders over top-level input fields,
   such as `'Searches spare capacity for {legId}'`. A model never sees it.
 
@@ -187,7 +189,11 @@ investigation, `src/investigations/<id>.ts`, built with `defineInvestigation`: `
 declared agent), `description`, `instructions` (system text), `task` (the request), `tools` (declared
 tool ids), `incident` and `proposal` (zod), `deciderRole` (a declared role) and
 `revisionOf(caseData, proposal, context)`, which returns the JSON merge patch a confirmed proposal
-applies. Optional `scripted` stands in for the model during development: from the tool results so
+applies. `activity` holds the console sentences for the result tool (`propose` with `{field}`
+placeholders over top-level proposal fields, and `escalate`). Optional `accepts(proposal, call)`
+checks a proposal before the core records it, with a tool's `call` context and `{ materialsDirectory }`: it returns
+`{ ok: true, details? }` (details are shown with the proposal) or `{ ok: false, reason }`, which the
+model sees as a failed submission. Optional `scripted` stands in for the model during development: from the tool results so
 far it returns `{ call, args }` or `{ answer }`. The core owns the lifecycle and supplies the result
 tool `investigationResultToolId`; a domain never declares one. See `src/investigations/review-claim.ts`
 in the fixture.
@@ -338,7 +344,7 @@ values after `valid:` are what would have been accepted. Fix the first issue, re
 | `UNKNOWN_REFERENCE` | An owner, tool, role, gate rule or label key is not declared; use one from `valid:` |
 | `FOLDER_NAME_MISMATCH`, `PACKAGE_NAME_MISMATCH` | `id` equals the folder name; package is `@durable-jev/domain-<id>` |
 | `MISSING_SOURCE_FILE` | Add `src/evaluators/<id>.ts`, `src/tools/<id>.ts` or `src/investigations/<id>.ts` |
-| `TOOL_DESCRIPTION_LENGTH`, `TOOL_INPUT_SCHEMA`, `TOOL_ACTIVITY_EMPTY`, `UNKNOWN_ACTIVITY_FIELD` | Fix the tool's description (20 to 400), input (object schema), activity (placeholders are input fields) |
+| `TOOL_DESCRIPTION_LENGTH`, `TOOL_INPUT_SCHEMA`, `TOOL_ACTIVITY_EMPTY`, `UNKNOWN_ACTIVITY_FIELD`, `INVESTIGATION_ACTIVITY_EMPTY` | Fix the tool's description (20 to 400), input (object schema), activity (placeholders are input or proposal fields; the result tool needs both sentences) |
 | `TOOL_EXAMPLE_MISSING`, `TOOL_EXAMPLE_INVALID` | Give each tool at least one example that its `input` parses; the path names the field |
 | `MISSING_LABEL` | Label every case status and every role in `presentation` |
 | `RULE_PACK_UNREADABLE` | A rules or parameters file is missing or is not JSON |

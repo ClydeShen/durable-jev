@@ -194,6 +194,15 @@ export interface DomainVocabulary {
 }
 
 /**
+ * What a draft tool gets with each call: everything a read tool gets, and `record`, which appends
+ * an event to the case's timeline. Call it inside the `durable.once` operation so a repeated call
+ * records one event.
+ */
+export interface DraftToolCallContext<Case = unknown> extends ToolCallContext<Case> {
+  record(eventName: string, payload: Record<string, unknown>): void
+}
+
+/**
  * What a draft tool gets when the system starts it: the database of its owning agent, the
  * durable-execution port that makes a draft idempotent, and the materials folder.
  */
@@ -208,7 +217,7 @@ export interface DraftToolDefinition<Case = unknown, Input = unknown, Output = u
   extends ToolBase<Input, Output> {
   mode: 'draft'
   /** Called once per agent start; the returned function is called once per tool call. */
-  create(context: DraftToolContext): ToolFunction<Input, Output, Case>
+  create(context: DraftToolContext): ToolFunction<Input, Output, Case, DraftToolCallContext<Case>>
 }
 
 /**
@@ -285,6 +294,19 @@ export type EvaluatorResult = LeafEvaluation
 export type ExtensionPointId = keyof typeof extensionPoints
 
 /**
+ * What the console shows when the investigation calls the core's result tool: one sentence for a
+ * proposal, with `{field}` placeholders over top-level fields of the proposal, and one for an
+ * escalation. A model never sees it.
+ *
+ * @example
+ * { propose: 'The helper submits its finding: reroute to {offerId}', escalate: 'The helper hands the case to a person' }
+ */
+export interface InvestigationActivity {
+  propose: string
+  escalate: string
+}
+
+/**
  * A question an agent investigates when something goes wrong with a case, answered by a
  * proposal a person confirms or rejects. The core owns the lifecycle (start, propose or
  * escalate, confirm or reject, refuse a stale proposal, apply the revision) and supplies the
@@ -307,6 +329,19 @@ export interface InvestigationDefinition<Case = unknown, Incident = unknown, Pro
   incident: z.ZodType<Incident>
   /** What a proposal contains. */
   proposal: z.ZodType<Proposal>
+  /** The console sentences for the core's result tool. */
+  activity: InvestigationActivity
+  /**
+   * Checks a proposal before the core records it, with the same capabilities a tool call has
+   * (including `trial`). Omit it to accept every proposal that matches the `proposal` schema.
+   */
+  accepts?(
+    proposal: Proposal,
+    call: ToolCallContext<Case>,
+    context: {
+      materialsDirectory: string
+    },
+  ): ProposalAcceptance | Promise<ProposalAcceptance>
   /** The role of the person who confirms or rejects a proposal. */
   deciderRole: string
   /** Turns a confirmed proposal into the revision of the case; must be pure. */
@@ -359,6 +394,21 @@ export interface ObservedToolResult {
   tool: string
   result: unknown
 }
+
+/**
+ * The answer of `accepts`. A refusal reaches the model as a failed submission and the
+ * investigation stays running. `details` are what a person reviews beside the proposal, such as
+ * rule pre-check results; the core records them with it.
+ */
+export type ProposalAcceptance =
+  | {
+      ok: true
+      details?: Record<string, unknown>
+    }
+  | {
+      ok: false
+      reason: string
+    }
 
 /**
  * The reads of a database a read tool may do. A read tool receives a read-only handle: no
@@ -451,9 +501,11 @@ export interface SqlStatement {
  */
 export interface ToolCallContext<Case = unknown> {
   case: Case
+  /** `caseRevision` is the revision the investigation began on; the case may have moved on since. */
   investigation: {
     id: string
     incident: unknown
+    caseRevision: number
   }
   trial(patch: JsonMergePatch): Promise<readonly RuleOutcome[]>
 }
@@ -480,8 +532,13 @@ export type ToolDefinition<Case = unknown, Input = unknown, Output = unknown> =
  * validated against the tool's `output` schema; a thrown error is reported to the investigation
  * as a failed call.
  */
-export type ToolFunction<Input, Output, Case> = {
-  run(input: Input, call: ToolCallContext<Case>): Output | Promise<Output>
+export type ToolFunction<
+  Input,
+  Output,
+  Case,
+  Call extends ToolCallContext<Case> = ToolCallContext<Case>,
+> = {
+  run(input: Input, call: Call): Output | Promise<Output>
 }['run']
 
 /** Options of {@link validateDomain}. */
