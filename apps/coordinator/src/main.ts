@@ -34,7 +34,7 @@ import { OrderBook } from './order-book.js'
 import { type AgentStatus, coordinatorRoutes } from './routes.js'
 
 const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url))
-const materials = process.env.MATERIALS_DIR ?? join(repositoryRoot, 'eval/materials')
+const materials = process.env.MATERIALS_DIR ?? join(repositoryRoot, 'domains/logistics/materials')
 const dataDirectory = process.env.DATA_DIR ?? join(repositoryRoot, 'var/data')
 const webDist = process.env.WEB_DIST ?? join(repositoryRoot, 'apps/web/dist')
 const port = Number(process.env.PORT ?? 4100)

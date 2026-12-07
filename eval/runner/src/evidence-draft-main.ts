@@ -19,7 +19,7 @@ if (process.env.MODEL_MODE === 'live')
   throw new Error('evidence draft control requires scripted mode')
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const directory = createExperimentDirectory(root, 'evidence-draft')
-const input = join(root, 'eval/materials/cases/LOG-002.json')
+const input = join(root, 'domains/logistics/materials/cases/LOG-002.json')
 const shipment = shipmentSchema.parse(JSON.parse(readFileSync(input, 'utf8')).shipment)
 const store = CaseStore.open(join(directory, 'case.sqlite'), shipmentSchema.parse)
 const scope = {

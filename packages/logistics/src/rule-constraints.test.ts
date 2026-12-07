@@ -6,7 +6,7 @@ import type { RuleSet } from '@durable-jev/rule-engine'
 import { afterEach, describe, expect, it } from 'vitest'
 import { loadLogisticsRulePack } from './logistics-runtime.js'
 
-const materials = fileURLToPath(new URL('../../../eval/materials/', import.meta.url))
+const materials = fileURLToPath(new URL('../../../domains/logistics/materials/', import.meta.url))
 const copies: string[] = []
 
 afterEach(() => {

@@ -1,13 +1,20 @@
 // Records a hash of every protected source file in eval/materials.lock.json: the PRD, the policy,
-// the rules and the test materials. With --check it fails instead when a protected file changed
-// since the lock was written, so such a change needs a deliberate `pnpm materials:lock`.
+// the rules and the test materials, which live in domains/*/materials. With --check it fails instead
+// when a protected file changed since the lock was written, so such a change needs a deliberate
+// `pnpm materials:lock`.
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const lockFile = 'eval/materials.lock.json'
-const protectedPaths = ['.harness/prd.md', 'eval/materials']
+const protectedPaths = [
+  '.harness/prd.md',
+  ...readdirSync(`${root}domains`, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(`${root}domains/${entry.name}/materials`))
+    .map((entry) => `domains/${entry.name}/materials`)
+    .sort(),
+]
 
 function filesUnder(path) {
   if (!statSync(root + path).isDirectory()) return [path]

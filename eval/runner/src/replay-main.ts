@@ -6,7 +6,7 @@ import { JevJudge } from '@durable-jev/model-providers'
 import { replayCase } from './replay.js'
 
 const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url))
-const materials = join(repositoryRoot, 'eval/materials')
+const materials = join(repositoryRoot, 'domains/logistics/materials')
 const reportDirectory = join(repositoryRoot, 'var/reports')
 
 const live = process.env.MODEL_MODE === 'live'

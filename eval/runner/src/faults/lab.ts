@@ -17,7 +17,7 @@ import {
 import { type Judge, ScriptedJudge } from '@durable-jev/model-providers'
 
 const repositoryRoot = fileURLToPath(new URL('../../../../', import.meta.url))
-export const materials = join(repositoryRoot, 'eval/materials')
+export const materials = join(repositoryRoot, 'domains/logistics/materials')
 const catalog = loadCaseCatalog(join(materials, 'cases'))
 
 export function caseFile(caseId: string): CaseFile {

@@ -48,8 +48,10 @@ tools/
   launcher/               One-command start; kill and restart processes by name (used by the demo controls)
   rule-authoring/         Rule-authoring agent: policy text → validated rule proposals and a diff
 spikes/                   One-off P0 checks, not depended on by the product code
+domains/
+  logistics/
+    materials/            policy-v1.md, rules.json, cases/, mock-data/, screening/, authoring/ (authoring recordings)
 eval/
-  materials/              policy-v1.md, rules.json, cases/, mock-data/, screening/, authoring/ (authoring recordings)
   runner/                 Replay, screening, faults, policy continuity and investigation controls
 docs/                     User documents
 var/                      Runtime data and logs, gitignored

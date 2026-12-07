@@ -16,7 +16,9 @@ import { evidenceTools } from './evidence-tools.js'
 
 function fixture(path = ':memory:') {
   const shipment = loadCaseFile(
-    fileURLToPath(new URL('../../../eval/materials/cases/LOG-002.json', import.meta.url)),
+    fileURLToPath(
+      new URL('../../../domains/logistics/materials/cases/LOG-002.json', import.meta.url),
+    ),
   ).shipment
   const cases = CaseStore.open(path, shipmentSchema.parse)
   if (!cases.caseRecord(shipment.caseId)) cases.putCase(shipment, '2026-10-24T00:00:00Z')

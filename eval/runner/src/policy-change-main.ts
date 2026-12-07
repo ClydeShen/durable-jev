@@ -25,7 +25,7 @@ const root = fileURLToPath(new URL('../../../', import.meta.url))
 const run = createExperimentDirectory(root, 'policy-change')
 const baseline = join(run, 'baseline')
 const candidate = join(run, 'candidate')
-cpSync(join(root, 'eval/materials'), baseline, { recursive: true, errorOnExist: true })
+cpSync(join(root, 'domains/logistics/materials'), baseline, { recursive: true, errorOnExist: true })
 cpSync(baseline, candidate, { recursive: true, errorOnExist: true })
 
 const parametersFile = join(candidate, 'policy-parameters.json')

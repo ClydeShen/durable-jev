@@ -20,7 +20,7 @@ import { investigationRoutes } from './investigation-routes.js'
 
 const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url))
 const agentId = logisticsAgentIdSchema.parse(process.env.AGENT_ID)
-const materials = process.env.MATERIALS_DIR ?? join(repositoryRoot, 'eval/materials')
+const materials = process.env.MATERIALS_DIR ?? join(repositoryRoot, 'domains/logistics/materials')
 const dataDirectory = process.env.DATA_DIR ?? join(repositoryRoot, 'var/data')
 const port = Number(process.env.PORT)
 

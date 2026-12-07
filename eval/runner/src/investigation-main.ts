@@ -20,7 +20,7 @@ if (mode !== undefined && mode !== 'prepare') throw new Error(`unknown investiga
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const run = createExperimentDirectory(root, 'investigation')
 const inputs = join(run, 'materials')
-cpSync(join(root, 'eval/materials'), inputs, { recursive: true, errorOnExist: true })
+cpSync(join(root, 'domains/logistics/materials'), inputs, { recursive: true, errorOnExist: true })
 const hashes = packHashes(inputs)
 const child = new URL('./investigation-child.js', import.meta.url)
 const offerConditions = ['original', 'first-valid', 'no-valid', 'no-offers'] as const
@@ -199,7 +199,7 @@ for (const observation of observations) {
 }
 
 assertPackHashes(inputs, hashes)
-assertPackHashes(join(root, 'eval/materials'), hashes)
+assertPackHashes(join(root, 'domains/logistics/materials'), hashes)
 if (
   canonicalJson(implementationHashes()) !== canonicalJson(provenance.implementationHashes) ||
   fileHash(comparisonPlan) !== comparisonPlanHash

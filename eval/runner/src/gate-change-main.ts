@@ -14,7 +14,7 @@ import { prepareGatePack, rehearseGateAuthoring } from './gate-change-packs.js'
 
 if (process.env.MODEL_MODE === 'live') throw new Error('gate characterization is scripted only')
 const root = fileURLToPath(new URL('../../../', import.meta.url))
-const source = join(root, 'eval/materials')
+const source = join(root, 'domains/logistics/materials')
 const sourceHashes = packHashes(source)
 const run = createExperimentDirectory(root, 'gate-change')
 const baseline = join(run, 'baseline')

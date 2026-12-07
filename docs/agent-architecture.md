@@ -2,7 +2,7 @@
 
 For a technical leader deciding whether this approach can carry a large rule estate: how many
 agents there are, what each owns, how they work together, and what it takes to grow and maintain
-them. Numbers come from the current rule pack (`eval/materials/rules.json`) and the evidence runs
+them. Numbers come from the current rule pack (`domains/logistics/materials/rules.json`) and the evidence runs
 (`pnpm replay`, `pnpm faults`, `pnpm screening`).
 
 ## The idea in one paragraph

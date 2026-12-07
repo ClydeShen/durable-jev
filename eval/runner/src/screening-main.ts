@@ -6,7 +6,7 @@ import { JevJudge, ScriptedJudge } from '@durable-jev/model-providers'
 import { loadScreeningSamples, screenSample, scriptedAnswers } from './screening.js'
 
 const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url))
-const materials = join(repositoryRoot, 'eval/materials')
+const materials = join(repositoryRoot, 'domains/logistics/materials')
 const reportDirectory = join(repositoryRoot, 'var/reports')
 const live = process.env.MODEL_MODE === 'live'
 

@@ -61,7 +61,7 @@
       "reason": "third-party names and quotations"
     },
     {
-      "pattern": "eval/materials/**",
+      "pattern": "domains/*/materials/**",
       "reason": "protected materials keep the old format by owner decision"
     },
     {

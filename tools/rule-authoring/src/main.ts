@@ -31,7 +31,9 @@ const argumentsOf = parseArgs({
     apply: { type: 'boolean' },
   },
 })
-const materials = resolve(argumentsOf.values.materials ?? join(repositoryRoot, 'eval/materials'))
+const materials = resolve(
+  argumentsOf.values.materials ?? join(repositoryRoot, 'domains/logistics/materials'),
+)
 const proposalsDirectory = resolve(
   argumentsOf.values.output ?? join(repositoryRoot, 'var/authoring'),
 )

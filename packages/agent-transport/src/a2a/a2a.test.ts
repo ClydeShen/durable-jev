@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
 import type { AgentCaseState, AgentClient } from '@durable-jev/agent-core'
 import express from 'express'
@@ -49,9 +50,15 @@ beforeAll(async () => {
 
 afterAll(() => server.close())
 
+// Read as a file, not imported: the rule-core boundary forbids importing domain modules from packages.
 const log001Shipment = (
-  await import('../../../../eval/materials/cases/LOG-001.json', { with: { type: 'json' } })
-).default.shipment as Parameters<AgentClient['submit']>[0]
+  JSON.parse(
+    readFileSync(
+      new URL('../../../../domains/logistics/materials/cases/LOG-001.json', import.meta.url),
+      'utf8',
+    ),
+  ) as { shipment: Parameters<AgentClient['submit']>[0] }
+).shipment
 
 describe('A2A adapter', () => {
   it('maps a skill call to one completed A2A task carrying the result', async () => {

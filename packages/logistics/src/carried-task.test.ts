@@ -5,7 +5,7 @@ import { loadCaseFile } from './case-file.js'
 import { createLocalLogisticsAgents } from './logistics-runtime.js'
 import { applyRevision } from './revision.js'
 
-const materials = fileURLToPath(new URL('../../../eval/materials/', import.meta.url))
+const materials = fileURLToPath(new URL('../../../domains/logistics/materials/', import.meta.url))
 
 describe('a change that leaves a waiting rule untouched', () => {
   it('keeps its task open on the new revision, so the person can still act on it', async () => {

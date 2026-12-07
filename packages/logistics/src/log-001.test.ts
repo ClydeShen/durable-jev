@@ -8,7 +8,7 @@ import { loadCaseFile } from './case-file.js'
 import { loadLogisticsRulePack } from './logistics-runtime.js'
 import { loadReferenceData } from './reference-data.js'
 
-const materials = fileURLToPath(new URL('../../../eval/materials/', import.meta.url))
+const materials = fileURLToPath(new URL('../../../domains/logistics/materials/', import.meta.url))
 
 describe('LOG-001 materials', () => {
   it('pass every applicable rule and wait only for the warehouse to load', async () => {

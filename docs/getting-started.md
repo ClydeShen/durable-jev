@@ -65,7 +65,7 @@ blocks it), dispatching twice.
 
 | `MODEL_MODE` | Behaviour |
 |---|---|
-| `scripted` (default) | No real model is called; Jev's judgements replay `scriptedJudgements` from `eval/materials/cases/*.json` |
+| `scripted` (default) | No real model is called; Jev's judgements replay `scriptedJudgements` from `domains/logistics/materials/cases/*.json` |
 | `live` | Calls the real Jev (`TYPESAFE_API_KEY`). Real calls happen only when this is set to `live` explicitly |
 
 Copy `.env.example` to `.env` and edit it; `pnpm start` reads it. `pnpm models:live-check` has each
@@ -83,5 +83,5 @@ of the two real models answer a sample question once.
 | `packages/model-providers` | Jev, structured output, scripted judgements |
 | `packages/logistics` | Reference data, case files, turning an order into rule facts |
 | `packages/store` | SQLite, migrations, idempotent operations, outbox |
-| `eval/materials` | Policy text, policy parameters, rule pack, mock data, cases |
+| `domains/logistics/materials` | Policy text, policy parameters, rule pack, mock data, cases |
 | `var/data` | Runtime databases (not committed) |

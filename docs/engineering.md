@@ -45,7 +45,7 @@ secret scan is skipped with a notice and CI still runs it.
 
 ## Protected files
 
-The PRD (`.harness/prd.md`) and everything under `eval/materials/` (policy, rules, test cases,
+The PRD (`.harness/prd.md`) and everything under `domains/*/materials/` (policy, rules, test cases,
 screening samples, mock data) are source material, not code: an agent must not reshape them to
 make a check pass. Three layers, each catching what the previous one cannot:
 

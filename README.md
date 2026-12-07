@@ -44,7 +44,7 @@ Document ownership and update rules are in [.harness/README.md](.harness/README.
 |---|---|
 | `apps/` | `coordinator` (order coordination agent and API), `agent` (the business agent processes), `web` (the console) |
 | `packages/` | The reusable core: `contracts`, `rule-engine`, `agent-core`, `agent-harness`, `agent-transport`, `logistics` and more |
-| `eval/` | Demo materials, replay, screening and fault scenarios |
+| `eval/` | Replay, screening and fault scenarios; source materials live in `domains/*/materials/` |
 | `tools/`, `scripts/` | Development helpers |
 | `spikes/` | Reproducible experiments from the M0 spikes |
 
