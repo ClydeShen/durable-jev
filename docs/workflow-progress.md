@@ -11,7 +11,7 @@ Milestone scope and acceptance are owned by [branch-strategy.md](branch-strategy
 
 | Milestone | Status | Remaining acceptance work |
 |---|---|---|
-| M1 domain contract | Not started | Drift and vocabulary checks pass; seeded invalid domains reported exactly; boundary rules hold |
+| M1 domain contract | Delivered on the working branch; awaiting owner acceptance | Owner acceptance, then the `milestone/01-domain-contract` archive |
 | M2 logistics domain | Not started | Replay 8/8, faults F01-F18, native/A2A and browser behavior unchanged; rule core has no logistics import; materials moved without content edits |
 | M3 LLM judgement | Not started | Scripted tests and fault cases pass; no real calls without authorization |
 | M4 insurance domain | Not started | AI-native acceptance test passes; rule-core changes recorded as contract defects |
@@ -29,6 +29,7 @@ No milestone has been accepted for archiving.
 | Offer investigation strategies | [investigation-experiment.md](archive/investigation-experiment.md) | Authored strategies, Pi memory/SQLite recovery controls |
 | Selected real semantic judgments | [jev-probe.md](archive/jev-probe.md) | Bounded development probes; no blind accuracy or authoring-cost conclusion |
 | Open-question drafts and document tools | [open-question-pilot.md](archive/open-question-pilot.md) | Delivery-agent drafts plus separate scripted tool/process-recovery evidence |
+| M1 domain contract checks | `pnpm check` on `feat/durable-policy-workflow` (2026-12-07): 293 tests; API snapshot, guide coverage and size budgets, vocabulary, boundary rules and `domain:check --all` pass; `pnpm replay` 8 cases with 0 failing steps; `pnpm faults` all scenarios held | Scripted checks only. `domains/` holds no domain, so `domain:check` ran only on the test fixture; boundary rule for domains exercised on temporary folders; no live model calls |
 
 Technical review follows the source contracts, full post-baseline diff and state ownership in
 these reports. Business review follows policy effects, repeated work, manual intervention and

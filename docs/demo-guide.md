@@ -48,9 +48,9 @@
 | # | 点什么 | 屏幕上会看到 | 你说 |
 |---|---|---|---|
 | 1 | 左侧选 **LOG-004**，中间点 **Agents** | 5 张 agent 卡片和它们之间的箭头 | "每张卡片是一个 agent，负责一块业务：接单协调、货物合规、运输计划、商务、目的地合规。" |
-| 2 | 指着卡片上的小标签（Expression / Jev / Human / Combined） | 每个 agent 的规则构成 | "多数规则是配置：公式、语义问题和人工审批步骤。这里只显示一条专用代码规则，不代表整个系统只写了一条代码，也不代表生成和审核成本已经测完。" |
+| 2 | 指着卡片上的小标签（Expression / Judgement / Lookup table / Human / Code / Combined） | 每个 agent 的规则构成，即每条规则的 evaluation kind | "多数规则是配置：公式、判断问题、查表和人工审批步骤。这里只显示一条专用代码规则，不代表整个系统只写了一条代码，也不代表生成和审核成本已经测完。" |
 | 3 | 指着箭头上的数字 | 例如商务 → 订单协调 "4" | "箭头表示一个 agent 用到另一个 agent 的结论，数字是用到几条；各自的数据库仍然独立。" |
-| 4 | 点 **Cargo assurance** 卡片 | 右侧打开 agent 名片 | "名片上写着它负责什么、要哪些人参与。" |
+| 4 | 点 **Cargo assurance** 卡片 | 右侧打开 agent 名片，**Domain** 一行显示 logistics 和版本 | "名片上写着它负责什么、要哪些人参与、属于哪个领域。Agent Card 和 `/agent/summary` 也报告同样的领域、规则包和 evaluation kind。" |
 | 5 | 名片底部展开 **What is a Durable Agent?** | 五条特性 | 挑一句讲："进程挂了，从断的地方接着跑；等人可以等几天。" |
 | 6 | 点名片 **Its rules** 标题旁的右箭头图标（提示 **Show its rule graph**）；也可回到 **Agents** 双击 **Cargo assurance** 节点 | 只显示货物合规的规则，虚线框是别的 agent 的规则 | "这是它内部的规则流程，虚线是它依赖的外部结论。" |
 | 7 | 点视图标签旁的开关 **Only Cargo assurance** | 关掉显示全部规则，再打开又只看这个 agent | "随时可以在单个 agent 和整张规则图之间切换。" |
@@ -244,6 +244,19 @@
 | 4 | 打开 `docs/open-question-pilot.md` 的 Provisional delivery review 和对应结果 JSON | 三个单证／事故／方案变更的调查草稿 | "这些来自独立的新会话，未在项目运行时执行工具，也未独立验收业务结论。" |
 | 5 | 技术观众需要边界验证时，运行 `pnpm exec vitest run packages/logistics/src/evidence-tools.test.ts` | 离线测试通过，包含参数拒绝、未注册工具和同库双订单隔离 | "这里核查宿主如何拒绝无效调用，不代表模型已经通过判断质量评估。" |
 | 6 | 需要核查模型接口时，打开 `packages/agent-core/src/judgement-evaluator.test.ts` 的 provider substitution 分组，运行该文件的测试 | 相同规则／事实替换适配器后结果一致；越界概率和失败响应成为 ERROR | "这里用假传输验证 Jev 接口兼容和宿主校验，还不是不同真实模型的质量比较。" |
+
+## 场景 14：领域契约（报告演示，M1）
+
+这一段展示：规则核心不认识任何行业，行业以"领域"的形式按 `@durable-jev/domain-contract` 契约接入。当前 `domains/` 里还没有领域：物流在 M2 迁入，保险在 M4 由新会话按指南编写。现场只演示终端，不切换界面。
+
+| # | 操作 | 会看到 | 你说 |
+|---|---|---|---|
+| 1 | 打开 `domains/AGENTS.md`，再打开它指向的 `packages/domain-contract/guide.md` | 20 行以内的入口，指南按扩展点和 evaluation kind 分节 | "写领域的人或 agent 只从这里进入，类型定义就是说明书。" |
+| 2 | 运行 `pnpm domain:check minimal-does-not-exist` | 明确报出没有这个领域，退出码 1 | "校验命令给出的错误是精确的。" |
+| 3 | 运行 `pnpm exec vitest run packages/domain-contract/src/validate-domain.test.ts tools/domain-check` | 测试通过，包括故意写错的领域：未知 evaluator、重复 id、命名违规等 | "每个错误都写明契约类型、规则 id 和合法取值，没有多报也没有漏报。" |
+| 4 | 运行 `pnpm check` | 含 API 快照漂移、指南覆盖、词汇检查和依赖边界检查，全部通过 | "契约一改，快照和指南检查就会失败；界面只依赖公开 API，不依赖规则核心。" |
+
+这里是脚本化检查，不是 AI-native 验收：用新会话按 `domains/AGENTS.md` 写出保险领域并通过 `pnpm domain:check insurance`，属于 M4。
 
 ## 后续保险领域的展示位置（尚未实现，不现场操作）
 
