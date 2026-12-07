@@ -15,11 +15,23 @@ const files = [
   'AGENTS.md',
   'GLOSSARY.md',
   'GLOSSARY-MAP.md',
-  'packages/logistics/GLOSSARY.md',
   'packages/domain-contract/guide.md',
   'domains/AGENTS.md',
 ].map((path) => join(root, path))
-files.push(...markdown(join(root, 'docs')), ...markdown(join(root, '.harness')))
+const domainDocuments = (name) =>
+  existsSync(join(root, 'domains'))
+    ? readdirSync(join(root, 'domains'), { withFileTypes: true }).flatMap((entry) =>
+        entry.isDirectory() && existsSync(join(root, 'domains', entry.name, name))
+          ? [join(root, 'domains', entry.name, name)]
+          : [],
+      )
+    : []
+files.push(
+  ...domainDocuments('GLOSSARY.md'),
+  ...domainDocuments('README.md'),
+  ...markdown(join(root, 'docs')),
+  ...markdown(join(root, '.harness')),
+)
 const standard = join(root, '.harness/README.md')
 const register = read(standard).split('## Document ownership')[1]?.split('## Lifecycle')[0] ?? ''
 const entries = [...register.matchAll(/^\| \[[^\]]+\]\(([^)]+\.md)\) \|/gm)]

@@ -81,7 +81,7 @@ of the two real models answer a sample question once.
 | `packages/rule-engine` | Rule graph evaluation, FEEL expressions, combinators, validation, fingerprints and invalidation |
 | `packages/human-tasks` | Human task state machine and approval chains |
 | `packages/model-providers` | Jev, structured output, scripted judgements |
-| `packages/logistics` | Reference data, case files, turning an order into rule facts |
+| `domains/logistics` | The logistics domain: rule pack materials, case files, reference data, facts, evaluators, tools and the reroute investigation |
 | `packages/store` | SQLite, migrations, idempotent operations, outbox |
 | `domains/logistics/materials` | Policy text, policy parameters, rule pack, mock data, cases |
 | `var/data` | Runtime databases (not committed) |

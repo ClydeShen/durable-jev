@@ -4,8 +4,7 @@
 
 - [Rule core](GLOSSARY.md): the industry-agnostic vocabulary every domain shares: domain, agent,
   evaluation kinds, judges, decisions, completion.
-- [Logistics](packages/logistics/GLOSSARY.md): the first domain. Its glossary moves to
-  `domains/logistics/GLOSSARY.md` with the domain.
+- [Logistics](domains/logistics/GLOSSARY.md): the first domain, in `domains/logistics`.
 - Motor insurance: the second domain. Its glossary is added with the domain.
 
 ## Relationships

@@ -25,8 +25,9 @@ whole-agent Pi Durable scheduling are integrated into the business runtime.
 
 ```
 apps/
-  coordinator/            Order coordination agent (R01, R02, R08, R37–R40, dispatcher confirmation) + orchestrator + gateway (API, static pages)
-  agent/                  Shared service entry point with logistics assembly, started by AGENT_ID as:
+  coordinator/            Hosts the agent that owns the completion gate rule + orchestrator + gateway (API, static pages); imports the configured domain by package name
+  agent/                  Shared service entry point: imports the configured domains (`DOMAINS`), validates them and runs the agent `AGENT_ID` selects. The logistics domain declares:
+                            order-coordination  R01, R02, R08, R37–R40 (the gate rule R40); dispatcher confirmation
                             cargo-assurance     R03, R04, R09–R15, R17–R23; compliance, quality and warehouse tasks
                             transport-planning  R05–R07, R16, R24–R26, R29, R30; investigation, planner confirmation
                             commercial-control  R27, R31–R36 + CUST-* extension rules; commercial approvals
@@ -34,14 +35,14 @@ apps/
   web/                    Console and demo controls; depends only on `agent-api`
 packages/
   agent-api/              The published HTTP API of the agents and the coordinator: wire types only, no runtime code; the coordinator builds its responses against it
-  contracts/              Zod contracts: generic BusinessCase, identities, scopes and human tasks; legacy logistics DTOs remain here for compatibility
+  contracts/              Zod contracts: generic BusinessCase, identities, scopes, statuses and human tasks; no domain types
+  domain-contract/        The only rule-core package a domain imports: defineDomain, defineTool, defineInvestigation, validateDomain, the guide and the API snapshot
   rule-engine/            Pure functions: validation, combinators, evaluation, invalidation, the extension rule index
   store/                  SQLite connection, migrations, idempotent operations, outbox (the coordinator collects events into the observation store)
   model-providers/        The Judge interface: jev, structured-output, scripted
-  agent-core/             Agent runtime: rule pack, case evaluation, human gates, AgentClient and CaseOrchestrator
+  agent-core/             Agent runtime: rule pack, case evaluation, human gates, AgentClient and CaseOrchestrator; assembles agents from a validated domain (`assembleAgent`, `createLocalAgents`), completion, case status, revision, the investigation desk and the case catalog
   agent-transport/        Two transports for AgentClient: native/ (HTTP client and agent routes), a2a/ (Agent Card, business task ↔ A2A Task)
   human-tasks/            Human task state machine and approval chains
-  logistics/              Reference data, case files, fact building, logistics agent assembly, release transaction, reroute investigation (reroute/)
   agent-harness/          Investigation runtime: DurableInvestigator on Pi Durable and its controls (tool budget, data isolation)
   service-kit/            Service boilerplate: Express, pino logs, health checks, demo role headers, error handling
 tools/
@@ -49,7 +50,7 @@ tools/
   rule-authoring/         Rule-authoring agent: policy text → validated rule proposals and a diff
 spikes/                   One-off P0 checks, not depended on by the product code
 domains/
-  logistics/
+  logistics/              `@durable-jev/domain-logistics`: `defineDomain` in `src/index.ts`, `src/evaluators/`, `src/tools/`, `src/investigations/`, order schema, facts, reference data, presentation; README and GLOSSARY
     materials/            policy-v1.md, rules.json, cases/, mock-data/, screening/, authoring/ (authoring recordings)
 eval/
   runner/                 Replay, screening, faults, policy continuity and investigation controls
@@ -58,7 +59,10 @@ var/                      Runtime data and logs, gitignored
 ```
 
 Dependencies point inward: `apps → packages`; `rule-engine` and `contracts` depend on no IO package;
-`agent-harness` depends on no specific business.
+`agent-harness` depends on no specific business. A domain imports only `domain-contract`; rule-core
+packages never import a domain. Apps, `eval/runner` and `tools/` compose a domain: the apps import
+it dynamically by package name (`@durable-jev/domain-<id>`), the evaluation tools import
+`@durable-jev/domain-logistics` directly.
 
 ### Rule-core ports
 
@@ -266,10 +270,19 @@ the policy parameters. On failure the service refuses to start a release.
   stores and no cross-app code imports. Native/A2A validate the same outcomes and decision shapes;
   receiving runtimes also validate domain data before storage. Request receipts are in-memory,
   deduplicate completed retries in-process and are cleared on reset; they are not durable state.
+- Composition at the edge: `DOMAINS` (set by the launcher, default `logistics`) names the domains.
+  `loadDomains` imports each by package name through the app's own `import()`, runs `validateDomain`
+  and checks agent ids are unique. `AGENT_ID` selects one of the domain's `AgentDeclaration`s and
+  `assembleAgent` opens its store (the agent's, its evaluators' and, for an investigation owner,
+  the investigations migrations), creates the evaluators it owns, builds facts with `factsOf` and
+  loads the rule pack with constraints derived from the declarations. The coordinator hosts the
+  agent that owns `completion.gateRule` and serves the domain's presentation; the agent that owns an
+  investigation opens its desk (`openDesk`). `createLocalAgents` assembles every agent in one
+  process for the replay runner and the faults.
 - Extension: a new agent starts from the same template (service-kit + rule pack + Agent Card), the
   launcher/coordinator endpoint configuration supplies its address, its A2A card is discovered
-  on use, and R40 gains one dependency. Logistics profiles validate its identity. Existing agent
-  business implementations are reused. Agents are split by responsibility, approvers, release
+  on use, and R40 gains one dependency. The domain's agent declarations validate its identity.
+  Existing agent business implementations are reused. Agents are split by responsibility, approvers, release
   cadence and data ownership, not by rule count.
 - Each agent owns its rule outcomes and human waiting in project SQLite. Pi Durable
   owns the optional investigation conversation and completed tool checkpoints. Domain transactions
@@ -325,7 +338,7 @@ investigation per case revision from an `InvestigationDefinition` and supplies t
 `check-plan` for the reroute investigation, which explores replacement transport capacity; its
 `accepts` check repeats the rule pre-check before a proposal is recorded. The tool block an
 investigation sends is generated in name order and kept under a token budget (a test in
-`packages/logistics/src/investigations/reroute.test.ts`).
+`eval/runner/src/logistics/reroute-tool-block.test.ts`).
 
 The experimental logistics tools `read-case-evidence` and `submit-evidence-draft` are not part of
 the reroute investigation. The trusted call context supplies the case, its revision and the

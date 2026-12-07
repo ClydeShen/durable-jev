@@ -115,14 +115,19 @@
   ],
   "exceptions": [
     {
-      "file": "packages/logistics/src/case-file.ts",
+      "file": "domains/logistics/src/case-file.ts",
       "term": "ready to dispatch",
       "reason": "reads the protected case files' old status word and translates it to READY"
     },
     {
-      "file": "packages/logistics/src/case-file.test.ts",
+      "file": "domains/logistics/src/case-file.test.ts",
       "term": "ready to dispatch",
       "reason": "tests the translation of the protected case files' old status word"
+    },
+    {
+      "file": "domains/logistics/src/presentation.ts",
+      "term": "ready to dispatch",
+      "reason": "the console's label for the READY status, the words the demo audience reads"
     },
     {
       "file": "docs/adr/0001-agent-means-rule-service.md",

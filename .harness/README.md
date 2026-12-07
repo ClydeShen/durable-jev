@@ -13,7 +13,8 @@ Each Markdown document has one registered responsibility and an event that justi
 | [README](../README.md) | entry | Repository navigation and quick start | An entry, command or document moves |
 | [Glossary map](../GLOSSARY-MAP.md) | agreement | Vocabulary contexts and how they relate | A context is added or a relationship changes |
 | [Glossary](../GLOSSARY.md) | agreement | Rule-core vocabulary: one term per concept, terms to avoid | The owner resolves a rule-core term |
-| [Logistics glossary](../packages/logistics/GLOSSARY.md) | agreement | Logistics domain vocabulary | The owner resolves a logistics term |
+| [Logistics glossary](../domains/logistics/GLOSSARY.md) | agreement | Logistics domain vocabulary | The owner resolves a logistics term |
+| [Logistics domain](../domains/logistics/README.md) | guide | The logistics domain's coverage, agents, roles and known limits | The domain's agents, roles, coverage or limits change |
 | [ADR 0001](../docs/adr/0001-agent-means-rule-service.md) | agreement | Why an agent is a durable rule service, not an LLM loop | Owner supersedes the decision |
 | [AGENTS](../AGENTS.md) | entry | Delivery instructions, verification self-check and skill handling | Delivery rules change |
 | [Documentation standard](README.md) | standard | This register, lifecycle and writing rules | A responsibility or maintenance rule changes |
