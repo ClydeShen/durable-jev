@@ -235,7 +235,12 @@ export interface AgentStatus {
   agentId: string
   available: boolean
   summary?: {
+    /** The domain the agent belongs to. */
+    domain: { id: string; version: string }
     rulePackVersion: string
+    rulePacks: { policyVersion: string; ruleSetVersion: string }[]
+    /** The evaluation kinds the agent's rules use. */
+    evaluationKinds: EvaluationKind[]
     rulesByKind: Partial<Record<EvaluationKind, number>>
     cases: number
     openTasksByRole: Partial<Record<Role, number>>

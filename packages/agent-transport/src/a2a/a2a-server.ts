@@ -7,7 +7,7 @@ import {
   InMemoryTaskStore,
 } from '@a2a-js/sdk/server'
 import { agentCardHandler, jsonRpcHandler, UserBuilder } from '@a2a-js/sdk/server/express'
-import type { AgentClient } from '@durable-jev/agent-core'
+import type { AgentClient, AgentSummary } from '@durable-jev/agent-core'
 import { businessCaseSchema } from '@durable-jev/contracts'
 import { ruleOutcomeSchema } from '@durable-jev/rule-engine'
 import { Router } from 'express'
@@ -30,7 +30,26 @@ export interface AgentProfile {
   description: string
 }
 
-export function agentCard(profile: AgentProfile, baseUrl: string, version: string): AgentCard {
+/**
+ * The URI of the card extension that describes the agent's domain. A2A's `AgentCard` has no
+ * metadata field; protocol extensions in `capabilities.extensions` carry a URI, a description and
+ * free-form `params`, so the domain facts go there.
+ */
+export const domainDescriptionExtensionUri = 'urn:durable-jev:extensions:domain-description:v1'
+
+type DomainDescription = Pick<AgentSummary, 'domain' | 'rulePacks' | 'evaluationKinds'>
+
+/**
+ * The agent's Agent Card. With `domainFacts`, the card also reports the agent's domain, domain
+ * version, rule packs and evaluation kinds as a non-required extension, so any A2A client can read
+ * them without knowing this system.
+ */
+export function agentCard(
+  profile: AgentProfile,
+  baseUrl: string,
+  version: string,
+  domainFacts?: DomainDescription,
+): AgentCard {
   return {
     name: profile.name,
     description: profile.description,
@@ -44,7 +63,24 @@ export function agentCard(profile: AgentProfile, baseUrl: string, version: strin
       },
     ],
     provider: undefined,
-    capabilities: { streaming: false, pushNotifications: false, extensions: [] },
+    capabilities: {
+      streaming: false,
+      pushNotifications: false,
+      extensions: domainFacts
+        ? [
+            {
+              uri: domainDescriptionExtensionUri,
+              description: 'The domain this agent belongs to, its rule packs and evaluation kinds',
+              required: false,
+              params: {
+                domain: domainFacts.domain,
+                rulePacks: domainFacts.rulePacks,
+                evaluationKinds: domainFacts.evaluationKinds,
+              },
+            },
+          ]
+        : [],
+    },
     securitySchemes: {},
     securityRequirements: [],
     defaultInputModes: ['application/json'],

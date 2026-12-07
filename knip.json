@@ -16,7 +16,7 @@
     },
     "packages/domain-contract": {
       "project": ["src/**/*.ts"],
-      "ignoreIssues": { "src/**": ["types"], "src/index.ts": ["exports"] }
+      "ignoreIssues": { "src/**": ["types"] }
     },
     "apps/agent": {
       "entry": ["src/main.ts"],
@@ -32,6 +32,10 @@
     },
     "tools/launcher": {
       "entry": ["src/main.ts", "src/demo-reset.ts"],
+      "project": ["src/**/*.ts"]
+    },
+    "tools/domain-check": {
+      "entry": ["src/main.ts"],
       "project": ["src/**/*.ts"]
     },
     "tools/rule-authoring": {

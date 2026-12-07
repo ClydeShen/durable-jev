@@ -32,7 +32,7 @@ export default defineDomain({
     entityVersions: { amount: 1 },
     root: { scope: { kind: 'claim' }, facts: { ...claim } },
     collections: {},
-    context: {},
+    context: { claim },
   }),
   agents: [
     {

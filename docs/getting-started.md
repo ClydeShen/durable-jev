@@ -46,6 +46,7 @@ blocks it), dispatching twice.
 | `pnpm start` | Build and start every service, reading `.env` if present |
 | `pnpm start:a2a` | The same, but order coordination calls the other agents over A2A (Agent Card + JSON-RPC) |
 | `pnpm demo:reset` | Load the demo cases again (with the services running) |
+| `pnpm domain:check <id>` | Validate `domains/<id>` against the domain contract and run its cases; see [domains/AGENTS.md](../domains/AGENTS.md) |
 | `pnpm replay` | Replay the 8 demo cases, asserting each stage |
 | `pnpm faults` | Fault scenarios F01–F18 (F01–F03 kill real processes and recover); the report goes to `var/reports/faults.md` |
 | `pnpm screening` | Check classification and rule selection against the screening samples for missed rules (real Jev with `MODEL_MODE=live`) |

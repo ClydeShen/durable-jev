@@ -16,6 +16,8 @@ const files = [
   'GLOSSARY.md',
   'GLOSSARY-MAP.md',
   'packages/logistics/GLOSSARY.md',
+  'packages/domain-contract/guide.md',
+  'domains/AGENTS.md',
 ].map((path) => join(root, path))
 files.push(...markdown(join(root, 'docs')), ...markdown(join(root, '.harness')))
 const standard = join(root, '.harness/README.md')

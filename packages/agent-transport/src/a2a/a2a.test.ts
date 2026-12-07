@@ -3,7 +3,7 @@ import type { AgentCaseState, AgentClient } from '@durable-jev/agent-core'
 import express from 'express'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { A2aAgentClient, type A2aTaskRecord } from './a2a-agent-client.js'
-import { a2aRoutes, agentCard } from './a2a-server.js'
+import { a2aRoutes, agentCard, domainDescriptionExtensionUri } from './a2a-server.js'
 
 const emptyState: AgentCaseState = { caseRevision: 1, outcomes: [], tasks: [] }
 const submitted: string[] = []
@@ -62,5 +62,33 @@ describe('A2A adapter', () => {
   it('reports a failed task as an error', async () => {
     await expect(client.state('MISSING')).rejects.toThrow(/case MISSING does not exist/)
     expect(tasks.at(-1)?.state).toBe('TASK_STATE_FAILED')
+  })
+})
+
+describe('agentCard', () => {
+  const profile = { name: 'Cargo', description: 'test' }
+
+  it('reports the domain, rule packs and evaluation kinds as a card extension', () => {
+    const card = agentCard(profile, 'http://localhost:1', '1', {
+      domain: { id: 'logistics', version: '0.0.0' },
+      rulePacks: [{ policyVersion: 'policy-v1', ruleSetVersion: 'rs-1' }],
+      evaluationKinds: ['expression', 'humanGate'],
+    })
+    expect(card.capabilities?.extensions).toEqual([
+      {
+        uri: domainDescriptionExtensionUri,
+        description: expect.any(String),
+        required: false,
+        params: {
+          domain: { id: 'logistics', version: '0.0.0' },
+          rulePacks: [{ policyVersion: 'policy-v1', ruleSetVersion: 'rs-1' }],
+          evaluationKinds: ['expression', 'humanGate'],
+        },
+      },
+    ])
+  })
+
+  it('declares no extension when no domain facts are given', () => {
+    expect(agentCard(profile, 'http://localhost:1', '1').capabilities?.extensions).toEqual([])
   })
 })

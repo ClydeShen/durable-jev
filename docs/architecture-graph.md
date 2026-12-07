@@ -30,8 +30,9 @@ H["service-kit"]
 I["store"]
 end
 subgraph J["tools"]
-K["launcher"]
-L["rule-authoring"]
+K["domain-check"]
+L["launcher"]
+M["rule-authoring"]
 end
 1-->E
 1-->H
@@ -59,10 +60,10 @@ end
 5-->G
 5-->D
 8-->F
+8-->B
 8-->D
 8-->G
 8-->I
-8-->B
 A-->B
 A-->G
 A-->8
@@ -81,8 +82,12 @@ F-->B
 G-->B
 H-->B
 I-->B
-L-->G
-L-->B
-L-->8
-L-->E
+K-->8
+K-->B
+K-->C
+K-->F
+M-->G
+M-->B
+M-->8
+M-->E
 ```

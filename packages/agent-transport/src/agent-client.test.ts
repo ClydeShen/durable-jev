@@ -218,7 +218,9 @@ describe('agent contract (synthetic record fixture, not an insurance experiment)
       const url = `http://localhost:${(server.address() as AddressInfo).port}`
       app.use(
         '/agent',
-        agentRouter(agent.client, () => agentSummary('record-review', pack, agent.store)),
+        agentRouter(agent.client, () =>
+          agentSummary('record-review', pack, agent.store, { id: 'test', version: '1' }),
+        ),
       )
       app.use(
         a2aRoutes(
@@ -253,7 +255,9 @@ describe('agent contract (synthetic record fixture, not an insurance experiment)
       const url = `http://localhost:${(server.address() as AddressInfo).port}`
       app.use(
         '/agent',
-        agentRouter(agent.client, () => agentSummary('record-review', pack, agent.store)),
+        agentRouter(agent.client, () =>
+          agentSummary('record-review', pack, agent.store, { id: 'test', version: '1' }),
+        ),
       )
       app.use(
         a2aRoutes(

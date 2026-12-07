@@ -152,6 +152,9 @@ export function AgentCard({ agent, rules, agentNames, outcomes, onShowRules, onC
                 ? 'Online'
                 : 'Offline (it catches up on missed evaluations when back)'}
             </Field>
+            <Field label="Domain">
+              {summary ? `${summary.domain.id} ${summary.domain.version}` : 'Unknown'}
+            </Field>
             <Field label="Transport">
               {agent.transport === 'a2a' ? `A2A (${agent.a2aTasks} tasks handled)` : 'Native HTTP'}
             </Field>

@@ -581,6 +581,21 @@ importers:
         specifier: 5.0.6
         version: 5.0.6
 
+  tools/domain-check:
+    dependencies:
+      '@durable-jev/agent-core':
+        specifier: workspace:*
+        version: link:../../packages/agent-core
+      '@durable-jev/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@durable-jev/domain-contract':
+        specifier: workspace:*
+        version: link:../../packages/domain-contract
+      '@durable-jev/model-providers':
+        specifier: workspace:*
+        version: link:../../packages/model-providers
+
   tools/launcher: {}
 
   tools/rule-authoring:

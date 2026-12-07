@@ -19,6 +19,7 @@ Document ownership and update rules are in [.harness/README.md](.harness/README.
 | To | Read |
 |---|---|
 | Run it, walk through LOG-001, look up a command | [getting-started.md](docs/getting-started.md) |
+| Write or change a domain (agents start here) | [domains/AGENTS.md](domains/AGENTS.md) |
 | Give a demo of about 20 minutes (in Chinese, for the presenter) | [demo-guide.md](docs/demo-guide.md) |
 | Recover the frozen runnable demo | [demo-checkpoint.md](docs/demo-checkpoint.md) |
 | Review or restore the frozen experimental baseline | [baseline.md](docs/baseline.md) |

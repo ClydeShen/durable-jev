@@ -22,6 +22,8 @@ Each Markdown document has one registered responsibility and an event that justi
 | [Design](design.md) | design | Current internal contracts, architecture and semantics | Implemented contracts change |
 | [Roadmap](roadmap.md) | plan | Task IDs, dependencies and acceptance status | Task acceptance changes |
 | [Handoff](implementation-notes.md) | status | Next continuation action and unresolved handoff constraints | Continuation or blocker changes |
+| [Domain guide](../packages/domain-contract/guide.md) | guide | How to write and validate a domain, for agents and people | An extension point, evaluation kind or domain:check behaviour changes |
+| [Domains AGENTS](../domains/AGENTS.md) | entry | Pointer for an agent working on a domain | The reading order or validation command changes |
 | [Engineering](../docs/engineering.md) | guide | Code/UI conventions and enforcement | A convention or gate changes |
 | [Getting started](../docs/getting-started.md) | guide | Setup and local operation | Setup or an everyday command changes |
 | [Presenter script](../docs/demo-guide.md) | guide | Chinese presenter actions and supported spoken claims | A demonstrated action or claim changes |

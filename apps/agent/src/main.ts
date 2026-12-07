@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { agentSummary, CaseStore, LocalAgentClient } from '@durable-jev/agent-core'
@@ -41,12 +42,24 @@ const { runtime, rulePack, reference } = createLogisticsRuntime({
 
 const service = createService(agentId)
 const client = new LocalAgentClient(agentId, runtime, store)
-const summary = () => agentSummary(agentId, rulePack, store)
+/** Until logistics is a `defineDomain` package, the domain's version is its package version. */
+const logisticsVersion = (
+  JSON.parse(readFileSync(join(repositoryRoot, 'packages/logistics/package.json'), 'utf8')) as {
+    version: string
+  }
+).version
+const summary = () =>
+  agentSummary(agentId, rulePack, store, { id: 'logistics', version: logisticsVersion })
 service.app.use('/agent', agentRouter(client, summary))
 service.app.use(
   a2aRoutes(
     client,
-    agentCard(agentProfiles[agentId], `http://localhost:${port}`, summary().rulePackVersion),
+    agentCard(
+      agentProfiles[agentId],
+      `http://localhost:${port}`,
+      summary().rulePackVersion,
+      summary(),
+    ),
   ),
 )
 if (agentId === 'transport-planning') {
