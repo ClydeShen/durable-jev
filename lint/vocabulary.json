@@ -120,6 +120,11 @@
       "reason": "reads the protected case files' old status word and translates it to READY"
     },
     {
+      "file": "packages/logistics/src/case-file.test.ts",
+      "term": "ready to dispatch",
+      "reason": "tests the translation of the protected case files' old status word"
+    },
+    {
       "file": "docs/adr/0001-agent-means-rule-service.md",
       "term": "rule service",
       "reason": "the ADR is titled and argues \"rule service\"; it cites it as the industry meaning"

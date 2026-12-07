@@ -12,6 +12,6 @@ describe('materialCaseStatusSchema', () => {
   })
 
   it('rejects a word that is neither a case status nor a material word', () => {
-    expect(() => materialCaseStatusSchema.parse('SHIPPED')).toThrow()
+    expect(() => materialCaseStatusSchema.parse('LOST')).toThrow()
   })
 })
