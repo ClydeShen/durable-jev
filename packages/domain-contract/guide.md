@@ -238,15 +238,30 @@ do not edit existing ones.
 
 Data the console renders generically; a domain ships no UI code: `caseName` (singular, plural),
 `fieldLabels` (label per path), `summaryFields` (paths for a case's summary row, each must be a key
-of `fieldLabels`) and an optional `entryForm` (fields with `path`, `label`, `type` of `text`,
-`number`, `date` or `choice`, `choices`, `required`, and `options` for reference data the form is
-built from), `statusLabels` (a label for every `caseStatuses`
+of `fieldLabels`) and an optional `entryForm` (below), `statusLabels` (a label for every `caseStatuses`
 value: `SUBMITTED`, `EVALUATING`, `ON_HOLD`, `AWAITING_HUMAN`, `READY`, `COMPLETED`,
 `TECHNICAL_FAILURE`) and `roleLabels` (a label for every role of `vocabulary.roles`). Optional:
 `caseFacts` (header facts: `label`, `path`, `unit` for the count of an array), `completionAction`
 (`label`, `nextStep`, `doneLabel` of the completion) and `investigation` (`agentLabel`, `lead` with
 `{path}` placeholders over the incident, `confirmLabel`, `nextStep`, `proposalFields` with a
-`format` of `text`, `chip`, `money`, `time`, `checks` or `reasoning`).
+`format` of `text`, `chip`, `money`, `time`, `checks` or `reasoning`, and a `statusLabels` entry for
+every investigation status).
+
+`entryForm` is `{ options, sections, summary, sampleTags }`. A section has a `title` and one of:
+`fields`, `repeat` (a card of `fields` for each item of the array at `path`, named by `idPath`;
+items are edited, not added) or `list` (a read-only array). An input has `path`, `label` and a
+`type`: `text` (`multiline`, `uppercase`, `pattern`), `number` (`scale`: shown = stored / scale;
+`suffixPath`), `time` (UTC), `choice` (`choices` of `{ value, label, group?, note? }`; `groupBy` names
+a sibling whose value picks the group, `noteLabel` shows the selected choice's `note`), `tags`
+(several choices, one at least) or `range` (`path` to `toPath`). `summary` rows show a path with a
+`format` of `text`, `time`, `money` (`currencyPath`), `count` (`unit`, `total`) or `route`
+(`fromPath`, `toPath`); `sampleTags` label a sample card by values (`labels`) or by a count
+(`minCount`, `unit`).
+
+The console's other words: `scopes` (per scope kind: `rule`, `name`, `idPath`), `changeLabels`,
+`refusalTexts` (by refusal code), `eventTexts` (by event type: `short`, `narration`, `label`,
+`toast`, with `{payload.path}` placeholders), `checkNotes` and `operators` (`byRole` for every role
+and the `initialRole`). `validateDomain` checks these.
 
 ## Evaluation kinds
 

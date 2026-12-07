@@ -632,3 +632,79 @@ describe('validateDomain on seeded invalid completion and labels', () => {
     ])
   })
 })
+
+describe('validateDomain on console declarations', () => {
+  const kindInput = { path: 'kind', label: 'Kind', type: 'choice' as const, choices: [] }
+  const withPresentation = (extra: object) =>
+    ({ ...minimal, presentation: { ...minimal.presentation, ...extra } }) as DomainDefinition
+  const codesOf = (changed: DomainDefinition) => issuesOf(changed).map((found) => found.code)
+
+  it('reports an input without choices, a groupBy that is no sibling and a repeated path', () => {
+    const grouped = {
+      ...kindInput,
+      path: 'model',
+      choices: [{ value: 'a', label: 'A' }],
+      groupBy: 'maker',
+    }
+    const entryForm = {
+      sections: [{ title: 'Basics', fields: [kindInput, grouped, kindInput] }],
+      summary: [],
+    }
+    expect(codesOf(withPresentation({ entryForm }))).toEqual([
+      'EMPTY_CHOICES',
+      'UNKNOWN_ENTRY_PATH',
+      'DUPLICATE_ENTRY_PATH',
+      'EMPTY_CHOICES',
+    ])
+  })
+
+  it('reports an empty section, incomplete summary rows and incomplete sample tags', () => {
+    const entryForm = {
+      sections: [{ title: 'Nothing' }],
+      summary: [
+        { label: 'Parts', path: 'parts', format: 'count' },
+        { label: 'Route', path: 'parts', format: 'route' },
+      ],
+      sampleTags: [{ path: 'parts', minCount: 2 }, { path: 'kinds' }],
+    }
+    expect(codesOf(withPresentation({ entryForm }))).toEqual([
+      'EMPTY_SECTION',
+      'INCOMPLETE_SUMMARY_ROW',
+      'INCOMPLETE_SUMMARY_ROW',
+      'INCOMPLETE_SAMPLE_TAG',
+      'INCOMPLETE_SAMPLE_TAG',
+    ])
+  })
+
+  it('reports roles without an operator, an unknown initial role and unknown events', () => {
+    const changed = withPresentation({
+      operators: { byRole: {}, initialRole: 'nobody' },
+      eventTexts: { 'case.exploded': { short: 'x' } },
+      scopes: { part: { rule: '', name: 'part', idPath: 'partId' } },
+    })
+    expect(codesOf(changed)).toEqual([
+      'MISSING_LABEL',
+      'UNKNOWN_REFERENCE',
+      'UNKNOWN_EVENT',
+      'INCOMPLETE_SCOPE',
+    ])
+  })
+
+  it('reports an investigation status without a label', () => {
+    const declared = {
+      agentLabel: 'Agent',
+      lead: 'x',
+      confirmLabel: 'Go',
+      nextStep: 'goes',
+      proposalFields: [],
+      statusLabels: { RUNNING: 'Running' },
+    }
+    const found = issuesOf(withPresentation({ investigation: declared })).filter(
+      (item) => item.path === 'presentation.investigation.statusLabels',
+    )
+    expect(found.map((item) => item.message)).toContain(
+      'investigation status PROPOSED has no label',
+    )
+    expect(found).toHaveLength(5)
+  })
+})

@@ -4,6 +4,7 @@ import type { DomainDefinition } from './define-domain.js'
 import { type DomainIssue, type DomainValidation, issueAt } from './domain-issue.js'
 import { caseStatuses } from './registry.js'
 import { caseFileIssues } from './validate-cases.js'
+import { consolePresentationIssues } from './validate-presentation.js'
 import { ruleIdsOf, rulePackIssues } from './validate-rule-pack.js'
 import { investigationIssues, toolIssues } from './validate-tools.js'
 
@@ -179,6 +180,7 @@ function presentationIssues(definition: DomainDefinition): DomainIssue[] {
       presentation.statusLabels,
     ),
     ...missingLabels('presentation.roleLabels', 'role', vocabulary.roles, presentation.roleLabels),
+    ...consolePresentationIssues(definition),
   ]
 }
 
