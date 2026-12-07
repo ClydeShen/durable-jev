@@ -1,29 +1,7 @@
 import type { DomainPresentation } from '@durable-jev/domain-contract'
-import { cargoCategorySchema } from './order.js'
+import { consoleWords } from './console-words.js'
+import { entryFormOf } from './entry-form.js'
 import type { ReferenceData } from './reference-data.js'
-
-const handoverChoices = ['dock', 'curbside', 'customerSite']
-
-/** The reference choices an order is entered with: who orders it, who carries it, and where. */
-function entryOptions(reference: ReferenceData) {
-  return {
-    customers: [...reference.customers.values()].map((customer) => ({
-      customerId: customer.customerId,
-      name: customer.name,
-      restrictions: customer.restrictionsText,
-    })),
-    carriers: [...reference.carriers.values()].map(({ carrierId, name }) => ({ carrierId, name })),
-    vehicles: [...reference.vehicles.values()].map(
-      ({ vehicleId, carrierId, temperatureControlled }) => ({
-        vehicleId,
-        carrierId,
-        temperatureControlled,
-      }),
-    ),
-    locations: [...reference.locations.keys()],
-    cargoCategories: cargoCategorySchema.options,
-  }
-}
 
 export function presentationOf(reference: ReferenceData): DomainPresentation {
   return {
@@ -65,6 +43,14 @@ export function presentationOf(reference: ReferenceData): DomainPresentation {
       doneLabel: '✓ Dispatched',
     },
     investigation: {
+      statusLabels: {
+        RUNNING: 'Investigating',
+        PROPOSED: 'Awaiting the planner',
+        ESCALATED: 'Handed to a person',
+        CONFIRMED: 'Reroute confirmed',
+        REJECTED: 'Rejected',
+        STALE: 'Out of date',
+      },
       agentLabel: 'Transport planning agent',
       lead: 'Carrier of {legId} cancelled. The helper proposes a replacement; the order changes only when the transport planner confirms.',
       confirmLabel: 'Confirm reroute',
@@ -80,28 +66,7 @@ export function presentationOf(reference: ReferenceData): DomainPresentation {
         { path: 'rationale', label: "The helper's reasoning", format: 'reasoning' },
       ],
     },
-    entryForm: {
-      options: entryOptions(reference),
-      fields: [
-        {
-          path: 'customerId',
-          label: 'Customer',
-          type: 'choice',
-          choices: [...reference.customers.keys()],
-          required: true,
-        },
-        { path: 'destinationCountry', label: 'Destination country', type: 'text', required: true },
-        {
-          path: 'handover',
-          label: 'Handover',
-          type: 'choice',
-          choices: handoverChoices,
-          required: true,
-        },
-        { path: 'quote.amountCents', label: 'Quote (cents)', type: 'number', required: true },
-        { path: 'deliveryWindow.from', label: 'Deliver from (UTC)', type: 'date', required: true },
-        { path: 'deliveryWindow.to', label: 'Deliver by (UTC)', type: 'date', required: true },
-      ],
-    },
+    entryForm: entryFormOf(reference),
+    ...consoleWords,
   }
 }
