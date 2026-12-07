@@ -1,12 +1,13 @@
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { canonicalJson } from '@durable-jev/contracts'
 import {
-  applyRevision,
   type Investigation,
-  type RerouteDesk,
-  scriptedRerouter,
-} from '@durable-jev/logistics'
-import { actor, FaultLab } from './faults/lab.js'
+  type InvestigationDesk,
+  scriptedModelOf,
+} from '@durable-jev/agent-core'
+import { canonicalJson } from '@durable-jev/contracts'
+import { applyRevision, scriptedRerouter } from '@durable-jev/logistics'
+import { actor, FaultLab, materials } from './faults/lab.js'
 
 export interface InvestigationScenario {
   offers: 'original' | 'first-valid' | 'no-valid' | 'no-offers'
@@ -17,17 +18,39 @@ export interface InvestigationScenario {
 /** Both controllers are authored algorithms. This control inspects every offer before choosing. */
 const exhaustiveRerouter: typeof scriptedRerouter = (results) => {
   const next = scriptedRerouter(results)
-  if (!('call' in next) || next.call !== 'submit_investigation_result') return next
-  const offers = results.find((item) => item.tool === 'search_capacity_offers')?.result as
+  if (!('call' in next) || next.call !== 'submit-investigation-result') return next
+  const offers = results.find((item) => item.tool === 'search-capacity-offers')?.result as
     | { offerId: string }[]
     | undefined
   const checked = new Set(
     results
-      .filter((item) => item.tool === 'check_plan')
+      .filter((item) => item.tool === 'check-plan')
       .map((item) => (item.result as { offerId: string }).offerId),
   )
   const untested = offers?.find((offer) => !checked.has(offer.offerId))
-  return untested ? { call: 'check_plan', args: { offerId: untested.offerId } } : next
+  return untested ? { call: 'check-plan', args: { offerId: untested.offerId } } : next
+}
+
+type ProposalView = { offerId: string; checks: { ruleId: string; status: string }[] }
+type Offer = { offerId: string; priceCents: number }
+
+/** A copy of the materials whose capacity offers the scenario changes; the originals stay untouched. */
+function scenarioMaterials(directory: string, scenario: InvestigationScenario): string {
+  if (scenario.offers === 'original') return materials
+  const copy = join(directory, 'materials')
+  if (existsSync(copy)) return copy
+  cpSync(materials, copy, { recursive: true })
+  const file = join(copy, 'mock-data/capacity-offers.json')
+  const offers = (JSON.parse(readFileSync(file, 'utf8')) as Offer[]).flatMap((offer) => {
+    if (scenario.offers === 'no-offers') return []
+    if (offer.offerId !== 'OFF-FROST-0630') return [offer]
+    if (scenario.offers === 'no-valid') return []
+    return [
+      { ...offer, priceCents: scenario.offers === 'first-valid' ? 350_000 : offer.priceCents },
+    ]
+  })
+  writeFileSync(file, JSON.stringify(offers, null, 2))
+  return copy
 }
 
 interface ToolAttempt {
@@ -56,44 +79,31 @@ export interface InvestigationEvidence {
 
 export class InvestigationExperiment {
   readonly lab: FaultLab
-  private desk?: RerouteDesk
+  private desk?: InvestigationDesk
   private completedTools: InvestigationEvidence['completedTools'] = []
 
   constructor(
     private readonly directory: string,
     private readonly scenario: InvestigationScenario,
   ) {
-    this.lab = new FaultLab('LOG-004', { dataDirectory: directory })
+    this.lab = new FaultLab('LOG-004', {
+      dataDirectory: directory,
+      materialsDirectory: scenarioMaterials(directory, scenario),
+    })
   }
 
   async open(): Promise<void> {
-    const reference = this.lab.agents.transport.reference
-    const offers = [...reference.capacityOffers.values()].flatMap((offer) => {
-      if (this.scenario.offers === 'no-offers') return []
-      if (offer.offerId !== 'OFF-FROST-0630') return [offer]
-      if (this.scenario.offers === 'no-valid') return []
-      return [
-        {
-          ...offer,
-          priceCents: this.scenario.offers === 'first-valid' ? 350_000 : offer.priceCents,
-        },
-      ]
-    })
     this.desk = await this.lab.openDesk({
-      reference: {
-        ...reference,
-        capacityOffers: new Map(offers.map((offer) => [offer.offerId, offer])),
-      },
       storage: this.scenario.storage === 'memory' ? 'memory' : join(this.directory, 'pi.sqlite'),
-      model: {
-        kind: 'scripted',
-        next: (results) => {
+      model: scriptedModelOf({
+        id: 'reroute',
+        scripted: (results) => {
           this.completedTools = [...results]
           return this.scenario.strategy === 'first-valid'
             ? scriptedRerouter(results)
             : exhaustiveRerouter(results)
         },
-      },
+      }),
     })
   }
 
@@ -105,7 +115,7 @@ export class InvestigationExperiment {
       record(event)
       if (event.eventName !== 'investigation.tool_called') return
       const { tool } = event.payload as ToolAttempt
-      if (tool === 'check_plan' || tool === 'submit_investigation_result') onInterrupt()
+      if (tool === 'check-plan' || tool === 'submit-investigation-result') onInterrupt()
     }
   }
 
@@ -125,10 +135,11 @@ export class InvestigationExperiment {
 
   async evidence(original: string, resumeError?: string): Promise<InvestigationEvidence> {
     const investigation = this.openDesk.ofCase(this.lab.caseId)[0]
+    const proposal = investigation?.proposal as ProposalView | undefined
     const evidence: InvestigationEvidence = {
       status: investigation?.status,
-      offerId: investigation?.proposal?.offerId,
-      checks: investigation?.proposal?.checks.map(({ ruleId, status }) => ({ ruleId, status })),
+      offerId: proposal?.offerId,
+      checks: proposal?.checks.map(({ ruleId, status }) => ({ ruleId, status })),
       escalation: investigation?.escalation,
       resumeError,
       attempts: this.events('investigation.tool_called') as ToolAttempt[],
@@ -166,7 +177,7 @@ export class InvestigationExperiment {
     this.lab.agents.close()
   }
 
-  private get openDesk(): RerouteDesk {
+  private get openDesk(): InvestigationDesk {
     if (!this.desk) throw new Error('investigation desk is not open')
     return this.desk
   }

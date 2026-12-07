@@ -3,9 +3,8 @@ import { join } from 'node:path'
 import { CaseStore } from '@durable-jev/agent-core'
 import { type ConversationId, DurableInvestigator } from '@durable-jev/agent-harness'
 import { shipmentSchema } from '@durable-jev/contracts'
-import { evidenceTools } from '@durable-jev/logistics'
 import { unpublishedEvents } from '@durable-jev/store'
-import { evidenceDraftRequest, evidenceTrial } from './evidence-draft-control.js'
+import { evidenceDraftRequest, evidenceTools, evidenceTrial } from './evidence-draft-control.js'
 import { writeEvidence } from './experiment-evidence.js'
 
 const [phase, directory = ''] = process.argv.slice(2)
@@ -20,6 +19,7 @@ const scope = {
   caseId: shipment.caseId,
   caseRevision: shipment.caseRevision,
   investigationId: 'evidence-control',
+  incident: {},
 }
 const cases = CaseStore.open(join(directory, 'business.sqlite'), shipmentSchema.parse)
 if (phase !== 'resume') cases.putCase(shipment, '2026-10-24T00:00:00Z')
@@ -37,14 +37,14 @@ const tools = evidenceTools(cases).map((tool) => ({
     if (
       phase === 'interrupt' &&
       plan.cut === 'before-submit' &&
-      tool.name === 'submit_evidence_draft'
+      tool.name === 'submit-evidence-draft'
     )
       interrupt()
     const result = tool.execute(args, boundScope)
     if (
       phase === 'interrupt' &&
       plan.cut === 'after-write' &&
-      tool.name === 'submit_evidence_draft'
+      tool.name === 'submit-evidence-draft'
     )
       interrupt()
     return result
@@ -62,10 +62,10 @@ const investigator = await DurableInvestigator.open({
         join(directory, 'model-steps.jsonl'),
         `${JSON.stringify({ completedTools: results.length })}\n`,
       )
-      if (!results.length) return { call: 'read_case_evidence', args: {} }
+      if (!results.length) return { call: 'read-case-evidence', args: {} }
       if (results.length === 1)
         return {
-          call: 'submit_evidence_draft',
+          call: 'submit-evidence-draft',
           args: evidenceDraftRequest(
             results[0]?.result as Parameters<typeof evidenceDraftRequest>[0],
           ),

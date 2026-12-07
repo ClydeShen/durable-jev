@@ -65,10 +65,10 @@ export const scenarios: FaultScenario[] = [
     title: 'Process killed after the investigator finished a read-only tool',
     run: async () => {
       const { exitCode, resumed } = crashAndResume<{ status: string; tools: string[] }>('F01')
-      const reads = resumed.tools.filter((tool) => tool === 'get_case').length
+      const reads = resumed.tools.filter((tool) => tool === 'get-case').length
       return outcomeOf(
         exitCode === 137 && resumed.status === 'PROPOSED' && reads === 1,
-        `exit code ${exitCode}; after restart the result is ${resumed.status}; get_case ran ${reads} times; tool order ${resumed.tools.join(' → ')}`,
+        `exit code ${exitCode}; after restart the result is ${resumed.status}; get-case ran ${reads} times; tool order ${resumed.tools.join(' → ')}`,
       )
     },
   },
@@ -276,7 +276,7 @@ export const scenarios: FaultScenario[] = [
           next: (results) =>
             typeof results.at(-1)?.result === 'string'
               ? { answer: 'Budget exhausted; handing over to the planner.' }
-              : { call: 'get_case', args: {} },
+              : { call: 'get-case', args: {} },
         },
       })
       const { investigationId } = await desk.report('LOG-004', incident)

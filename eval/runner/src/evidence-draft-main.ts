@@ -4,9 +4,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CaseStore } from '@durable-jev/agent-core'
 import { canonicalJson, shipmentSchema } from '@durable-jev/contracts'
-import { evidenceTools } from '@durable-jev/logistics'
 import { unpublishedEvents } from '@durable-jev/store'
-import { evidenceDraftRequest, evidenceTrial } from './evidence-draft-control.js'
+import { evidenceDraftRequest, evidenceTools, evidenceTrial } from './evidence-draft-control.js'
 import {
   createExperimentDirectory,
   fileHash,
@@ -26,6 +25,7 @@ const scope = {
   caseId: shipment.caseId,
   caseRevision: shipment.caseRevision,
   investigationId: 'evidence-control',
+  incident: {},
 }
 
 function recoveryControls() {
@@ -60,9 +60,9 @@ function recoveryControls() {
     assert.equal(canonicalJson(result.record.data), canonicalJson(shipment))
     assert.equal(result.record.completedAt, undefined)
     assert.deepEqual(result.tasks, [])
-    assert.equal(result.attempts.filter((entry) => entry.tool === 'read_case_evidence').length, 1)
+    assert.equal(result.attempts.filter((entry) => entry.tool === 'read-case-evidence').length, 1)
     assert.equal(
-      result.attempts.filter((entry) => entry.tool === 'submit_evidence_draft').length,
+      result.attempts.filter((entry) => entry.tool === 'submit-evidence-draft').length,
       cut === 'control' ? 1 : 2,
     )
     return { cut, result }
@@ -73,12 +73,12 @@ try {
   store.putCase(shipment, '2026-10-24T00:00:00Z')
   const [read, submit] = evidenceTools(store)
   if (!read || !submit) throw new Error('missing evidence tools')
-  const evidence = read.execute({}, scope) as {
+  const evidence = (await read.execute({}, scope)) as {
     documents: { documentId: string; version: number; fingerprint: string }[]
   }
   const args = evidenceDraftRequest(evidence)
-  const accepted = submit.execute(args, scope)
-  const repeated = submit.execute(args, scope)
+  const accepted = await submit.execute(args, scope)
+  const repeated = await submit.execute(args, scope)
   assert.equal((accepted as { recorded: boolean }).recorded, true)
   assert.equal((repeated as { status: string }).status, 'duplicate')
   const events = unpublishedEvents(store.db)
@@ -99,7 +99,8 @@ try {
     inputHash: fileHash(input),
     implementationHashes: Object.fromEntries(
       [
-        'packages/logistics/dist/evidence-tools.js',
+        'packages/logistics/dist/tools/submit-evidence-draft.js',
+        'packages/agent-core/dist/tool-runtime.js',
         'packages/store/dist/operations.js',
         'eval/runner/dist/evidence-draft-main.js',
         'eval/runner/dist/evidence-draft-child.js',

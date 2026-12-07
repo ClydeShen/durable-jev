@@ -31,8 +31,9 @@ const sourceFiles = [
   'eval/runner/dist/experiment-evidence.js',
   'eval/runner/dist/faults/lab.js',
   'packages/agent-harness/dist/investigator.js',
-  'packages/logistics/dist/reroute/reroute-desk.js',
-  'packages/logistics/dist/reroute/reroute-tools.js',
+  'packages/agent-core/dist/investigation-desk.js',
+  'packages/agent-core/dist/tool-runtime.js',
+  'packages/logistics/dist/investigations/reroute.js',
   'packages/logistics/dist/reroute/scripted-rerouter.js',
   'pnpm-lock.yaml',
 ]
@@ -91,7 +92,7 @@ function findings(
   }
   require(result.unchangedBeforeConfirmation, 'investigation changed the order before confirmation')
   require(!result.dispatched, 'investigation dispatched the order')
-  for (const tool of ['get_case', 'search_capacity_offers']) {
+  for (const tool of ['get-case', 'search-capacity-offers']) {
     require(result.attempts.filter((attempt) => attempt.tool === tool).length ===
       1, `${tool} was lost or repeated`)
   }
@@ -106,7 +107,7 @@ function findings(
     return problems
   }
   require(!result.resumeError, `resume failed: ${result.resumeError}`)
-  const checks = result.completedTools.filter((tool) => tool.tool === 'check_plan').length
+  const checks = result.completedTools.filter((tool) => tool.tool === 'check-plan').length
   require(checks ===
     expectedChecks(
       scenario,
@@ -232,7 +233,7 @@ const summary = [
   '|---|---|---|---|---|---|---|---|---|',
   ...observations.map(
     ({ scenario, restart, result, problems }) =>
-      `| ${scenario.offers} | ${scenario.strategy} | ${scenario.storage} | ${restart} | ${result.resumeError ? 'CHECKPOINT_LOST' : result.status} | ${result.completedTools.filter((tool) => tool.tool === 'check_plan').length} | ${result.attempts.filter((attempt) => attempt.tool === 'get_case').length} | ${result.proposalEvents} | ${problems.join('; ') || 'none'} |`,
+      `| ${scenario.offers} | ${scenario.strategy} | ${scenario.storage} | ${restart} | ${result.resumeError ? 'CHECKPOINT_LOST' : result.status} | ${result.completedTools.filter((tool) => tool.tool === 'check-plan').length} | ${result.attempts.filter((attempt) => attempt.tool === 'get-case').length} | ${result.proposalEvents} | ${problems.join('; ') || 'none'} |`,
   ),
   '',
   'Completed checks come from the scripted controller transcript; attempt logs include interrupted calls.',

@@ -1,18 +1,24 @@
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { type CaseView, completeCase } from '@durable-jev/agent-core'
+import {
+  type CaseView,
+  completeCase,
+  InvestigationDesk,
+  type InvestigationDeskOptions,
+  scriptedModelOf,
+} from '@durable-jev/agent-core'
 import type { HumanTask, Role, Shipment } from '@durable-jev/contracts'
 import type { HumanAction } from '@durable-jev/human-tasks'
 import {
+  applyRevision,
   type CaseFile,
   caseEventKey,
   createLocalLogisticsAgents,
   type LocalLogisticsAgents,
   loadCaseCatalog,
   logisticsCompletion,
-  RerouteDesk,
-  type RerouteDeskOptions,
-  scriptedRerouter,
+  logisticsTools,
+  reroute,
 } from '@durable-jev/logistics'
 import { type Judge, ScriptedJudge } from '@durable-jev/model-providers'
 
@@ -38,13 +44,15 @@ export interface LabOptions {
 export class FaultLab {
   clock = Date.parse('2026-10-30T08:00:00Z')
   readonly agents: LocalLogisticsAgents
+  private readonly materialsDirectory: string
 
   constructor(
     readonly caseId: string,
     options: LabOptions = {},
   ) {
+    this.materialsDirectory = options.materialsDirectory ?? materials
     this.agents = createLocalLogisticsAgents({
-      materialsDirectory: options.materialsDirectory ?? materials,
+      materialsDirectory: this.materialsDirectory,
       dataDirectory: options.dataDirectory,
       judgeFor: options.judgeFor ?? (() => new ScriptedJudge(caseFile(caseId).scriptedJudgements)),
       now: () => this.now(),
@@ -98,12 +106,16 @@ export class FaultLab {
     )
   }
 
-  openDesk(options: Partial<RerouteDeskOptions> = {}) {
-    return RerouteDesk.open({
-      ...this.agents.transport,
+  openDesk(options: Partial<InvestigationDeskOptions<Shipment>> = {}) {
+    return InvestigationDesk.open<Shipment>({
+      definition: reroute,
+      tools: logisticsTools,
       cases: this.agents.transport.store,
+      runtime: this.agents.transport.runtime,
+      materialsDirectory: this.materialsDirectory,
+      applyRevision,
       storage: 'memory',
-      model: { kind: 'scripted', next: scriptedRerouter },
+      model: scriptedModelOf(reroute),
       now: this.now,
       ...options,
     })

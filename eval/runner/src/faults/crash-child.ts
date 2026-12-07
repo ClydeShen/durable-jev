@@ -19,7 +19,7 @@ async function crashDuringInvestigation(resume: boolean) {
     store.record = (event: OutboxEventDraft) => {
       record(event)
       const payload = event.payload as { tool?: string }
-      if (event.eventName === 'investigation.tool_called' && payload.tool === 'check_plan') crash()
+      if (event.eventName === 'investigation.tool_called' && payload.tool === 'check-plan') crash()
     }
   }
   const desk = await lab.openDesk({ storage: join(directory, 'investigations.sqlite') })

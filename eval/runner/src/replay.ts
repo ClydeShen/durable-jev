@@ -1,4 +1,10 @@
-import { type CaseView, caseStatusOf, completeCase } from '@durable-jev/agent-core'
+import {
+  type CaseView,
+  caseStatusOf,
+  completeCase,
+  InvestigationDesk,
+  investigatorModelOf,
+} from '@durable-jev/agent-core'
 import type { HumanTask } from '@durable-jev/contracts'
 import {
   applyRevision,
@@ -8,8 +14,8 @@ import {
   createLocalLogisticsAgents,
   type LocalLogisticsAgents,
   logisticsCompletion,
-  RerouteDesk,
-  rerouterModel,
+  logisticsTools,
+  reroute,
 } from '@durable-jev/logistics'
 import { type Judge, ScriptedJudge } from '@durable-jev/model-providers'
 
@@ -85,7 +91,7 @@ function checkExpectation(view: CaseView, event: Expectation): string[] {
 }
 
 function checkInvestigation(
-  desk: RerouteDesk,
+  desk: InvestigationDesk,
   caseId: string,
   expected: NonNullable<Expectation['investigation']>,
 ): string[] {
@@ -112,11 +118,11 @@ class CaseReplayer {
   private clock = replayStart
   private shipment: CaseFile['shipment']
   private readonly agents: LocalLogisticsAgents
-  private desk?: RerouteDesk
+  private desk?: InvestigationDesk
 
   constructor(
     private readonly caseFile: CaseFile,
-    materialsDirectory: string,
+    private readonly materialsDirectory: string,
     liveJudge?: Judge,
   ) {
     this.shipment = caseFile.shipment
@@ -137,11 +143,15 @@ class CaseReplayer {
 
   async start() {
     await this.agents.orchestrator.submit(this.shipment)
-    this.desk = await RerouteDesk.open({
-      ...this.agents.transport,
+    this.desk = await InvestigationDesk.open({
+      definition: reroute,
+      tools: logisticsTools,
       cases: this.agents.transport.store,
+      runtime: this.agents.transport.runtime,
+      materialsDirectory: this.materialsDirectory,
+      applyRevision,
       storage: 'memory',
-      model: rerouterModel(),
+      model: investigatorModelOf(reroute),
       now: () => new Date(this.clock).toISOString(),
     })
   }
@@ -150,7 +160,7 @@ class CaseReplayer {
     await this.desk?.close()
   }
 
-  private get openDesk(): RerouteDesk {
+  private get openDesk(): InvestigationDesk {
     if (!this.desk) throw new Error('replay has not started')
     return this.desk
   }
