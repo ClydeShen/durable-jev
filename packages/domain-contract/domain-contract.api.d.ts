@@ -304,9 +304,9 @@ export interface InvestigationDefinition<Case = unknown, Incident = unknown, Pro
   /** Ids of the tools the investigation may call. */
   tools: string[]
   /** What starts an investigation, such as the failed leg. */
-  incidentSchema: z.ZodType<Incident>
+  incident: z.ZodType<Incident>
   /** What a proposal contains. */
-  proposalSchema: z.ZodType<Proposal>
+  proposal: z.ZodType<Proposal>
   /** The role of the person who confirms or rejects a proposal. */
   deciderRole: string
   /** Turns a confirmed proposal into the revision of the case; must be pure. */
@@ -315,8 +315,8 @@ export interface InvestigationDefinition<Case = unknown, Incident = unknown, Pro
 }
 
 /**
- * What an investigation submits through the core's result tool: a `proposal` that matches
- * `proposalSchema`, or an escalation to a person. Only a person confirms a proposal.
+ * What an investigation submits through the core's result tool: a `proposal` that matches the
+ * investigation's `proposal` schema, or an escalation to a person. Only a person confirms a proposal.
  */
 export type InvestigationResult<Proposal = unknown> =
   | {

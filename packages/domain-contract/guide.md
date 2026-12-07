@@ -185,7 +185,7 @@ See the fixture's `src/tools/read-claim-notes.ts` and `draft-claim-note.ts`.
 A question an agent investigates on a case, answered by a proposal a person confirms. One file per
 investigation, `src/investigations/<id>.ts`, built with `defineInvestigation`: `id`, `owner` (a
 declared agent), `description`, `instructions` (system text), `task` (the request), `tools` (declared
-tool ids), `incidentSchema` and `proposalSchema` (zod), `deciderRole` (a declared role) and
+tool ids), `incident` and `proposal` (zod), `deciderRole` (a declared role) and
 `revisionOf(caseData, proposal, context)`, which returns the JSON merge patch a confirmed proposal
 applies. Optional `scripted` stands in for the model during development: from the tool results so
 far it returns `{ call, args }` or `{ answer }`. The core owns the lifecycle and supplies the result

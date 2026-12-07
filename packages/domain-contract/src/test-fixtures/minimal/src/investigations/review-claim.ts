@@ -10,8 +10,8 @@ export const reviewClaim = defineInvestigation({
     'You assist a claims reviewer. Read the notes, then propose the amount to approve or escalate.',
   task: 'Propose the amount to approve for the claim, or escalate when the notes do not support one.',
   tools: ['read-claim-notes', 'draft-claim-note'],
-  incidentSchema: z.object({ reason: z.string() }),
-  proposalSchema: z.object({ amountCents: z.number().int().nonnegative() }),
+  incident: z.object({ reason: z.string() }),
+  proposal: z.object({ amountCents: z.number().int().nonnegative() }),
   deciderRole: 'reviewer',
   revisionOf: (_claim: Claim, proposal) => ({ amountCents: proposal.amountCents }),
   scripted: (results) =>
