@@ -27,6 +27,21 @@ function unreadable(file: string, error: unknown): DomainIssue[] {
   ]
 }
 
+/** The rule ids of the domain's rules file, or undefined when it cannot be read. */
+export function ruleIdsOf(definition: DomainDefinition): string[] | undefined {
+  try {
+    const document = readJson(
+      join(definition.materialsDirectory, definition.rulePack?.rules ?? 'rules.json'),
+    )
+    const rules = isObject(document) && Array.isArray(document.rules) ? document.rules : []
+    return rules.flatMap((rule) =>
+      isObject(rule) && typeof rule.ruleId === 'string' ? [rule.ruleId] : [],
+    )
+  } catch {
+    return undefined
+  }
+}
+
 /**
  * Validates the domain's rule pack with the rule engine, against the domain's vocabulary, its
  * agent ids, its evaluator ids and the parameter names in its parameters file. Every rule engine

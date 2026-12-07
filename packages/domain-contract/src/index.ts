@@ -1,9 +1,10 @@
 export type { CheckScope, CheckStatus, EvaluationKind } from '@durable-jev/contracts'
-export type { CaseFacts, Facts, RuleDefinition } from '@durable-jev/rule-engine'
+export type { CaseFacts, Facts, RuleDefinition, RuleOutcome } from '@durable-jev/rule-engine'
 export {
   type AgentDeclaration,
   type CaseFiles,
   caseDirectoryOf,
+  type DomainCompletion,
   type DomainDefinition,
   type DomainPresentation,
   type DomainVocabulary,
@@ -22,15 +23,37 @@ export {
   type SqlStatement,
 } from './define-evaluator.js'
 export {
+  defineInvestigation,
+  type InvestigationDefinition,
+  type InvestigationResult,
+  investigationResultToolId,
+  type ObservedToolResult,
+  type RevisionContext,
+  type ScriptedInvestigator,
+  type ScriptedStep,
+} from './define-investigation.js'
+export {
+  type DraftToolContext,
+  type DraftToolDefinition,
   defineTool,
-  type ToolContext,
+  type JsonMergePatch,
+  type ObjectJsonSchema,
+  type ReadOnlySqlDatabase,
+  type ReadOnlySqlStatement,
+  type ReadToolContext,
+  type ReadToolDefinition,
+  type ToolCallContext,
+  type ToolContract,
   type ToolDefinition,
-  type ToolParameters,
+  type ToolFunction,
+  toolContracts,
 } from './define-tool.js'
 export type { DomainIssue, DomainValidation } from './domain-issue.js'
 export { canonicalJson, scopeKey } from './helpers.js'
 export type { Migration } from './migration.js'
 export {
+  type CaseStatus,
+  caseStatuses,
   type ExtensionPointId,
   evaluationKinds,
   extensionPoints,

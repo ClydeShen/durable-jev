@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3'
 import { describe, expect, it } from 'vitest'
 import type { SqlDatabase } from './define-evaluator.js'
-import { evaluationKinds, extensionPoints, ruleStatuses } from './registry.js'
+import { caseStatuses, evaluationKinds, extensionPoints, ruleStatuses } from './registry.js'
 import minimal from './test-fixtures/minimal/src/index.js'
 
 describe('registry', () => {
@@ -23,6 +23,8 @@ describe('registry', () => {
       'facts',
       'evaluators',
       'tools',
+      'investigations',
+      'completion',
       'agents',
       'roles',
       'cases',
@@ -31,6 +33,20 @@ describe('registry', () => {
     for (const description of Object.values(extensionPoints)) {
       expect(description).not.toContain('\n')
     }
+  })
+})
+
+describe('caseStatuses', () => {
+  it('lists the generic statuses a domain labels', () => {
+    expect(caseStatuses).toEqual([
+      'SUBMITTED',
+      'EVALUATING',
+      'ON_HOLD',
+      'AWAITING_HUMAN',
+      'READY',
+      'COMPLETED',
+      'TECHNICAL_FAILURE',
+    ])
   })
 })
 

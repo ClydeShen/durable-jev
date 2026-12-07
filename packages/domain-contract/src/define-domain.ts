@@ -1,7 +1,9 @@
 import type { CaseFacts } from '@durable-jev/rule-engine'
 import type { EvaluatorDefinition } from './define-evaluator.js'
+import type { InvestigationDefinition } from './define-investigation.js'
 import type { ToolDefinition } from './define-tool.js'
 import type { Migration } from './migration.js'
+import type { CaseStatus } from './registry.js'
 
 /**
  * The business vocabulary rules are validated against, mirroring the rule engine's constraints.
@@ -84,14 +86,31 @@ export function caseDirectoryOf(cases: Pick<CaseFiles<unknown>, 'directory'>): s
 }
 
 /**
+ * How a case is completed: the rule whose pass makes the case `READY`, and the role of the
+ * person who completes it. The core owns the case status and the completion step.
+ *
+ * @example
+ * { gateRule: 'R03', role: 'reviewer' }
+ */
+export interface DomainCompletion {
+  /** A rule id of the rule pack. */
+  gateRule: string
+  /** A role of `vocabulary.roles`. */
+  role: string
+}
+
+/**
  * Data the console renders generically; a domain ships no UI code. Every key of `summaryFields`
- * must be a key of `fieldLabels`.
+ * must be a key of `fieldLabels`; `statusLabels` covers every case status and `roleLabels` every
+ * role of the vocabulary.
  *
  * @example
  * {
  *   caseName: { singular: 'claim', plural: 'claims' },
  *   fieldLabels: { 'claim.amountCents': 'Amount (cents)' },
  *   summaryFields: ['claim.amountCents'],
+ *   statusLabels: { SUBMITTED: 'Received', ...rest },
+ *   roleLabels: { reviewer: 'Claims reviewer' },
  * }
  */
 export interface DomainPresentation {
@@ -100,6 +119,10 @@ export interface DomainPresentation {
   fieldLabels: Record<string, string>
   /** Paths shown in a case's summary row, in order. */
   summaryFields: string[]
+  /** The words a person sees for each case status. */
+  statusLabels: Record<CaseStatus, string>
+  /** The words a person sees for each role of `vocabulary.roles`. */
+  roleLabels: Record<string, string>
   /** The form for entering a new case. The console offers none when omitted. */
   entryForm?: {
     fields: {
@@ -120,8 +143,8 @@ export interface DomainPresentation {
  * values.
  *
  * Fields by extension point (see `extensionPoints`): `rulePack` and `vocabulary` (rule pack,
- * roles), `caseSchema`, `cases` and `factsOf` (cases, facts), `agents`, `evaluators`, `tools`
- * and `presentation`.
+ * roles), `caseSchema`, `cases` and `factsOf` (cases, facts), `agents`, `evaluators`, `tools`,
+ * `investigations`, `completion` and `presentation`.
  */
 export interface DomainDefinition<Case = unknown> {
   /** Kebab-case; equals the domain's folder name. The package is `@durable-jev/domain-<id>`. */
@@ -140,7 +163,9 @@ export interface DomainDefinition<Case = unknown> {
   factsOf(data: Case, context: { materialsDirectory: string }): CaseFacts
   agents: AgentDeclaration[]
   evaluators: EvaluatorDefinition[]
-  tools: ToolDefinition[]
+  tools: ToolDefinition<NoInfer<Case>>[]
+  investigations: InvestigationDefinition<NoInfer<Case>>[]
+  completion: DomainCompletion
   presentation: DomainPresentation
 }
 

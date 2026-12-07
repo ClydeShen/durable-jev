@@ -1,7 +1,7 @@
 /**
  * One problem `validateDomain` found. `code` is a stable identifier, such as `DUPLICATE_ID`,
  * `UNKNOWN_REFERENCE` or a rule engine code like `MISSING_REFERENCE`. `contractType` names the type
- * to read in the contract (`DomainDefinition`, `EvaluatorDefinition`, `ToolDefinition`,
+ * to read in the contract (`DomainDefinition`, `EvaluatorDefinition`, `ToolDefinition`, `InvestigationDefinition`, `DomainCompletion`,
  * `AgentDeclaration`, `DomainPresentation`, `RuleDefinition` or `CaseFile`); `path` locates the
  * value, such as `evaluators[1].id`. `validValues` lists what would have been accepted.
  */

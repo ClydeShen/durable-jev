@@ -22,6 +22,23 @@ export const evaluationKinds: readonly EvaluationKind[] = evaluationKindSchema.o
 export const ruleStatuses: readonly CheckStatus[] = checkStatusSchema.options
 
 /**
+ * Every status a case has, whatever the domain. The core derives it from the rule results; a
+ * domain labels each one in `presentation.statusLabels`.
+ */
+export const caseStatuses = [
+  'SUBMITTED',
+  'EVALUATING',
+  'ON_HOLD',
+  'AWAITING_HUMAN',
+  'READY',
+  'COMPLETED',
+  'TECHNICAL_FAILURE',
+] as const
+
+/** One status of a case: an element of {@link caseStatuses}. */
+export type CaseStatus = (typeof caseStatuses)[number]
+
+/**
  * The places a domain extends the rule core, each with a one-line description. This is the
  * single declaration the API snapshot and the guide's coverage check derive from; a domain supplies every one of them through {@link defineDomain}.
  *
@@ -34,10 +51,14 @@ export const extensionPoints = {
   evaluators: 'Deterministic code that computes the result of rules of the code evaluation kind',
   tools:
     'Domain code an investigation calls to read evidence or record a draft; never changes a case',
+  investigations:
+    'Questions an agent investigates on a case, answered by a proposal a person confirms',
+  completion: 'The gate rule that makes a case ready and the role that completes it',
   agents: 'Durable rule services that each own part of the rules and the human tasks they raise',
   roles: 'The roles of the people who decide human gates, declared in the rule vocabulary',
   cases: 'Case files in the materials, one per case, with the answers a scripted judge replays',
-  presentation: 'Data the console renders generically: case names, field labels, entry form',
+  presentation:
+    'Data the console renders generically: case names, labels for fields, statuses and roles, entry form',
 } as const
 
 /** The id of one extension point: a key of {@link extensionPoints}. */

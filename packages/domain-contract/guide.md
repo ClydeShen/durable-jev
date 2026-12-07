@@ -12,8 +12,9 @@ type wins and this text is a defect.
 - [`domain-contract.api.d.ts`](domain-contract.api.d.ts): every public declaration in one generated
   file, with JSDoc stating limits, defaults, failure modes and an example. Read it first.
 - [`src/define-domain.ts`](src/define-domain.ts): `DomainDefinition` and its parts.
-- [`src/define-evaluator.ts`](src/define-evaluator.ts) and [`src/define-tool.ts`](src/define-tool.ts).
-- [`src/registry.ts`](src/registry.ts): `extensionPoints`, `evaluationKinds` and `ruleStatuses`,
+- [`src/define-evaluator.ts`](src/define-evaluator.ts), [`src/define-tool.ts`](src/define-tool.ts) and
+  [`src/define-investigation.ts`](src/define-investigation.ts).
+- [`src/registry.ts`](src/registry.ts): `extensionPoints`, `evaluationKinds`, `ruleStatuses` and `caseStatuses`,
   each declared once. The sections below follow it; a test fails if one is missing here.
 - [`src/validate-domain.ts`](src/validate-domain.ts) and [`src/domain-issue.ts`](src/domain-issue.ts):
   what is checked and the shape of every error.
@@ -45,6 +46,7 @@ The runnable minimal example is [`src/test-fixtures/minimal/`](src/test-fixtures
      src/index.ts            export default defineDomain({ ... })
      src/evaluators/<id>.ts  one file per evaluator; file name = evaluator id
      src/tools/<id>.ts       one file per tool; file name = tool id
+   src/investigations/<id>.ts  one file per investigation; file name = id
      materials/              policy-v1.md, rules.json, policy-parameters.json, cases/
    ```
 
@@ -72,6 +74,8 @@ export default defineDomain({
   agents: [ /* see agents */ ],
   evaluators: [],
   tools: [],
+  investigations: [],
+  completion: { gateRule: 'R03', role: 'reviewer' },
   presentation: { /* see presentation */ },
 })
 ```
@@ -154,14 +158,44 @@ throws.
 
 ### `tools`
 
-Domain code an investigation calls to read evidence or to record a draft for a person to confirm.
-One file per tool, `src/tools/<id>.ts`, built with `defineTool`. `mode` is `read` or `draft`
-(idempotent). A tool never changes a case and never decides. `create(context)` is a factory, called
-once per agent start with a `ToolContext` (`db`, `durable`, `materialsDirectory`); it returns the
-function an investigation calls with `(args, scope)`. A `draft` tool records through
-`context.durable.once` so a repeated call stores one draft. `description` is shown to the
-investigating model: say what it returns and its limits. A tool is usable by an agent only if
-listed in `AgentDeclaration.tools`. See the fixture's `src/tools/read-claim-notes.ts`.
+Domain code an investigation calls, one file per tool, `src/tools/<id>.ts`, built with `defineTool`.
+The id is kebab-case and is the name the model sees. A tool never changes a case and never decides.
+A tool is usable by an investigation only if listed in its `tools`; an agent lists its tools in
+`AgentDeclaration.tools`. A model learns how and when to use a tool from the declaration alone:
+
+- `description`: when to use the tool and when not to, 20 to 400 characters; the only prose.
+- `input`, `output`: zod schemas; the input root must be an object. Per-field text goes in
+  `.meta({ description })`. `toolContracts(tools)` returns exactly what a model receives
+  (`name`, `description`, `inputSchema` from `z.toJSONSchema`), ordered by id.
+- `examples`: at least one input; `validateDomain` parses each with `input`.
+- `mode`: `read` or `draft`, enforced by types. `create(context)` runs once per agent start. A read
+  tool's context has `db` (a `ReadOnlySqlDatabase`) and `materialsDirectory`, no `durable`. A draft
+  tool also gets `durable` and a writable `db`, and records through `durable.once` so a repeated
+  call stores one draft.
+- The function `create` returns is called as `(input, call)`. `call` holds `case` (the case data
+  under investigation), `investigation` (`id`, `incident`) and `trial(patch)`, which returns every
+  rule's outcome as if the merge patch were applied, without changing the case.
+- `activity`: a sentence for the console with `{field}` placeholders over top-level input fields,
+  such as `'Searches spare capacity for {legId}'`. A model never sees it.
+
+See the fixture's `src/tools/read-claim-notes.ts` and `draft-claim-note.ts`.
+
+### `investigations`
+
+A question an agent investigates on a case, answered by a proposal a person confirms. One file per
+investigation, `src/investigations/<id>.ts`, built with `defineInvestigation`: `id`, `owner` (a
+declared agent), `description`, `instructions` (system text), `task` (the request), `tools` (declared
+tool ids), `incidentSchema` and `proposalSchema` (zod), `deciderRole` (a declared role) and
+`revisionOf(caseData, proposal, context)`, which returns the JSON merge patch a confirmed proposal
+applies. Optional `scripted` stands in for the model during development: from the tool results so
+far it returns `{ call, args }` or `{ answer }`. The core owns the lifecycle and supplies the result
+tool `investigationResultToolId`; a domain never declares one. See `src/investigations/review-claim.ts`
+in the fixture.
+
+### `completion`
+
+`completion: { gateRule, role }`: the rule whose pass makes a case `READY` and the role of the
+person who completes it. The core owns the case status and the completion step.
 
 ### `agents`
 
@@ -196,7 +230,9 @@ materials: add the case, do not edit existing ones.
 Data the console renders generically; a domain ships no UI code: `caseName` (singular, plural),
 `fieldLabels` (label per path), `summaryFields` (paths for a case's summary row, each must be a key
 of `fieldLabels`) and an optional `entryForm` (fields with `path`, `label`, `type` of `text`,
-`number`, `date` or `choice`, `choices`, `required`).
+`number`, `date` or `choice`, `choices`, `required`), `statusLabels` (a label for every `caseStatuses`
+value: `SUBMITTED`, `EVALUATING`, `ON_HOLD`, `AWAITING_HUMAN`, `READY`, `COMPLETED`,
+`TECHNICAL_FAILURE`) and `roleLabels` (a label for every role of `vocabulary.roles`).
 
 ## Evaluation kinds
 
@@ -291,16 +327,20 @@ Exit code 0 means the domain is valid and no case has an `ERROR` result or threw
 ends `FAIL` or waiting is not a failure: the cases show what the rules do.
 
 Reading an issue: `contractType` is the type to read (`DomainDefinition`, `AgentDeclaration`,
-`EvaluatorDefinition`, `ToolDefinition`, `DomainPresentation`, `RuleDefinition` or `CaseFile`);
+`EvaluatorDefinition`, `ToolDefinition`, `InvestigationDefinition`, `DomainCompletion`,
+`DomainPresentation`, `RuleDefinition` or `CaseFile`);
 `path` locates the value (`evaluators[1].id`, `rulePack.rules[R03]`); `code` is stable; the valid
 values after `valid:` are what would have been accepted. Fix the first issue, rebuild, run again.
 
 | Code | Meaning and fix |
 |---|---|
 | `NAME_NOT_KEBAB_CASE`, `DUPLICATE_ID` | Rename the id to lowercase words joined by hyphens; ids are unique per kind |
-| `UNKNOWN_REFERENCE` | An owner or tool id is not declared; use one from `valid:` |
+| `UNKNOWN_REFERENCE` | An owner, tool, role, gate rule or label key is not declared; use one from `valid:` |
 | `FOLDER_NAME_MISMATCH`, `PACKAGE_NAME_MISMATCH` | `id` equals the folder name; package is `@durable-jev/domain-<id>` |
-| `MISSING_SOURCE_FILE` | Add `src/evaluators/<id>.ts` or `src/tools/<id>.ts` |
+| `MISSING_SOURCE_FILE` | Add `src/evaluators/<id>.ts`, `src/tools/<id>.ts` or `src/investigations/<id>.ts` |
+| `TOOL_DESCRIPTION_LENGTH`, `TOOL_INPUT_SCHEMA`, `TOOL_ACTIVITY_EMPTY`, `UNKNOWN_ACTIVITY_FIELD` | Fix the tool's description (20 to 400), input (object schema), activity (placeholders are input fields) |
+| `TOOL_EXAMPLE_MISSING`, `TOOL_EXAMPLE_INVALID` | Give each tool at least one example that its `input` parses; the path names the field |
+| `MISSING_LABEL` | Label every case status and every role in `presentation` |
 | `RULE_PACK_UNREADABLE` | A rules or parameters file is missing or is not JSON |
 | `CASE_FILE_NAME`, `CASE_FILE_INVALID` | Name `<idPrefix>-<digits>.json`; the file must pass `cases.read`, `caseSchema` and `factsOf` |
 | `UNKNOWN_SUMMARY_FIELD` | Add the path to `presentation.fieldLabels` |

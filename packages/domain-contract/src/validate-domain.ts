@@ -2,8 +2,10 @@ import { existsSync, readFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import type { DomainDefinition } from './define-domain.js'
 import { type DomainIssue, type DomainValidation, issueAt } from './domain-issue.js'
+import { caseStatuses } from './registry.js'
 import { caseFileIssues } from './validate-cases.js'
-import { rulePackIssues } from './validate-rule-pack.js'
+import { ruleIdsOf, rulePackIssues } from './validate-rule-pack.js'
+import { investigationIssues, toolIssues } from './validate-tools.js'
 
 /** Options of {@link validateDomain}. */
 export interface ValidateDomainOptions {
@@ -113,7 +115,7 @@ function referenceIssues(definition: DomainDefinition): DomainIssue[] {
   return [...evaluatorOwners, ...agentTools]
 }
 
-function presentationIssues(definition: DomainDefinition): DomainIssue[] {
+function summaryFieldIssues(definition: DomainDefinition): DomainIssue[] {
   const labelled = Object.keys(definition.presentation.fieldLabels)
   return definition.presentation.summaryFields.flatMap((field, index) =>
     labelled.includes(field)
@@ -128,6 +130,85 @@ function presentationIssues(definition: DomainDefinition): DomainIssue[] {
           ),
         ],
   )
+}
+
+function missingLabels(
+  path: string,
+  noun: string,
+  required: readonly string[],
+  labels: Record<string, string>,
+): DomainIssue[] {
+  const labelled = Object.keys(labels)
+  const missing = required.flatMap((key) =>
+    labelled.includes(key)
+      ? []
+      : [
+          issueAt(
+            'DomainPresentation',
+            `${path}.${key}`,
+            'MISSING_LABEL',
+            `${noun} ${key} has no label in ${path}`,
+            required,
+          ),
+        ],
+  )
+  const unknown = labelled.flatMap((key) =>
+    required.includes(key)
+      ? []
+      : [
+          issueAt(
+            'DomainPresentation',
+            `${path}.${key}`,
+            'UNKNOWN_REFERENCE',
+            `${path} labels ${key}, which is not a declared ${noun}`,
+            required,
+          ),
+        ],
+  )
+  return [...missing, ...unknown]
+}
+
+function presentationIssues(definition: DomainDefinition): DomainIssue[] {
+  const { presentation, vocabulary } = definition
+  return [
+    ...summaryFieldIssues(definition),
+    ...missingLabels(
+      'presentation.statusLabels',
+      'case status',
+      caseStatuses,
+      presentation.statusLabels,
+    ),
+    ...missingLabels('presentation.roleLabels', 'role', vocabulary.roles, presentation.roleLabels),
+  ]
+}
+
+function completionIssues(definition: DomainDefinition): DomainIssue[] {
+  const { completion, vocabulary } = definition
+  const ruleIds = ruleIdsOf(definition)
+  return [
+    ...(ruleIds === undefined || ruleIds.includes(completion.gateRule)
+      ? []
+      : [
+          issueAt(
+            'DomainCompletion',
+            'completion.gateRule',
+            'UNKNOWN_REFERENCE',
+            `completion gate rule ${completion.gateRule} is not a rule of the rule pack`,
+            ruleIds,
+          ),
+        ]),
+    ...(vocabulary.roles.includes(completion.role)
+      ? []
+      : [
+          issueAt(
+            'DomainCompletion',
+            'completion.role',
+            'UNKNOWN_REFERENCE',
+            `completion role ${completion.role} is not a declared role`,
+            vocabulary.roles,
+          ),
+        ]),
+  ]
 }
 
 function missingFile(contractType: string, path: string, directory: string): DomainIssue[] {
@@ -188,6 +269,13 @@ function directoryIssues(definition: DomainDefinition, domainDirectory: string):
     ...definition.tools.flatMap((tool) =>
       missingFile('ToolDefinition', `src/tools/${tool.id}.ts`, directory),
     ),
+    ...definition.investigations.flatMap((investigation) =>
+      missingFile(
+        'InvestigationDefinition',
+        `src/investigations/${investigation.id}.ts`,
+        directory,
+      ),
+    ),
   ]
 }
 
@@ -196,12 +284,15 @@ function directoryIssues(definition: DomainDefinition, domainDirectory: string):
  * never throws on an invalid domain. Each issue names the contract type, the path, the rule id
  * where there is one, and the valid values.
  *
- * It checks: kebab-case ids (domain, agents, evaluators, tools); unique ids; that evaluators are
+ * It checks: kebab-case ids (domain, agents, evaluators, tools, investigations); unique ids; that evaluators are
  * owned by declared agents, that evaluator aliases (`materialRefs`) are unique, and agents use declared tools; the rule pack through the rule engine
  * against the vocabulary (which includes: code rules reference a declared evaluator); case files
- * (names, `cases.read`, `caseSchema`, `factsOf`); and that summary fields have labels. With
+ * (names, `cases.read`, `caseSchema`, `factsOf`); that summary fields have labels and every case
+ * status and role has a label; tools (description length, object input schema, examples that parse,
+ * activity placeholders that are input fields); that investigations name declared agents, tools
+ * and roles; and that `completion` names a rule and a role. With
  * `options.domainDirectory` it also checks the folder name, the package name
- * `@durable-jev/domain-<id>` and the files `src/evaluators/<id>.ts` and `src/tools/<id>.ts`.
+ * `@durable-jev/domain-<id>` and the files `src/evaluators/<id>.ts`, `src/tools/<id>.ts` and `src/investigations/<id>.ts`.
  *
  * @example
  * const { valid, issues } = validateDomain(domain, { domainDirectory: 'domains/insurance' })
@@ -213,17 +304,23 @@ export function validateDomain(
   const evaluatorIds = definition.evaluators.map((evaluator) => evaluator.id)
   const toolIds = definition.tools.map((tool) => tool.id)
   const agentIds = definition.agents.map((agent) => agent.id)
+  const investigationIds = definition.investigations.map((investigation) => investigation.id)
   const issues = [
     ...kebabIssues('DomainDefinition', '', [definition.id]),
     ...kebabIssues('AgentDeclaration', 'agents', agentIds),
     ...kebabIssues('EvaluatorDefinition', 'evaluators', evaluatorIds),
     ...kebabIssues('ToolDefinition', 'tools', toolIds),
+    ...kebabIssues('InvestigationDefinition', 'investigations', investigationIds),
     ...duplicateIssues('AgentDeclaration', 'agents', agentIds),
     ...duplicateIssues('EvaluatorDefinition', 'evaluators', evaluatorIds),
     ...duplicateIssues('ToolDefinition', 'tools', toolIds),
+    ...duplicateIssues('InvestigationDefinition', 'investigations', investigationIds),
     ...aliasIssues(definition),
     ...(options.domainDirectory ? directoryIssues(definition, options.domainDirectory) : []),
     ...referenceIssues(definition),
+    ...toolIssues(definition),
+    ...investigationIssues(definition),
+    ...completionIssues(definition),
     ...rulePackIssues(definition),
     ...caseFileIssues(definition),
     ...presentationIssues(definition),

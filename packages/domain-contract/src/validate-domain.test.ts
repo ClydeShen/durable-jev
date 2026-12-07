@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, describe, expect, it } from 'vitest'
+import { z } from 'zod'
 import type { DomainDefinition } from './define-domain.js'
 import type { DomainIssue } from './domain-issue.js'
 import minimal from './test-fixtures/minimal/src/index.js'
@@ -132,7 +133,7 @@ describe('validateDomain on seeded unknown references', () => {
         contractType: 'AgentDeclaration',
         path: 'agents[0].tools[0]',
         message: 'agent intake uses tool read-claim-note, which is not a declared tool',
-        validValues: ['read-claim-notes'],
+        validValues: ['read-claim-notes', 'draft-claim-note'],
       },
     ])
   })
@@ -169,6 +170,9 @@ describe('validateDomain on seeded unknown references', () => {
     const changed = {
       ...minimal,
       vocabulary: { ...minimal.vocabulary, roles: ['auditor'] },
+      completion: { gateRule: 'R03', role: 'auditor' },
+      investigations: [{ ...minimal.investigations[0], deciderRole: 'auditor' }],
+      presentation: { ...minimal.presentation, roleLabels: { auditor: 'Auditor' } },
     } as DomainDefinition
     expect(issuesOf(changed)).toEqual([
       {
@@ -262,12 +266,12 @@ describe('validateDomain on seeded duplicate ids', () => {
   })
 
   it('reports a duplicate tool id', () => {
-    const changed = { ...minimal, tools: [...minimal.tools, ...minimal.tools] }
+    const changed = { ...minimal, tools: [...minimal.tools, minimal.tools[0]] }
     expect(issuesOf(changed as DomainDefinition)).toEqual([
       {
         code: 'DUPLICATE_ID',
         contractType: 'ToolDefinition',
-        path: 'tools[1].id',
+        path: 'tools[2].id',
         message: 'ToolDefinition id read-claim-notes is already used by tools[0]',
       },
     ])
@@ -384,7 +388,7 @@ describe('validateDomain on seeded naming violations', () => {
     const changed = {
       ...minimal,
       evaluators: [...minimal.evaluators, { ...minimal.evaluators[0], id: 'audit-trail' }],
-      tools: [...minimal.tools, { ...minimal.tools[0], id: 'draft-claim-note' }],
+      tools: [...minimal.tools, { ...minimal.tools[0], id: 'search-ledger' }],
     }
     expect(issuesOf(changed as DomainDefinition, fixtureDirectory)).toEqual([
       {
@@ -396,8 +400,8 @@ describe('validateDomain on seeded naming violations', () => {
       {
         code: 'MISSING_SOURCE_FILE',
         contractType: 'ToolDefinition',
-        path: 'src/tools/draft-claim-note.ts',
-        message: 'ToolDefinition file src/tools/draft-claim-note.ts does not exist',
+        path: 'src/tools/search-ledger.ts',
+        message: 'ToolDefinition file src/tools/search-ledger.ts does not exist',
       },
     ])
   })
@@ -416,6 +420,191 @@ describe('validateDomain on seeded naming violations', () => {
         path: 'cases/claim-2.json',
         message: 'cases/claim-2.json: case files are named CLM-<digits>.json',
       },
+    ])
+  })
+})
+
+const [readTool, draftTool] = minimal.tools
+const [investigation] = minimal.investigations
+
+function withTool(change: Record<string, unknown>, index = 0): DomainDefinition {
+  const tools = minimal.tools.map((tool, at) => (at === index ? { ...tool, ...change } : tool))
+  return { ...minimal, tools } as DomainDefinition
+}
+
+describe('validateDomain on seeded invalid tools', () => {
+  it('reports a description that is too short', () => {
+    expect(issuesOf(withTool({ description: 'Reads notes' }))).toEqual([
+      expect.objectContaining({
+        code: 'TOOL_DESCRIPTION_LENGTH',
+        contractType: 'ToolDefinition',
+        path: 'tools[0].description',
+        message: expect.stringContaining('read-claim-notes'),
+      }),
+    ])
+  })
+
+  it('reports a description that is too long', () => {
+    expect(issuesOf(withTool({ description: 'x'.repeat(401) }, 1))).toEqual([
+      expect.objectContaining({ code: 'TOOL_DESCRIPTION_LENGTH', path: 'tools[1].description' }),
+    ])
+  })
+
+  it('reports an input schema whose root is not an object', () => {
+    const issues = issuesOf(withTool({ input: z.string(), examples: ['a'], activity: 'Reads' }))
+    expect(issues).toEqual([
+      expect.objectContaining({ code: 'TOOL_INPUT_SCHEMA', path: 'tools[0].input' }),
+    ])
+  })
+
+  it('reports a tool without examples', () => {
+    expect(issuesOf(withTool({ examples: [] }))).toEqual([
+      expect.objectContaining({ code: 'TOOL_EXAMPLE_MISSING', path: 'tools[0].examples' }),
+    ])
+  })
+
+  it('reports an example that does not parse, with the field path', () => {
+    expect(issuesOf(withTool({ examples: [{ limit: 5 }, { limit: 'many' }] }))).toEqual([
+      expect.objectContaining({
+        code: 'TOOL_EXAMPLE_INVALID',
+        path: 'tools[0].examples[1].limit',
+        message: expect.stringContaining('example 1 of tool read-claim-notes'),
+      }),
+    ])
+  })
+
+  it('reports an activity placeholder that is not an input field, with the fields', () => {
+    expect(issuesOf(withTool({ activity: 'Reads {count} notes' }))).toEqual([
+      {
+        code: 'UNKNOWN_ACTIVITY_FIELD',
+        contractType: 'ToolDefinition',
+        path: 'tools[0].activity',
+        message:
+          'activity of tool read-claim-notes uses {count}, which is not a top-level input field',
+        validValues: ['limit'],
+      },
+    ])
+  })
+
+  it('reports an empty activity', () => {
+    expect(issuesOf(withTool({ activity: ' ' }))).toEqual([
+      expect.objectContaining({ code: 'TOOL_ACTIVITY_EMPTY', path: 'tools[0].activity' }),
+    ])
+  })
+
+  it('keeps the draft tool valid beside an invalid read tool', () => {
+    expect(draftTool?.mode).toBe('draft')
+    expect(readTool?.mode).toBe('read')
+  })
+})
+
+function withInvestigation(change: Record<string, unknown>): DomainDefinition {
+  return { ...minimal, investigations: [{ ...investigation, ...change }] } as DomainDefinition
+}
+
+describe('validateDomain on seeded invalid investigations', () => {
+  it('reports an owner that is not a declared agent', () => {
+    expect(issuesOf(withInvestigation({ owner: 'billing' }))).toEqual([
+      {
+        code: 'UNKNOWN_REFERENCE',
+        contractType: 'InvestigationDefinition',
+        path: 'investigations[0].owner',
+        message: 'investigation review-claim is owned by billing, which is not a declared agent',
+        validValues: ['intake', 'review'],
+      },
+    ])
+  })
+
+  it('reports a tool that is not declared', () => {
+    expect(issuesOf(withInvestigation({ tools: ['read-claim-notes', 'search'] }))).toEqual([
+      expect.objectContaining({
+        code: 'UNKNOWN_REFERENCE',
+        path: 'investigations[0].tools[1]',
+        validValues: ['read-claim-notes', 'draft-claim-note'],
+      }),
+    ])
+  })
+
+  it('reports a decider role that is not declared', () => {
+    expect(issuesOf(withInvestigation({ deciderRole: 'auditor' }))).toEqual([
+      expect.objectContaining({
+        path: 'investigations[0].deciderRole',
+        validValues: ['reviewer'],
+      }),
+    ])
+  })
+
+  it('reports a duplicate and a non-kebab-case id', () => {
+    const changed = { ...minimal, investigations: [investigation, investigation] }
+    expect(issuesOf(changed as DomainDefinition)).toEqual([
+      expect.objectContaining({ code: 'DUPLICATE_ID', path: 'investigations[1].id' }),
+    ])
+    expect(issuesOf(withInvestigation({ id: 'ReviewClaim' }))).toEqual([
+      expect.objectContaining({
+        code: 'NAME_NOT_KEBAB_CASE',
+        path: 'investigations[0].id',
+      }),
+    ])
+  })
+
+  it('reports an investigation without its file', () => {
+    const directory = copyOfFixture()
+    rmSync(join(directory, 'src/investigations/review-claim.ts'))
+    expect(issuesOf(minimal, directory)).toEqual([
+      expect.objectContaining({
+        code: 'MISSING_SOURCE_FILE',
+        contractType: 'InvestigationDefinition',
+        path: 'src/investigations/review-claim.ts',
+      }),
+    ])
+  })
+})
+
+describe('validateDomain on seeded invalid completion and labels', () => {
+  it('reports a gate rule that is not a rule of the pack, with the rule ids', () => {
+    const changed = { ...minimal, completion: { gateRule: 'R99', role: 'reviewer' } }
+    expect(issuesOf(changed as DomainDefinition)).toEqual([
+      {
+        code: 'UNKNOWN_REFERENCE',
+        contractType: 'DomainCompletion',
+        path: 'completion.gateRule',
+        message: 'completion gate rule R99 is not a rule of the rule pack',
+        validValues: ['R01', 'R02', 'R03'],
+      },
+    ])
+  })
+
+  it('reports a completion role that is not declared', () => {
+    const changed = { ...minimal, completion: { gateRule: 'R03', role: 'auditor' } }
+    expect(issuesOf(changed as DomainDefinition)).toEqual([
+      expect.objectContaining({ path: 'completion.role', validValues: ['reviewer'] }),
+    ])
+  })
+
+  it('reports a case status without a label, with the statuses', () => {
+    const { READY: _ready, ...statusLabels } = minimal.presentation.statusLabels
+    const changed = { ...minimal, presentation: { ...minimal.presentation, statusLabels } }
+    expect(issuesOf(changed as DomainDefinition)).toEqual([
+      expect.objectContaining({
+        code: 'MISSING_LABEL',
+        contractType: 'DomainPresentation',
+        path: 'presentation.statusLabels.READY',
+        validValues: expect.arrayContaining(['READY', 'COMPLETED']),
+      }),
+    ])
+  })
+
+  it('reports a role without a label and a label for an undeclared role', () => {
+    const changed = {
+      ...minimal,
+      presentation: { ...minimal.presentation, roleLabels: { auditor: 'Auditor' } },
+    }
+    expect(issuesOf(changed as DomainDefinition)).toEqual([
+      expect.objectContaining({ code: 'MISSING_LABEL', path: 'presentation.roleLabels.reviewer' }),
+      expect.objectContaining({
+        code: 'UNKNOWN_REFERENCE',
+        path: 'presentation.roleLabels.auditor',
+      }),
     ])
   })
 })

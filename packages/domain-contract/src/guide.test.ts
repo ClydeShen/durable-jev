@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { evaluationKinds, extensionPoints, ruleStatuses } from './index.js'
+import { caseStatuses, evaluationKinds, extensionPoints, ruleStatuses } from './index.js'
 
 const guidePath = fileURLToPath(new URL('../guide.md', import.meta.url))
 const agentsPath = fileURLToPath(new URL('../../../domains/AGENTS.md', import.meta.url))
@@ -34,6 +34,12 @@ describe('guide.md covers the registry', () => {
 
 describe('guide.md names every rule status', () => {
   it.each(ruleStatuses)('mentions %s', (status) => {
+    expect(guide, `mention \`${status}\` in guide.md`).toContain(`\`${status}\``)
+  })
+})
+
+describe('guide.md names every case status', () => {
+  it.each(caseStatuses)('mentions %s', (status) => {
     expect(guide, `mention \`${status}\` in guide.md`).toContain(`\`${status}\``)
   })
 })

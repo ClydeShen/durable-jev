@@ -2,10 +2,11 @@
 // The public declarations of @durable-jev/domain-contract; `pnpm check` fails when they drift.
 
 import type { CheckScope, CheckStatus, EvaluationKind } from '@durable-jev/contracts'
-import type { CaseFacts, LeafEvaluation, LeafInput } from '@durable-jev/rule-engine'
+import type { CaseFacts, LeafEvaluation, LeafInput, RuleOutcome } from '@durable-jev/rule-engine'
+import type { z } from 'zod'
 
 export type { CheckScope, CheckStatus, EvaluationKind } from '@durable-jev/contracts'
-export type { CaseFacts, Facts, RuleDefinition } from '@durable-jev/rule-engine'
+export type { CaseFacts, Facts, RuleDefinition, RuleOutcome } from '@durable-jev/rule-engine'
 
 /**
  * One agent of the domain: a durable rule service that owns part of the rules. Rules name their
@@ -43,6 +44,23 @@ export interface CaseFiles<Case> {
   }
 }
 
+/** One status of a case: an element of {@link caseStatuses}. */
+export type CaseStatus = (typeof caseStatuses)[number]
+
+/**
+ * How a case is completed: the rule whose pass makes the case `READY`, and the role of the
+ * person who completes it. The core owns the case status and the completion step.
+ *
+ * @example
+ * { gateRule: 'R03', role: 'reviewer' }
+ */
+export interface DomainCompletion {
+  /** A rule id of the rule pack. */
+  gateRule: string
+  /** A role of `vocabulary.roles`. */
+  role: string
+}
+
 /**
  * One domain's complete contribution to the rule core: the single source of its metadata. Write
  * it as `export default defineDomain({ ... })` in the domain's `src/index.ts`. Run
@@ -50,8 +68,8 @@ export interface CaseFiles<Case> {
  * values.
  *
  * Fields by extension point (see `extensionPoints`): `rulePack` and `vocabulary` (rule pack,
- * roles), `caseSchema`, `cases` and `factsOf` (cases, facts), `agents`, `evaluators`, `tools`
- * and `presentation`.
+ * roles), `caseSchema`, `cases` and `factsOf` (cases, facts), `agents`, `evaluators`, `tools`,
+ * `investigations`, `completion` and `presentation`.
  */
 export interface DomainDefinition<Case = unknown> {
   /** Kebab-case; equals the domain's folder name. The package is `@durable-jev/domain-<id>`. */
@@ -77,14 +95,16 @@ export interface DomainDefinition<Case = unknown> {
   ): CaseFacts
   agents: AgentDeclaration[]
   evaluators: EvaluatorDefinition[]
-  tools: ToolDefinition[]
+  tools: ToolDefinition<NoInfer<Case>>[]
+  investigations: InvestigationDefinition<NoInfer<Case>>[]
+  completion: DomainCompletion
   presentation: DomainPresentation
 }
 
 /**
  * One problem `validateDomain` found. `code` is a stable identifier, such as `DUPLICATE_ID`,
  * `UNKNOWN_REFERENCE` or a rule engine code like `MISSING_REFERENCE`. `contractType` names the type
- * to read in the contract (`DomainDefinition`, `EvaluatorDefinition`, `ToolDefinition`,
+ * to read in the contract (`DomainDefinition`, `EvaluatorDefinition`, `ToolDefinition`, `InvestigationDefinition`, `DomainCompletion`,
  * `AgentDeclaration`, `DomainPresentation`, `RuleDefinition` or `CaseFile`); `path` locates the
  * value, such as `evaluators[1].id`. `validValues` lists what would have been accepted.
  */
@@ -99,13 +119,16 @@ export interface DomainIssue {
 
 /**
  * Data the console renders generically; a domain ships no UI code. Every key of `summaryFields`
- * must be a key of `fieldLabels`.
+ * must be a key of `fieldLabels`; `statusLabels` covers every case status and `roleLabels` every
+ * role of the vocabulary.
  *
  * @example
  * {
  *   caseName: { singular: 'claim', plural: 'claims' },
  *   fieldLabels: { 'claim.amountCents': 'Amount (cents)' },
  *   summaryFields: ['claim.amountCents'],
+ *   statusLabels: { SUBMITTED: 'Received', ...rest },
+ *   roleLabels: { reviewer: 'Claims reviewer' },
  * }
  */
 export interface DomainPresentation {
@@ -117,6 +140,10 @@ export interface DomainPresentation {
   fieldLabels: Record<string, string>
   /** Paths shown in a case's summary row, in order. */
   summaryFields: string[]
+  /** The words a person sees for each case status. */
+  statusLabels: Record<CaseStatus, string>
+  /** The words a person sees for each role of `vocabulary.roles`. */
+  roleLabels: Record<string, string>
   /** The form for entering a new case. The console offers none when omitted. */
   entryForm?: {
     fields: {
@@ -164,6 +191,24 @@ export interface DomainVocabulary {
   lookupTableCategories?: string[]
   /** Which rules must declare applicability so they can be selected. None when omitted. */
   requiresApplicability?(ruleId: string): boolean
+}
+
+/**
+ * What a draft tool gets when the system starts it: the database of its owning agent, the
+ * durable-execution port that makes a draft idempotent, and the materials folder.
+ */
+export interface DraftToolContext {
+  db: SqlDatabase
+  durable: DurableOnce
+  materialsDirectory: string
+}
+
+/** A tool that records a draft, idempotently through `context.durable`, for a person to confirm. */
+export interface DraftToolDefinition<Case = unknown, Input = unknown, Output = unknown>
+  extends ToolBase<Input, Output> {
+  mode: 'draft'
+  /** Called once per agent start; the returned function is called once per tool call. */
+  create(context: DraftToolContext): ToolFunction<Input, Output, Case>
 }
 
 /**
@@ -240,6 +285,56 @@ export type EvaluatorResult = LeafEvaluation
 export type ExtensionPointId = keyof typeof extensionPoints
 
 /**
+ * A question an agent investigates when something goes wrong with a case, answered by a
+ * proposal a person confirms or rejects. The core owns the lifecycle (start, propose or
+ * escalate, confirm or reject, refuse a stale proposal, apply the revision) and supplies the
+ * result tool; a domain declares only what is specific to its industry.
+ *
+ * `id` is kebab-case and names the file `src/investigations/<id>.ts`. `owner` is a declared
+ * agent; every id in `tools` is a declared tool; `deciderRole` is a declared role.
+ */
+export interface InvestigationDefinition<Case = unknown, Incident = unknown, Proposal = unknown> {
+  id: string
+  owner: string
+  description: string
+  /** The system text that tells the model its role and how to decide. */
+  instructions: string
+  /** The request the model answers, such as "Find a replacement for the failed leg". */
+  task: string
+  /** Ids of the tools the investigation may call. */
+  tools: string[]
+  /** What starts an investigation, such as the failed leg. */
+  incidentSchema: z.ZodType<Incident>
+  /** What a proposal contains. */
+  proposalSchema: z.ZodType<Proposal>
+  /** The role of the person who confirms or rejects a proposal. */
+  deciderRole: string
+  /** Turns a confirmed proposal into the revision of the case; must be pure. */
+  revisionOf(caseData: Case, proposal: Proposal, context: RevisionContext<Incident>): JsonMergePatch
+  scripted?: ScriptedInvestigator
+}
+
+/**
+ * What an investigation submits through the core's result tool: a `proposal` that matches
+ * `proposalSchema`, or an escalation to a person. Only a person confirms a proposal.
+ */
+export type InvestigationResult<Proposal = unknown> =
+  | {
+      decision: 'propose'
+      proposal: Proposal
+      rationale: string
+    }
+  | {
+      decision: 'escalate'
+      rationale: string
+    }
+
+/** A JSON merge patch (RFC 7386) over a case's data: the revision a proposal or a what-if applies. */
+export type JsonMergePatch = {
+  [key: string]: unknown
+}
+
+/**
  * A schema migration for a domain's own tables. Same shape as the store's migrations, so a
  * domain never imports the store. Versions are applied in ascending order, once each; a domain
  * numbers its migrations from 100 so they never collide with the rule core's.
@@ -253,6 +348,55 @@ export interface Migration {
   sql: string
 }
 
+/** A JSON Schema whose root is an object. */
+export type ObjectJsonSchema = {
+  type: 'object'
+  [keyword: string]: unknown
+}
+
+/** One tool result the conversation has so far. */
+export interface ObservedToolResult {
+  tool: string
+  result: unknown
+}
+
+/**
+ * The reads of a database a read tool may do. A read tool receives a read-only handle: no
+ * statement it prepares can change data, and `SqlDatabase` satisfies this type.
+ */
+export interface ReadOnlySqlDatabase {
+  prepare(sql: string): ReadOnlySqlStatement
+}
+
+/** One prepared read of a {@link ReadOnlySqlDatabase}; parameters are positional. */
+export interface ReadOnlySqlStatement {
+  get(...parameters: unknown[]): unknown
+  all(...parameters: unknown[]): unknown[]
+}
+
+/**
+ * What a read tool gets when the system starts it: the read-only database of its owning agent
+ * and the materials folder. A read tool has no `durable` port, so it cannot record anything.
+ */
+export interface ReadToolContext {
+  db: ReadOnlySqlDatabase
+  materialsDirectory: string
+}
+
+/** A tool that only reads. Its `create` gets no durable port and a read-only database. */
+export interface ReadToolDefinition<Case = unknown, Input = unknown, Output = unknown>
+  extends ToolBase<Input, Output> {
+  mode: 'read'
+  /** Called once per agent start; the returned function is called once per tool call. */
+  create(context: ReadToolContext): ToolFunction<Input, Output, Case>
+}
+
+/** What `revisionOf` knows besides the case and the proposal. */
+export interface RevisionContext<Incident = unknown> {
+  incident: Incident
+  materialsDirectory: string
+}
+
 /**
  * Where a rule pack lives in the materials, as file names relative to `materialsDirectory`.
  * Defaults: `rules.json` and `policy-parameters.json`. The rules may use the materials' format
@@ -262,6 +406,23 @@ export interface RulePackFiles {
   rules?: string
   parameters?: string
 }
+
+/**
+ * Stands in for the model during development: given the tool results so far, returns the next
+ * step. Call the core's result tool by {@link investigationResultToolId} with an
+ * {@link InvestigationResult}. A live model never uses it.
+ */
+export type ScriptedInvestigator = (results: readonly ObservedToolResult[]) => ScriptedStep
+
+/** The next step of a scripted model: a tool call, or the final answer that ends the run. */
+export type ScriptedStep =
+  | {
+      call: string
+      args: Record<string, unknown>
+    }
+  | {
+      answer: string
+    }
 
 /**
  * The persistence port a domain sees: the subset of a synchronous SQLite database that
@@ -284,44 +445,44 @@ export interface SqlStatement {
 }
 
 /**
- * What a tool gets when the system starts it: the database of its owning agent, the
- * durable-execution port for idempotent drafts, and the materials folder.
+ * What a tool gets with each call: the case under investigation, the investigation, and `trial`,
+ * which evaluates the rules on the case as if the patch had been applied and returns every
+ * rule's outcome without changing the case.
  */
-export interface ToolContext {
-  db: SqlDatabase
-  durable: DurableOnce
-  materialsDirectory: string
+export interface ToolCallContext<Case = unknown> {
+  case: Case
+  investigation: {
+    id: string
+    incident: unknown
+  }
+  trial(patch: JsonMergePatch): Promise<readonly RuleOutcome[]>
+}
+
+/** Exactly what a model receives for a tool: its name, its description and its input schema. */
+export interface ToolContract {
+  name: string
+  description: string
+  inputSchema: ObjectJsonSchema
 }
 
 /**
  * Domain code an investigation calls to read evidence or record a draft for a person to confirm.
- *
- * `id` is kebab-case and names the file `src/tools/<id>.ts`. A tool never changes a case and
- * never makes a decision: `mode` is `read` for tools that only read and `draft` for tools that
- * record a draft (idempotently) for a person to confirm. `Args` is the shape `parameters`
- * describes; `Scope` is what the investigation passes alongside, such as the case id and revision.
- * A thrown error is reported to the investigation as a failed call.
+ * A tool never changes a case and never makes a decision. `mode` decides the capabilities of
+ * `create`: a `read` tool cannot even name `durable`.
  */
-export interface ToolDefinition<Args = unknown, Scope = unknown> {
-  id: string
-  /** Shown to the investigating model; state what the tool returns and its limits. */
-  description: string
-  mode: 'read' | 'draft'
-  parameters: ToolParameters
-  /** Called once per agent start; the returned function is called once per tool call. */
-  create(context: ToolContext): ToolFunction<Args, Scope>
-}
+export type ToolDefinition<Case = unknown, Input = unknown, Output = unknown> =
+  | ReadToolDefinition<Case, Input, Output>
+  | DraftToolDefinition<Case, Input, Output>
 
 /**
- * A JSON Schema object describing a tool's arguments, typed structurally so a TypeBox schema
- * satisfies it without the domain contract depending on TypeBox.
+ * The function a tool's `create` returns. Declared as a method so a tool with concrete types
+ * fits in a list of `ToolDefinition` (method parameters are checked bivariantly). The output is
+ * validated against the tool's `output` schema; a thrown error is reported to the investigation
+ * as a failed call.
  */
-export interface ToolParameters {
-  type: 'object'
-  properties: Record<string, unknown>
-  required?: string[]
-  additionalProperties?: boolean
-}
+export type ToolFunction<Input, Output, Case> = {
+  run(input: Input, call: ToolCallContext<Case>): Output | Promise<Output>
+}['run']
 
 /** Options of {@link validateDomain}. */
 export interface ValidateDomainOptions {
@@ -345,6 +506,20 @@ export declare function canonicalJson(value: unknown): string
  * caseDirectoryOf({ idPrefix: 'CLM', read }) // 'cases'
  */
 export declare function caseDirectoryOf(cases: Pick<CaseFiles<unknown>, 'directory'>): string
+
+/**
+ * Every status a case has, whatever the domain. The core derives it from the rule results; a
+ * domain labels each one in `presentation.statusLabels`.
+ */
+export declare const caseStatuses: readonly [
+  'SUBMITTED',
+  'EVALUATING',
+  'ON_HOLD',
+  'AWAITING_HUMAN',
+  'READY',
+  'COMPLETED',
+  'TECHNICAL_FAILURE',
+]
 
 /**
  * Declares a domain. A typed identity function: it returns its argument unchanged and exists so
@@ -372,20 +547,33 @@ export declare function defineDomain<Case>(
 export declare function defineEvaluator(definition: EvaluatorDefinition): EvaluatorDefinition
 
 /**
- * Declares a tool. A typed identity function that fixes `Args` and `Scope` for the function `create` returns.
+ * Declares an investigation. A typed identity function that infers `Incident` and `Proposal` from the schemas.
+ *
+ * @example
+ * export const refundReview = defineInvestigation({ id: 'refund-review', owner: 'review', ...rest })
+ */
+export declare function defineInvestigation<Case, Incident, Proposal>(
+  definition: InvestigationDefinition<Case, Incident, Proposal>,
+): InvestigationDefinition<Case, Incident, Proposal>
+
+/**
+ * Declares a tool. A typed identity function that infers `Input` and `Output` from the schemas.
  *
  * @example
  * export const readClaimNotes = defineTool({
  *   id: 'read-claim-notes',
- *   description: 'Reads the notes of the current claim',
+ *   description: 'Reads the notes of the claim under investigation. Use it before judging fraud.',
  *   mode: 'read',
- *   parameters: { type: 'object', properties: {}, additionalProperties: false },
- *   create: () => (_args: Record<string, never>, scope: { caseId: string }) => ({ caseId: scope.caseId }),
+ *   input: z.object({ limit: z.number().int().meta({ description: 'Newest notes first' }) }),
+ *   output: z.object({ notes: z.array(z.string()) }),
+ *   examples: [{ limit: 5 }],
+ *   activity: 'Reads the newest {limit} claim notes',
+ *   create: () => () => ({ notes: [] }),
  * })
  */
-export declare function defineTool<Args, Scope>(
-  definition: ToolDefinition<Args, Scope>,
-): ToolDefinition<Args, Scope>
+export declare function defineTool<Case, Input, Output>(
+  definition: ToolDefinition<Case, Input, Output>,
+): ToolDefinition<Case, Input, Output>
 
 /**
  * Every evaluation kind a rule can have; each rule has exactly one. Declared once in
@@ -417,11 +605,16 @@ export declare const extensionPoints: {
   readonly facts: "A case's typed business data that rules read, built from the case file"
   readonly evaluators: 'Deterministic code that computes the result of rules of the code evaluation kind'
   readonly tools: 'Domain code an investigation calls to read evidence or record a draft; never changes a case'
+  readonly investigations: 'Questions an agent investigates on a case, answered by a proposal a person confirms'
+  readonly completion: 'The gate rule that makes a case ready and the role that completes it'
   readonly agents: 'Durable rule services that each own part of the rules and the human tasks they raise'
   readonly roles: 'The roles of the people who decide human gates, declared in the rule vocabulary'
   readonly cases: 'Case files in the materials, one per case, with the answers a scripted judge replays'
-  readonly presentation: 'Data the console renders generically: case names, field labels, entry form'
+  readonly presentation: 'Data the console renders generically: case names, labels for fields, statuses and roles, entry form'
 }
+
+/** The id of the tool the core supplies to submit an investigation's result. */
+export declare const investigationResultToolId = 'submit-investigation-result'
 
 /**
  * Every status a rule's result can have. `PASS`, `FAIL`, `NOT_APPLICABLE` and `ERROR` are final;
@@ -436,16 +629,28 @@ export declare const ruleStatuses: readonly CheckStatus[]
 export declare function scopeKey(scope: CheckScope): string
 
 /**
+ * What a model receives for each tool, in a deterministic order (by id). `activity`, `output`
+ * and `examples` are not part of it.
+ *
+ * @example
+ * toolContracts(domain.tools).map((tool) => tool.name) // ['check-plan', 'get-case']
+ */
+export declare function toolContracts(tools: readonly ToolDefinition[]): ToolContract[]
+
+/**
  * Checks a domain against the contract and returns every problem found, in a fixed order; it
  * never throws on an invalid domain. Each issue names the contract type, the path, the rule id
  * where there is one, and the valid values.
  *
- * It checks: kebab-case ids (domain, agents, evaluators, tools); unique ids; that evaluators are
+ * It checks: kebab-case ids (domain, agents, evaluators, tools, investigations); unique ids; that evaluators are
  * owned by declared agents, that evaluator aliases (`materialRefs`) are unique, and agents use declared tools; the rule pack through the rule engine
  * against the vocabulary (which includes: code rules reference a declared evaluator); case files
- * (names, `cases.read`, `caseSchema`, `factsOf`); and that summary fields have labels. With
+ * (names, `cases.read`, `caseSchema`, `factsOf`); that summary fields have labels and every case
+ * status and role has a label; tools (description length, object input schema, examples that parse,
+ * activity placeholders that are input fields); that investigations name declared agents, tools
+ * and roles; and that `completion` names a rule and a role. With
  * `options.domainDirectory` it also checks the folder name, the package name
- * `@durable-jev/domain-<id>` and the files `src/evaluators/<id>.ts` and `src/tools/<id>.ts`.
+ * `@durable-jev/domain-<id>` and the files `src/evaluators/<id>.ts`, `src/tools/<id>.ts` and `src/investigations/<id>.ts`.
  *
  * @example
  * const { valid, issues } = validateDomain(domain, { domainDirectory: 'domains/insurance' })
