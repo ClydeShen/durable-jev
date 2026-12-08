@@ -33,6 +33,23 @@ Stop and ask the owner before: pushing; accepting or archiving a milestone; chan
 files; any live model request, software install or spending; a scope or design choice the plan
 does not settle.
 
+## M3 plan
+
+M3 (roadmap T9.3) follows [spec 18.7](spec.md#187-llm-judgement-owner-decision-2026-12-08). Work
+packages, each accepted only after the orchestrator's own checks:
+
+1. Rule contract: the optional `judge` field, the `open` question with `confidenceAtLeast` and
+   `whenUncertain`, their validation, `validateDomain` checks against `declaredJudges`, the wire
+   schema and the guide.
+2. Judges: every judge declares its capabilities; the scripted judge answers `open` questions; a
+   new LLM judge on the existing provider stack, refused outside live mode; the domain supplies
+   the description a model sees.
+3. Rule core: judge selection per rule, the capability check at assembly, validation of open
+   answers (status, rationale, citations, confidence) and the human task for uncertain answers.
+4. Evidence: fault scenarios (uncertain answer waits and a decision settles it, malformed output,
+   invalid citation, changed inputs ask again) and a synthetic domain through `domain:check`.
+5. Console: rationale and citations in the rule details; docs, demo report scene and evidence.
+
 ## Carried from M2
 
 M2 evidence is in [workflow-progress.md](../docs/workflow-progress.md); decisions in

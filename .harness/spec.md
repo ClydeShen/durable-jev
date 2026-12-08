@@ -413,3 +413,21 @@ output schemas, validated examples and typed behaviour fields say how. Behaviour
 enforced, not advisory. Everything an investigation or the console shows about a tool is
 generated from the declaration.
 
+
+### 18.7 LLM judgement (owner decision, 2026-12-08)
+
+- A judgement rule may name its judge in an optional `judge` field: `scripted`, `jev` or `llm`.
+  Without it, the agent's default judge answers, so the logistics materials keep their judge. Each
+  judge declares its capabilities (the question kinds it answers and what its answers carry); an
+  agent refuses to assemble a rule whose judge cannot answer the rule's question kind.
+- LLM judgements answer a new question kind, `open`: the answer is a status (`PASS`, `FAIL` or
+  `UNCERTAIN`), a rationale, citations to the evidence the question was given and a confidence.
+  Jev keeps the `choice` and `noul` kinds.
+- An `UNCERTAIN` answer, or a confidence below the rule's threshold, makes the rule wait for a
+  person: the rule is `WAITING_HUMAN` with one human task for the role the rule declares, built on
+  the human-gate machinery. Approval gives `PASS`, rejection `FAIL`. The task is pinned to the
+  rule's inputs; changed inputs cancel it and the judge is asked again.
+- Malformed output, and a citation to evidence the question was not given, give `ERROR`.
+- Scope: shown by tests on a synthetic domain and by fault scenarios. Logistics and its demo are
+  unchanged; insurance (M4) is the first domain to use the LLM judge. The console shows a
+  judgement's rationale and citations in the rule details when present.

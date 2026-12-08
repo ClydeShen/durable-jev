@@ -10,6 +10,15 @@ export {
 } from './human-task.js'
 export { type RuleId, ruleIdSchema } from './ids.js'
 export {
+  answersQuestionKind,
+  declaredJudges,
+  type JudgeCapabilities,
+  type JudgeName,
+  judgeNameSchema,
+  type QuestionKind,
+  questionKindSchema,
+} from './judges.js'
+export {
   type CheckStatus,
   checkStatusSchema,
   type EvaluationKind,
