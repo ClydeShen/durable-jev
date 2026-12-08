@@ -12,6 +12,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { agentRelations } from '../agent-relations'
 import type { AgentStatus, RuleInfo } from '../api'
+import { useDomain } from '../domain-context'
 import { layoutGraph, type Positions } from '../graph-layout'
 import { kindLabels, mostSevere } from '../labels'
 import { useSavedLayout } from '../saved-layout'
@@ -24,6 +25,7 @@ type AgentNodeData = { agent: AgentStatus; caseStatus?: CheckStatus }
 
 function AgentNode({ data }: NodeProps<Node<AgentNodeData>>) {
   const { agent, caseStatus } = data
+  const { coordinatorId } = useDomain()
   const summary = agent.summary
   const openTasks = Object.values(summary?.openTasksByRole ?? {}).reduce<number>(
     (sum, count) => sum + (count ?? 0),
@@ -57,7 +59,7 @@ function AgentNode({ data }: NodeProps<Node<AgentNodeData>>) {
             <span>
               Open tasks <strong>{openTasks}</strong>
             </span>
-            {agent.transport === 'a2a' && agent.agentId !== 'order-coordination' && (
+            {agent.transport === 'a2a' && agent.agentId !== coordinatorId && (
               <span>
                 A2A tasks <strong>{agent.a2aTasks}</strong>
               </span>

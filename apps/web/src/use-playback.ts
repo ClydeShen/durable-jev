@@ -1,6 +1,7 @@
 import type { RuleOutcome } from '@durable-jev/agent-api'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { TimelineEntry } from './api'
+import { useDomain } from './domain-context'
 import {
   outcomesAt,
   type PlaybackSpeed,
@@ -37,6 +38,7 @@ export function usePlayback({
   replayRun,
 }: Options) {
   // What has been shown belongs to one run of the case: opening it, or a submit or reset of it.
+  const { coordinatorId } = useDomain()
   const run = replayRun ?? caseId
   const [shown, setShown] = useState<{ run: string; upTo: number }>()
   const [current, setCurrent] = useState<PlaybackStep>()
@@ -53,8 +55,9 @@ export function usePlayback({
   }, [run, entries, shown?.run, speed, replay])
 
   const steps = useMemo(
-    () => (entries && shown?.run === run ? playbackSteps(entries, upTo, titles) : []),
-    [entries, shown?.run, run, upTo, titles],
+    () =>
+      entries && shown?.run === run ? playbackSteps(entries, upTo, titles, coordinatorId) : [],
+    [entries, shown?.run, run, upTo, titles, coordinatorId],
   )
   const next = steps[0]
   // The timeline is fetched again every poll, so the timer keys on the step's position, not on

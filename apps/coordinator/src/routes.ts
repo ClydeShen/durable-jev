@@ -8,6 +8,7 @@ import {
   caseStatusOf,
   catalogCaseOf,
   completeCase,
+  coordinatorIdOf,
   enteredCase,
   newCaseId,
   type RulePack,
@@ -177,7 +178,7 @@ function caseRoutes(router: Router, dependencies: CoordinatorDependencies, caseV
  * becomes a new case that every agent evaluates from the start.
  */
 function orderRoutes(router: Router, dependencies: CoordinatorDependencies, caseView: CaseViewOf) {
-  const { coordination, orchestrator, catalog, domain } = dependencies
+  const { coordination, orchestrator, catalog, domain, rulePack } = dependencies
   const newCaseSchema = z.object({
     sampleId: z.string().min(1),
     entry: z.custom<BusinessCase>((value) => domain.caseSchema.parse(value) !== undefined),
@@ -188,6 +189,8 @@ function orderRoutes(router: Router, dependencies: CoordinatorDependencies, case
     const investigation = investigations[0]
     response.json({
       domainId: id,
+      coordinatorId: coordinatorIdOf(domain, rulePack),
+      agentIds: domain.agents.map((agent) => agent.id),
       caseName: presentation.caseName,
       fieldLabels: presentation.fieldLabels,
       summaryFields: presentation.summaryFields,

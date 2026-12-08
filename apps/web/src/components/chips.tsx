@@ -142,7 +142,7 @@ export function Tags({ items, empty = 'None' }: { items: readonly string[]; empt
 
 interface EntityChipProps {
   /** The colour comes from the role or agent this attribute names. */
-  colour: { 'data-hue': number } | { 'data-agent': string }
+  colour: { 'data-hue': number } | { 'data-agent-hue': number }
   children: ReactNode
   title?: string
   /** What clicking does; without it the chip is a plain label. */
@@ -213,9 +213,10 @@ export function RoleChip({ forRole, note }: { forRole: Role; note?: string }) {
 /** An agent; clicking opens its card. */
 export function AgentChip({ agentId, name }: { agentId: string; name: string }) {
   const { openAgent } = useContext(ConsoleLinks)
+  const { agentIds } = useDomain()
   return (
     <EntityChip
-      colour={{ 'data-agent': agentId }}
+      colour={{ 'data-agent-hue': agentIds.indexOf(agentId) }}
       title={`Open the card of ${name}`}
       onClick={() => openAgent(agentId)}
       action="›"

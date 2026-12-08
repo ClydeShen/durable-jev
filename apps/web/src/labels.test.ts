@@ -42,7 +42,21 @@ const sources = import.meta.glob<string>('./**/*.{ts,tsx}', {
   eager: true,
 })
 
+const styles = import.meta.glob<string>('./styles.css', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+
 describe('the console sources', () => {
+  it('name no agent of any domain', () => {
+    const named = Object.entries({ ...sources, ...styles })
+      .filter(([file]) => !file.includes('.test.'))
+      .filter(([, text]) => /order-coordination|data-agent="/.test(text))
+      .map(([file]) => file)
+    expect(named).toEqual([])
+  })
+
   it('read domain words when rendering, never when the module loads', () => {
     const atLoad = Object.entries(sources)
       .filter(([file]) => file !== './labels.ts' && !file.includes('.test.'))

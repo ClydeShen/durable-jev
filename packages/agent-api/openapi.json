@@ -1191,6 +1191,17 @@
           "domainId": {
             "type": "string"
           },
+          "coordinatorId": {
+            "type": "string",
+            "description": "The agent that keeps the case record and owns the completion gate."
+          },
+          "agentIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The domain's agents in declaration order; the console colours them by place."
+          },
           "caseName": {
             "type": "object",
             "properties": {
@@ -1434,6 +1445,8 @@
         },
         "required": [
           "domainId",
+          "coordinatorId",
+          "agentIds",
           "caseName",
           "fieldLabels",
           "summaryFields",

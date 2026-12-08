@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TimelineEntry } from './api'
+import { useDomain } from './domain-context'
 import { checkStatusLabels } from './labels'
 import { type PlaybackSpeed, type PlaybackStep, playbackSteps } from './playback'
 
@@ -45,6 +46,7 @@ interface Options {
  * in real time it shows new events as they arrive.
  */
 export function useEventFeed({ caseId, entries, titles, speed, current }: Options) {
+  const { coordinatorId } = useDomain()
   const [items, setItems] = useState<FeedItem[]>([])
   const seen = useRef<{ caseId: string; upTo: number }>(undefined)
   const nextKey = useRef(0)
@@ -69,9 +71,9 @@ export function useEventFeed({ caseId, entries, titles, speed, current }: Option
       return
     }
     if (speed === 'realtime' && last > before.upTo) {
-      push(condense(playbackSteps(entries, before.upTo, titles)))
+      push(condense(playbackSteps(entries, before.upTo, titles, coordinatorId)))
     }
-  }, [entries, caseId, speed, titles, push])
+  }, [entries, caseId, speed, titles, coordinatorId, push])
 
   useEffect(() => {
     if (current && !current.final) push([current])

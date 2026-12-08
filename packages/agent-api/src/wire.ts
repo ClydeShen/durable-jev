@@ -551,6 +551,12 @@ export const viewEntryFormSchema = z
 export const domainViewSchema = z
   .object({
     domainId: z.string(),
+    coordinatorId: z
+      .string()
+      .meta({ description: 'The agent that keeps the case record and owns the completion gate.' }),
+    agentIds: z.array(z.string()).meta({
+      description: "The domain's agents in declaration order; the console colours them by place.",
+    }),
     caseName: z.object({ singular: z.string(), plural: z.string() }),
     fieldLabels: z.record(z.string(), z.string()),
     summaryFields: z.array(z.string()),

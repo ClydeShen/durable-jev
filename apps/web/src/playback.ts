@@ -152,6 +152,7 @@ export function playbackSteps(
   entries: readonly TimelineEntry[],
   from: number,
   titles: ReadonlyMap<string, string>,
+  coordinatorId: string,
 ): PlaybackStep[] {
   const steps: PlaybackStep[] = []
   for (let index = from + 1; index < entries.length; index++) {
@@ -173,7 +174,7 @@ export function playbackSteps(
       continue
     }
     if (entry.eventName === 'case.submitted') {
-      if (entry.agentId === 'order-coordination') {
+      if (entry.agentId === coordinatorId) {
         steps.push({
           upTo: index,
           text: submittedText(Number(entry.payload.caseRevision)),

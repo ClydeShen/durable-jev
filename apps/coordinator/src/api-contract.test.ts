@@ -195,7 +195,18 @@ describe('published API contract', () => {
     conforms('GET /cases', await call('GET', '/cases'))
     conforms('GET /cases/:caseId', await call('GET', `/cases/${caseId}`))
     conforms('GET /cases/:caseId/timeline', await call('GET', `/cases/${caseId}/timeline`))
-    conforms('GET /domain', await call('GET', '/domain'))
+    const served = await call('GET', '/domain')
+    conforms('GET /domain', served)
+    expect(served.body).toMatchObject({
+      coordinatorId: 'order-coordination',
+      agentIds: [
+        'order-coordination',
+        'cargo-assurance',
+        'transport-planning',
+        'commercial-control',
+        'destination-compliance',
+      ],
+    })
     conforms('GET /entry-form', await call('GET', '/entry-form'))
     conforms('GET /tasks', await call('GET', '/tasks'))
     conforms('GET /policy', await call('GET', '/policy'))

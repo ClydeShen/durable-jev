@@ -335,36 +335,36 @@ button.entity-chip:hover {
 
 /* Agent colours, for agent chips. */
 /* Agent colours are their own, never a status or highlight colour. */
-[data-agent="order-coordination"] {
+[data-agent-hue="0"] {
   --entity: #2563c9;
 }
-[data-agent="cargo-assurance"] {
+[data-agent-hue="1"] {
   --entity: #0e7490;
 }
-[data-agent="transport-planning"] {
+[data-agent-hue="2"] {
   --entity: #4d7c0f;
 }
-[data-agent="commercial-control"] {
+[data-agent-hue="3"] {
   --entity: #b54708;
 }
-[data-agent="destination-compliance"] {
+[data-agent-hue="4"] {
   --entity: #5f6b6d;
 }
 
 @media (prefers-color-scheme: dark) {
-  [data-agent="order-coordination"] {
+  [data-agent-hue="0"] {
     --entity: #60a5fa;
   }
-  [data-agent="cargo-assurance"] {
+  [data-agent-hue="1"] {
     --entity: #22d3ee;
   }
-  [data-agent="transport-planning"] {
+  [data-agent-hue="2"] {
     --entity: #a3e635;
   }
-  [data-agent="commercial-control"] {
+  [data-agent-hue="3"] {
     --entity: #fbbf24;
   }
-  [data-agent="destination-compliance"] {
+  [data-agent-hue="4"] {
     --entity: #94a3b8;
   }
 }

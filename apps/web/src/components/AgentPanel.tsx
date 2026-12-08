@@ -1,4 +1,5 @@
 import type { AgentStatus } from '../api'
+import { useDomain } from '../domain-context'
 
 interface Props {
   agents: AgentStatus[]
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function AgentPanel({ agents, canControl, onOpen, onControl }: Props) {
+  const { coordinatorId } = useDomain()
   return (
     <section className="agent-panel">
       <h2>Agents</h2>
@@ -19,7 +21,7 @@ export function AgentPanel({ agents, canControl, onOpen, onControl }: Props) {
               <strong>{agent.card?.name ?? agent.agentId}</strong>
               {!agent.available && <small>Offline</small>}
             </button>
-            {canControl && agent.agentId !== 'order-coordination' && (
+            {canControl && agent.agentId !== coordinatorId && (
               <button
                 type="button"
                 className={agent.available ? 'danger small' : 'small'}
