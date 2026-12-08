@@ -10,7 +10,8 @@ history remain in Git.
 Use the active work branch defined in [branch-strategy.md](../docs/branch-strategy.md).
 The direction is [spec.md, section 18](spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07):
 a durable rule core with industry domains. Milestone M1 (roadmap T9.1) is accepted and archived as
-`milestone/01-domain-contract`. M2 (T9.2), the logistics domain, is delivered and awaits acceptance: see M2 state below.
+`milestone/01-domain-contract`. M2 (T9.2), the logistics domain, is accepted and
+archived as `milestone/02-logistics-domain`. Next is M3 (T9.3), LLM judgement.
 
 ## Series goal
 
@@ -32,11 +33,10 @@ Stop and ask the owner before: pushing; accepting or archiving a milestone; chan
 files; any live model request, software install or spending; a scope or design choice the plan
 does not settle.
 
-## M2 state
+## Carried from M2
 
-M2 (roadmap T9.2) is delivered on the work branch and awaits the owner's acceptance; evidence is in
-[workflow-progress.md](../docs/workflow-progress.md). Decisions: [spec 18.5 and 18.6](spec.md#186-what-the-rule-core-owns-owner-decision-2026-12-07).
-After acceptance: archive as `milestone/02-logistics-domain`, then start M3 (T9.3).
+M2 evidence is in [workflow-progress.md](../docs/workflow-progress.md); decisions in
+[spec 18.5 and 18.6](spec.md#186-what-the-rule-core-owns-owner-decision-2026-12-07).
 
 Owner actions: add `.claude/settings.json` deny rules for `domains/*/materials/**` and for the file
 itself (the old `eval/materials` rules are removed in the working tree but not yet replaced).

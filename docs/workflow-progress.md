@@ -12,13 +12,13 @@ Milestone scope and acceptance are owned by [branch-strategy.md](branch-strategy
 | Milestone | Status | Remaining acceptance work |
 |---|---|---|
 | M1 domain contract | Accepted by the owner 2026-12-07; archived as `milestone/01-domain-contract` | - |
-| M2 logistics domain | Delivered on `feat/durable-policy-workflow` 2026-12-08; awaiting owner acceptance and archive as `milestone/02-logistics-domain` | Owner acceptance; owner-side protection update for `domains/*/materials` in `.claude/settings.json` |
-| M3 LLM judgement | Not started | Scripted tests and fault cases pass; no real calls without authorization |
+| M2 logistics domain | Accepted by the owner 2026-12-08; archived as `milestone/02-logistics-domain` | Owner-side protection update for `domains/*/materials` in `.claude/settings.json` |
+| M3 LLM judgement | In progress on `feat/durable-policy-workflow` | Scripted tests and fault cases pass; no real calls without authorization |
 | M4 insurance domain | Not started | AI-native acceptance test passes; rule-core changes recorded as contract defects |
 | M5 cloud mapping | Not started | Every component mapped with sources; `terraform validate` passes |
 | Optional: logistics-insurance A2A collaboration | Not started | - |
 
-M1 is the only accepted and archived milestone; M2 awaits acceptance.
+M1 and M2 are accepted and archived.
 
 ## Evidence index
 
