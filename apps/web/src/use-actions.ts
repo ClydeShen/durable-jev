@@ -34,7 +34,8 @@ export function useActions(
       ),
     decide: (task: HumanTask, decision: TaskDecision) =>
       report(() => api.decide(task.humanTaskId, decision, actor), `${task.ruleId} submitted`),
-    complete: (caseId: string) => report(() => api.complete(caseId, actor), 'Dispatch confirmed'),
+    complete: (caseId: string) =>
+      report(() => api.complete(caseId, actor), toastOf('case.completed', 'Completed')),
     revise: (caseId: string, index: number) =>
       report(() => api.revise(caseId, index), 'Change applied and evaluated again'),
     reportIncident: (caseId: string, index: number) =>

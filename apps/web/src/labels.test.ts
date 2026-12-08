@@ -12,6 +12,8 @@ const view = {
   checkNotes: {},
   operators: { byRole: {}, initialRole: 'planner' },
   fieldLabels: {},
+  evidenceLabels: {},
+  serviceControlRoles: [],
 } as unknown as DomainView
 
 describe('the domain roles', () => {

@@ -12,6 +12,8 @@ export interface DomainWords {
   checkNotes: DomainView['checkNotes']
   operators: DomainView['operators']
   fieldLabels: DomainView['fieldLabels']
+  evidenceLabels: DomainView['evidenceLabels']
+  serviceControlRoles: DomainView['serviceControlRoles']
 }
 
 /** The domain's other words; filled once when the console loads the domain. */
@@ -24,6 +26,8 @@ export const domainWords: DomainWords = {
   checkNotes: {},
   operators: { byRole: {}, initialRole: '' },
   fieldLabels: {},
+  evidenceLabels: {},
+  serviceControlRoles: [],
 }
 
 export function loadDomainWords(view: DomainView) {
@@ -132,16 +136,8 @@ export const kindExplanations: Record<EvaluationKind, string> = {
   combinator: "combines other rules' results",
 }
 
-/** Field names a human task asks for, as the person filling them in reads them. */
-export const evidenceLabels: Record<string, string> = {
-  loadScanId: 'Load scan ID',
-  sealNumber: 'Seal number',
-  deliveryNoteRef: 'Delivery note number',
-  recipientName: "Recipient's name",
-  newPackagingId: 'New packaging ID',
-  photoRef: 'Photo reference',
-  retestDeciCelsius: 'Retest temperature (0.1 °C)',
-}
+/** A field a human task asks for, as the person filling it in reads it: the domain's label, else its name. */
+export const evidenceLabel = (field: string): string => domainWords.evidenceLabels[field] ?? field
 
 /** Why an action was refused, said so the presenter knows what to do next. */
 const refusalMessages: Record<string, string> = {

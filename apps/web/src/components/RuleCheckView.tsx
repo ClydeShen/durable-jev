@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { RuleCheck } from '../api'
-import { domainWords, evidenceLabels, moneyOf, roleLabels, scopeNoun } from '../labels'
+import { domainWords, evidenceLabel, moneyOf, roleLabels, scopeNoun } from '../labels'
 import { Chip, Tags } from './chips'
 import { Field, Fields } from './ui'
 
@@ -141,9 +141,7 @@ function HumanCheck({
         {gate.distinctActors && <Field label="Four eyes">Each step by a different person</Field>}
         {gate.evidenceRequirements.length > 0 && (
           <Field label="Evidence">
-            <Tags
-              items={gate.evidenceRequirements.map((field) => evidenceLabels[field] ?? field)}
-            />
+            <Tags items={gate.evidenceRequirements.map((field) => evidenceLabel(field))} />
           </Field>
         )}
         <Field label="Expires">After {gate.expiresAfterHours} hours without action</Field>

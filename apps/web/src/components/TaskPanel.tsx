@@ -1,7 +1,7 @@
 import type { HumanTask } from '@durable-jev/agent-api'
 import { useState } from 'react'
 import type { RuleInfo, TaskDecision } from '../api'
-import { countOf, evidenceLabels } from '../labels'
+import { countOf, evidenceLabel } from '../labels'
 import { Chip, Tag } from './chips'
 import { Field, Fields } from './ui'
 
@@ -55,7 +55,7 @@ function TaskCard({ task, ruleTitle, onDecide, onShowRule }: TaskCardProps) {
           {task.evidenceRequirements.map((field) => (
             <label key={field} className="evidence">
               <span>
-                {evidenceLabels[field] ?? field} <code>{field}</code>
+                {evidenceLabel(field)} <code>{field}</code>
               </span>
               <input
                 value={fields[field] ?? ''}
