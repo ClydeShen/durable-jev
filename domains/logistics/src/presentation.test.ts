@@ -15,4 +15,10 @@ describe('the logistics console declaration', () => {
       'technicalEvaluator',
     ])
   })
+
+  it('words the reported-incident message as the console always has', () => {
+    expect(presentation.eventTexts?.['investigation.started']?.toast).toBe(
+      'Transport agent notified; it is investigating',
+    )
+  })
 })

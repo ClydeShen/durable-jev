@@ -29,6 +29,7 @@ export const consoleWords: Pick<
       short: 'The carrier of {incident.legId} cancelled; searching for a replacement',
       narration:
         'The carrier of {incident.legId} cancelled: the transport planning agent starts an investigation to find a replacement',
+      toast: 'Transport agent notified; it is investigating',
     },
     'investigation.proposed': {
       short: 'Proposes rerouting to {proposal.offerId}',

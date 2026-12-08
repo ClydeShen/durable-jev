@@ -1,6 +1,6 @@
 import type { DomainView } from '@durable-jev/agent-api'
 import { describe, expect, it } from 'vitest'
-import { hueOf, loadDomainWords, rolesOf } from './labels'
+import { hueOf, loadDomainWords, rolesOf, toastOf } from './labels'
 
 const view = {
   caseName: { singular: 'order', plural: 'orders' },
@@ -22,6 +22,17 @@ describe('the domain roles', () => {
   it('colour by place among the declared roles once the domain is loaded', () => {
     loadDomainWords(view)
     expect(['planner', 'reviewer', 'dispatcher'].map(hueOf)).toEqual([0, 1, 2])
+  })
+})
+
+describe('toasts', () => {
+  it('come from the domain, with the console wording as fallback', () => {
+    loadDomainWords({
+      ...view,
+      eventTexts: { 'investigation.started': { short: 's', toast: 'Planner agent notified' } },
+    })
+    expect(toastOf('investigation.started', 'fallback')).toBe('Planner agent notified')
+    expect(toastOf('investigation.rejected', 'fallback')).toBe('fallback')
   })
 })
 

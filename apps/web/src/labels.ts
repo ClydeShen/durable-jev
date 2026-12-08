@@ -83,6 +83,10 @@ export function eventSentence(
   )
 }
 
+/** The message after an action: the domain's toast for the event, else the console's own. */
+export const toastOf = (type: string, fallback: string): string =>
+  domainWords.eventTexts[type]?.toast ?? fallback
+
 export const checkStatusLabels: Record<CheckStatus, string> = {
   PASS: 'Passed',
   FAIL: 'Failed',
