@@ -12,13 +12,13 @@ Milestone scope and acceptance are owned by [branch-strategy.md](branch-strategy
 | Milestone | Status | Remaining acceptance work |
 |---|---|---|
 | M1 domain contract | Accepted by the owner 2026-12-07; archived as `milestone/01-domain-contract` | - |
-| M2 logistics domain | Not started | Replay 8/8, faults F01-F18, native/A2A and browser behavior unchanged; rule core has no logistics import; materials moved without content edits |
+| M2 logistics domain | Delivered on `feat/durable-policy-workflow` 2026-12-08; awaiting owner acceptance and archive as `milestone/02-logistics-domain` | Owner acceptance; owner-side protection update for `domains/*/materials` in `.claude/settings.json` |
 | M3 LLM judgement | Not started | Scripted tests and fault cases pass; no real calls without authorization |
 | M4 insurance domain | Not started | AI-native acceptance test passes; rule-core changes recorded as contract defects |
 | M5 cloud mapping | Not started | Every component mapped with sources; `terraform validate` passes |
 | Optional: logistics-insurance A2A collaboration | Not started | - |
 
-M1 is the only accepted and archived milestone.
+M1 is the only accepted and archived milestone; M2 awaits acceptance.
 
 ## Evidence index
 
@@ -30,6 +30,7 @@ M1 is the only accepted and archived milestone.
 | Selected real semantic judgments | [jev-probe.md](archive/jev-probe.md) | Bounded development probes; no blind accuracy or authoring-cost conclusion |
 | Open-question drafts and document tools | [open-question-pilot.md](archive/open-question-pilot.md) | Delivery-agent drafts plus separate scripted tool/process-recovery evidence |
 | M1 domain contract checks | `pnpm check` on `feat/durable-policy-workflow` (2026-12-07): 293 tests; API snapshot, guide coverage and size budgets, vocabulary, boundary rules and `domain:check --all` pass; `pnpm replay` 8 cases with 0 failing steps; `pnpm faults` all scenarios held | Scripted checks only. `domains/` holds no domain, so `domain:check` ran only on the test fixture; boundary rule for domains exercised on temporary folders; no live model calls |
+| M2 logistics domain checks | `pnpm check` at `fac4ba4` (2026-12-08): 422 tests, including the OpenAPI drift test, route-response parsing for all 19 endpoints, the console guard against logistics words and agent-core layer rules; `pnpm replay` 8 cases, 0 failing steps; `pnpm faults` all scenarios held; `pnpm domain:check logistics` passes; materials moved as 22 identical renames, lock check passes. Runtime: the console driven in a browser against `milestone/01-domain-contract`, native and A2A, `MODEL_MODE=scripted`: scenes 1–8 and the Policy dialog match (new-order form screenshots byte-identical, role menu, colours and service controls identical, no browser or server errors); a 55-step API script returns identical statuses, differing only by the planned wire and endpoint renames | Scripted model only, no live requests; playback speeds other than real time, the A2A new-order form and A2A scenes 3 and 5–7 not exercised; screenshots kept outside the repository |
 
 Technical review follows the source contracts, full post-baseline diff and state ownership in
 these reports. Business review follows policy effects, repeated work, manual intervention and

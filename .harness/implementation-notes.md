@@ -10,7 +10,7 @@ history remain in Git.
 Use the active work branch defined in [branch-strategy.md](../docs/branch-strategy.md).
 The direction is [spec.md, section 18](spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07):
 a durable rule core with industry domains. Milestone M1 (roadmap T9.1) is accepted and archived as
-`milestone/01-domain-contract`. M2 (T9.2), the logistics domain, is in progress: see the plan below.
+`milestone/01-domain-contract`. M2 (T9.2), the logistics domain, is delivered and awaits acceptance: see M2 state below.
 
 ## Series goal
 
@@ -32,51 +32,16 @@ Stop and ask the owner before: pushing; accepting or archiving a milestone; chan
 files; any live model request, software install or spending; a scope or design choice the plan
 does not settle.
 
-## M2 plan
+## M2 state
 
-Work packages 1 to 6 are merged; package 7 (close) is in progress.
+M2 (roadmap T9.2) is delivered on the work branch and awaits the owner's acceptance; evidence is in
+[workflow-progress.md](../docs/workflow-progress.md). Decisions: [spec 18.5 and 18.6](spec.md#186-what-the-rule-core-owns-owner-decision-2026-12-07).
+After acceptance: archive as `milestone/02-logistics-domain`, then start M3 (T9.3).
 
-Decisions: [spec 18.5 and 18.6](spec.md#186-what-the-rule-core-owns-owner-decision-2026-12-07).
-The materials are at `domains/logistics/materials` (moved and relocked). Work packages, in order:
+Owner actions: add `.claude/settings.json` deny rules for `domains/*/materials/**` and for the file
+itself (the old `eval/materials` rules are removed in the working tree but not yet replaced).
 
-1. **Contract.** `defineTool` takes zod `input` and `output` schemas (per-field text through
-   `.meta({ description })`; the model gets `z.toJSONSchema()` output), validated `examples`, an
-   enforced `mode` (a read tool's context has a read-only database and no `durable`), a UI-only
-   `activity` sentence over input fields, and the context capabilities a tool needs (the case under
-   investigation, the incident, `trial(patch)` for a what-if evaluation). New `defineInvestigation`
-   (owner agent, instructions, tools, incident and proposal schemas, decider role, proposal to
-   revision, optional scripted model). `defineDomain` gains `completion` (gate rule, role),
-   `investigations`, and status and role labels in `presentation`. `validateDomain`, the guide, the
-   API snapshot and the minimal fixture follow.
-2. **Rule core.** Agent assembly from a `DomainDefinition` (single agent and local multi-agent);
-   completion (replaces `dispatchCase`; result reasons `ROLE_NOT_ALLOWED`, `ALREADY_COMPLETED`,
-   `CHANGED`, `NOT_READY`); case status from the gate rule (`READY` and `COMPLETED` replace
-   `READY_TO_DISPATCH` and `DISPATCHED` on the wire; labels come from the domain); the revision
-   step; the investigation desk (from `RerouteDesk`) with a core-owned result-submission tool,
-   generic routes and client. The tool block an investigation sends is generated from declarations
-   in a deterministic order under a token budget. The a2a test in `agent-transport` stops reading
-   a domain case file.
-3. **Logistics domain.** `domains/logistics` (`@durable-jev/domain-logistics`) with `defineDomain`,
-   evaluators, tools and the reroute investigation; `Shipment` becomes `Order` and leaves
-   `contracts` with the other logistics DTOs; tool ids become kebab-case (`get-case`,
-   `search-capacity-offers`, `check-plan`, `read-case-evidence`, `submit-evidence-draft`). Frozen
-   archive JSON keeps the old names. The glossary moves; `docs:check` covers
-   `domains/*/GLOSSARY.md`. `packages/logistics` is removed.
-4. **Composition and console.** Apps import the configured domains by package name and validate
-   them; the coordinator hosts the agent that owns the completion gate rule. The console renders
-   the served presentation (entry form, summary fields, labels, tool activity) and loses
-   `order-entry.ts` and the tool-name switch in `timeline-text.ts`; screens stay the same.
-5. **Published API from one declaration.** `agent-api` wire shapes become zod schemas that
-   generate the TypeScript types and an OpenAPI 3.1 document, with a drift test; this replaces the
-   hand-kept mirror and its type assertions in `apps/coordinator/src/api-contract.test.ts`.
-6. **Rule-core structure.** Split `agent-core` by role (ports, services, adapters; the
-   investigation desk and tool runtime possibly as their own package) so its entry tells an agent
-   what to implement and what to call; no behaviour change. Remove comments outside the public
-   contract types that names, types or tests already carry.
-7. **Close.** Design, presenter script, evidence; replay, faults, native/A2A and browser behaviour
-   unchanged; `pnpm domain:check logistics` passes.
-
-Remaining open items:
+Open items:
 
 - The rule engine still names the lookup table `mixing` / `mixingMatrix`; the contract calls its
   categories `lookupTableCategories`.
@@ -84,6 +49,10 @@ Remaining open items:
 - M3: `packages/model-providers/src/structured-output-judge.ts` names logistics in its system
   prompt; the domain must supply that description.
 - The investigation desk has no direct test with a synthetic domain; replay and faults cover it.
+- `agent-core` tests `agent-summary.test.ts` and `rule-pack.test.ts` read the logistics materials
+  by path; a synthetic domain fixture would remove that.
+- The launcher and the coordinator accept exactly one domain.
+- Refusal messages insert role labels verbatim ("only Transport planner can decide on a proposal").
 
 ## Execution constraints
 
