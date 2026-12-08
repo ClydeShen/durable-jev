@@ -17,7 +17,12 @@ function scriptedJudge(...responses: Parameters<typeof fauxAssistantMessage>[0][
   faux.setResponses(
     responses.map((content) => fauxAssistantMessage(content, { stopReason: 'toolUse' })),
   )
-  return new StructuredOutputJudge({ models, provider: 'scripted-llm', model: 'structured' })
+  return new StructuredOutputJudge({
+    subject: 'inspection notes',
+    models,
+    provider: 'scripted-llm',
+    model: 'structured',
+  })
 }
 
 describe('StructuredOutputJudge', () => {
@@ -46,5 +51,36 @@ describe('StructuredOutputJudge', () => {
     await expect(judge.ask(packagingRiskQuestion, inspectionState)).rejects.toBeInstanceOf(
       JudgeError,
     )
+  })
+
+  it('puts the subject in the system prompt and no logistics wording', async () => {
+    let prompt = ''
+    const faux = fauxProvider({ provider: 'scripted-llm', models: [{ id: 'structured' }] })
+    const models = createModels()
+    models.setProvider(faux.provider)
+    faux.setResponses([
+      (context) => {
+        prompt = JSON.stringify(context.messages.filter((message) => message.role === 'system'))
+        return fauxAssistantMessage(fauxToolCall('submit_answer', { probability: 0.1 }), {
+          stopReason: 'toolUse',
+        })
+      },
+    ])
+    const judge = new StructuredOutputJudge({
+      subject: 'inspection notes',
+      models,
+      provider: 'scripted-llm',
+      model: 'structured',
+    })
+    await judge.ask(documentMatchQuestion, inspectionState)
+    expect(prompt).toContain('inspection notes')
+    expect(prompt.toLowerCase()).not.toContain('logistics')
+  })
+
+  it('refuses an open question', async () => {
+    const judge = scriptedJudge(fauxText('x'))
+    await expect(
+      judge.ask({ kind: 'open', questionId: 'q', promptVersion: 'v1', text: 't' }, {}),
+    ).rejects.toBeInstanceOf(JudgeError)
   })
 })

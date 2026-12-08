@@ -1,3 +1,4 @@
+import { declaredJudges, type JudgeCapabilities } from '@durable-jev/contracts'
 import {
   type ChoiceResponse,
   type Fetch,
@@ -7,12 +8,14 @@ import {
 import { judgeInputHash } from './input-hash.js'
 import {
   assertLiveModelMode,
+  type ChoiceQuestion,
   type Judge,
   type JudgeAnswer,
   JudgeError,
   type Judgement,
   type JudgeQuestion,
   type JudgeState,
+  type NoulQuestion,
 } from './judge.js'
 
 export const pinnedJevModel = 'jev-1.14.0'
@@ -28,7 +31,7 @@ type JevQuestion =
   | { type: 'choice'; instructions: string; criteria: Record<string, string> }
   | { type: 'noul'; instructions: string }
 
-function toJevQuestion(question: JudgeQuestion): JevQuestion {
+function toJevQuestion(question: ChoiceQuestion | NoulQuestion): JevQuestion {
   return question.kind === 'choice'
     ? { type: 'choice', instructions: question.text, criteria: question.options }
     : { type: 'noul', instructions: question.text }
@@ -47,6 +50,7 @@ function toJudgement(response: ChoiceResponse | NoulResponse): Judgement {
 
 export class JevJudge implements Judge {
   readonly provider = 'jev'
+  readonly capabilities: JudgeCapabilities = declaredJudges.jev
   readonly modelId: string
   private readonly client: TypeSafeClient
 
@@ -64,6 +68,9 @@ export class JevJudge implements Judge {
   }
 
   async ask(question: JudgeQuestion, state: JudgeState): Promise<JudgeAnswer> {
+    if (question.kind === 'open') {
+      throw new JudgeError(this.provider, question.questionId, 'open questions are not supported')
+    }
     const startedAt = performance.now()
     const result = await this.client
       .systemOne({ state, questions: { answer: toJevQuestion(question) } })

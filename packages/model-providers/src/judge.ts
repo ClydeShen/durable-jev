@@ -1,4 +1,6 @@
-export type JudgeId = 'jev' | 'structured-output' | 'scripted'
+import type { JudgeCapabilities } from '@durable-jev/contracts'
+
+export type JudgeId = 'jev' | 'structured-output' | 'scripted' | 'llm'
 
 interface QuestionIdentity {
   questionId: string
@@ -15,7 +17,11 @@ export interface NoulQuestion extends QuestionIdentity {
   kind: 'noul'
 }
 
-export type JudgeQuestion = ChoiceQuestion | NoulQuestion
+export interface OpenQuestion extends QuestionIdentity {
+  kind: 'open'
+}
+
+export type JudgeQuestion = ChoiceQuestion | NoulQuestion | OpenQuestion
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue }
 
@@ -33,7 +39,21 @@ interface NoulJudgement {
   probability: number
 }
 
-export type Judgement = ChoiceJudgement | NoulJudgement
+interface JudgementCitation {
+  /** A key of the judge state. */
+  evidence: string
+  quote?: string
+}
+
+export interface OpenJudgement {
+  kind: 'open'
+  status: 'PASS' | 'FAIL' | 'UNCERTAIN'
+  rationale: string
+  citations: JudgementCitation[]
+  confidence: number
+}
+
+export type Judgement = ChoiceJudgement | NoulJudgement | OpenJudgement
 
 interface TokenUsage {
   inputTokens: number | null
@@ -54,6 +74,7 @@ export interface JudgeAnswer {
 
 export interface Judge {
   readonly provider: JudgeId
+  readonly capabilities: JudgeCapabilities
   ask(question: JudgeQuestion, state: JudgeState): Promise<JudgeAnswer>
 }
 

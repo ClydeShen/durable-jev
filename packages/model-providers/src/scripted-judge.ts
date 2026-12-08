@@ -1,3 +1,4 @@
+import { declaredJudges, type JudgeCapabilities } from '@durable-jev/contracts'
 import { judgeInputHash } from './input-hash.js'
 import {
   type Judge,
@@ -17,6 +18,7 @@ export interface ScriptedJudgement {
 
 export class ScriptedJudge implements Judge {
   readonly provider = 'scripted'
+  readonly capabilities: JudgeCapabilities = declaredJudges.scripted
   readonly modelId = 'scripted'
 
   constructor(private readonly script: readonly ScriptedJudgement[]) {}

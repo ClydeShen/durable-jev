@@ -1,3 +1,4 @@
+import { declaredJudges } from '@durable-jev/contracts'
 import { OperationConflictError, openStore } from '@durable-jev/store'
 import { describe, expect, it } from 'vitest'
 import type { CaseRecord, CaseRepository, DurableExecution, Judge } from '../ports/index.js'
@@ -47,8 +48,12 @@ describe('port conformance', () => {
     const store = CaseStore.open(':memory:', (input) => input as never)
     expect(recordOf(caseStoreIsARepository(store), 'none')).toBeUndefined()
     expect(sqliteIsDurable(store.db).once(operation, () => 1).status).toBe('applied')
-    expect(judgeProvider({ provider: 'scripted', ask: async () => Promise.reject() })).toBe(
-      'scripted',
-    )
+    expect(
+      judgeProvider({
+        provider: 'scripted',
+        capabilities: declaredJudges.scripted,
+        ask: async () => Promise.reject(),
+      }),
+    ).toBe('scripted')
   })
 })

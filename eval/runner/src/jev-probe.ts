@@ -55,6 +55,7 @@ export async function observeJevProbe(
     materialsDirectory,
     judgeFor: () => ({
       provider: 'scripted',
+      capabilities: scripted.capabilities,
       async ask(question, state) {
         const answer = await scripted.ask(question, state)
         if (question.questionId !== spec.rule) return answer

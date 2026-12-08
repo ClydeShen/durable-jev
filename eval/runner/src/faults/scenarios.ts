@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AgentClient } from '@durable-jev/agent-core/ports'
 import { A2aAgentClient, a2aRoutes, agentCard } from '@durable-jev/agent-transport'
+import { declaredJudges } from '@durable-jev/contracts'
 import { JudgeError } from '@durable-jev/model-providers'
 import { validateRuleSet } from '@durable-jev/rule-engine'
 import express from 'express'
@@ -141,6 +142,7 @@ export const scenarios: FaultScenario[] = [
       const lab = new FaultLab('LOG-001', {
         judgeFor: () => ({
           provider: 'jev',
+          capabilities: declaredJudges.jev,
           modelId: 'jev-1.14.0',
           ask: async (question) => {
             throw new JudgeError('jev', question.questionId, 'request timed out after 10s')

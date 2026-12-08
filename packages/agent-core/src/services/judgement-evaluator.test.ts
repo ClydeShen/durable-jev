@@ -1,3 +1,4 @@
+import { declaredJudges } from '@durable-jev/contracts'
 import {
   JevJudge,
   type Judge,
@@ -77,7 +78,7 @@ async function evaluateWith(rule: RuleDefinition, judge: Judge) {
 describe('provider substitution through the same rule graph (offline)', () => {
   const cases: {
     name: string
-    judgement: Judgement
+    judgement: Exclude<Judgement, { kind: 'open' }>
     mode: 'choice' | 'noul' | 'distribution'
     status: string
     observed: string | number | string[]
@@ -223,19 +224,25 @@ describe('provider substitution through the same rule graph (offline)', () => {
   it('gives the same outcomes through any Judge that gives the same answers', async () => {
     const judgement: Judgement = { kind: 'choice', choice: 'no_risk' }
     const scripted = new ScriptedJudge([{ questionId: inspection.ruleId, judgement }])
-    const custom: Judge = { provider: 'structured-output', ask: async () => answerOf(judgement) }
+    const custom: Judge = {
+      provider: 'structured-output',
+      capabilities: declaredJudges.scripted,
+      ask: async () => answerOf(judgement),
+    }
     expect(await evaluateWith(inspection, custom)).toEqual(await evaluateWith(inspection, scripted))
   })
 
   it('turns a Judge that throws, or answers with malformed output, into ERROR', async () => {
     const throwing: Judge = {
       provider: 'structured-output',
+      capabilities: declaredJudges.scripted,
       ask: async () => {
         throw new Error('provider down')
       },
     }
     const malformed: Judge = {
       provider: 'structured-output',
+      capabilities: declaredJudges.scripted,
       ask: async () => answerOf({ unexpected: true } as unknown as Judgement),
     }
     expect(await evaluateWith(inspection, throwing)).toMatchObject([{ status: 'ERROR' }])

@@ -3,7 +3,7 @@ import { JevJudge } from './jev-judge.js'
 import type { Judge } from './judge.js'
 import { StructuredOutputJudge } from './structured-output-judge.js'
 
-const judges: Judge[] = [new JevJudge(), new StructuredOutputJudge()]
+const judges: Judge[] = [new JevJudge(), new StructuredOutputJudge({ subject: 'case data' })]
 let failures = 0
 
 for (const question of [packagingRiskQuestion, documentMatchQuestion]) {

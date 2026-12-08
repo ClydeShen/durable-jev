@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { agentSummary, CaseRuntime, LocalAgentClient, type RulePack } from '@durable-jev/agent-core'
 import { CaseStore } from '@durable-jev/agent-core/adapters'
-import { businessCaseSchema } from '@durable-jev/contracts'
+import { businessCaseSchema, declaredJudges } from '@durable-jev/contracts'
 import type { HumanAction } from '@durable-jev/human-tasks'
 import {
   type RuleDefinition,
@@ -113,6 +113,7 @@ function open(path = ':memory:') {
     codeEvaluators: new Map(),
     judgeFor: () => ({
       provider: 'scripted',
+      capabilities: declaredJudges.scripted,
       ask: async () => {
         throw new Error('unexpected semantic question')
       },

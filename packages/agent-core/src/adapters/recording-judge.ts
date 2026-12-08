@@ -9,6 +9,10 @@ export class RecordingJudge implements Judge {
     return this.inner.provider
   }
 
+  get capabilities(): Judge['capabilities'] {
+    return this.inner.capabilities
+  }
+
   async ask(question: JudgeQuestion, state: JudgeState): Promise<JudgeAnswer> {
     const answer = await this.inner.ask(question, state)
     this.answers.push(answer)

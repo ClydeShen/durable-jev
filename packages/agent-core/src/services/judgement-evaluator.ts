@@ -69,6 +69,7 @@ function observedValueOf(
   if ('selectChoicesAtLeast' in passWhen) {
     return selectedChoices(judgement, threshold(passWhen.selectChoicesAtLeast, parameters))
   }
+  if (judgement.kind === 'open') throw new Error('open judgements are not evaluated yet')
   return judgement.kind === 'choice' ? judgement.choice : judgement.probability
 }
 
