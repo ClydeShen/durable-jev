@@ -262,6 +262,8 @@ export type EntryInput = { path: string; label: string; required?: boolean; wide
       groupBy?: string
       /** Shown under the input with the selected choice's `note`. */
       noteLabel?: string
+      /** The input's current value is listed before the other choices. */
+      currentFirst?: boolean
     }
   | { type: 'tags'; choices: Choice[] }
   | { type: 'range'; toPath: string; scale?: number; step?: number }

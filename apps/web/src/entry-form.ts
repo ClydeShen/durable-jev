@@ -26,6 +26,42 @@ export function editInput<T extends object>(
   )
 }
 
+type ChoiceInput = Extract<ViewEntryInput, { type: 'choice' }>
+
+/**
+ * The choices a select offers for an item: those of its group, with the current value kept
+ * (and listed first when the input declares `currentFirst`, or when it is not among them).
+ */
+export function choicesShown(
+  input: ChoiceInput,
+  item: object,
+  current: string,
+): ChoiceInput['choices'] {
+  const offered = input.groupBy
+    ? input.choices.filter((choice) => choice.group === valueAt(item, input.groupBy ?? ''))
+    : input.choices
+  const held = offered.find((choice) => choice.value === current)
+  if (!held) return [{ value: current, label: current }, ...offered]
+  return input.currentFirst ? [held, ...offered.filter((choice) => choice !== held)] : offered
+}
+
+export type GridCell =
+  | { kind: 'field'; field: ViewEntryInput }
+  | { kind: 'note'; label: string; text: string }
+
+/**
+ * What a section's grid lays out, in order: every input, then the notes of the selected choices,
+ * so a note never splits the inputs into rows of its own.
+ */
+export function gridCells(fields: readonly ViewEntryInput[], item: object): GridCell[] {
+  const notes = fields.flatMap((field): GridCell[] => {
+    if (field.type !== 'choice' || !field.noteLabel) return []
+    const text = field.choices.find((choice) => choice.value === valueAt(item, field.path))?.note
+    return text ? [{ kind: 'note', label: field.noteLabel, text }] : []
+  })
+  return [...fields.map((field): GridCell => ({ kind: 'field', field })), ...notes]
+}
+
 const utcTime = (timestamp: string) =>
   new Date(timestamp).toLocaleString('en-GB', {
     timeZone: 'UTC',

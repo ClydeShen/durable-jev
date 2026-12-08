@@ -1,6 +1,13 @@
 import type { ViewEntryForm, ViewEntryInput } from '@durable-jev/agent-api'
 import { describe, expect, it } from 'vitest'
-import { changedSections, editInput, sampleTagsOf, summaryText } from './entry-form'
+import {
+  changedSections,
+  choicesShown,
+  editInput,
+  gridCells,
+  sampleTagsOf,
+  summaryText,
+} from './entry-form'
 
 const fields: ViewEntryInput[] = [
   {
@@ -93,5 +100,46 @@ describe('entry form', () => {
   it('tags a sample with distinct labelled values and counts from a minimum', () => {
     expect(sampleTagsOf(form, entry)).toEqual(['Kind X', 'Kind Y', '2 parts'])
     expect(sampleTagsOf(form, { parts: [{ kinds: ['x'] }] })).toEqual(['Kind X'])
+  })
+
+  it('lists the note of a selected choice after every input of the grid', () => {
+    const noted: ViewEntryInput[] = [
+      {
+        path: 'maker',
+        label: 'Maker',
+        type: 'choice',
+        noteLabel: 'About',
+        choices: [{ value: 'm1', label: 'One', note: 'Be careful' }],
+      },
+      { path: 'mass', label: 'Mass', type: 'number' },
+      { path: 'size', label: 'Size', type: 'number' },
+    ]
+    const cells = gridCells(noted, { maker: 'm1' })
+    expect(cells.map((cell) => (cell.kind === 'field' ? cell.field.path : cell.text))).toEqual([
+      'maker',
+      'mass',
+      'size',
+      'Be careful',
+    ])
+    expect(gridCells(noted, { maker: 'other' })).toHaveLength(3)
+  })
+
+  it('lists the current choice first only when the input declares it', () => {
+    const places = [
+      { value: 'north', label: 'north' },
+      { value: 'east', label: 'east' },
+      { value: 'west', label: 'west' },
+    ]
+    const place = { path: 'from', label: 'From', type: 'choice' as const, choices: places }
+    const values = (input: typeof place & { currentFirst?: boolean }, current: string) =>
+      choicesShown(input, {}, current).map((choice) => choice.value)
+    expect(values(place, 'west')).toEqual(['north', 'east', 'west'])
+    expect(values({ ...place, currentFirst: true }, 'west')).toEqual(['west', 'north', 'east'])
+    expect(values({ ...place, currentFirst: true }, 'gone')).toEqual([
+      'gone',
+      'north',
+      'east',
+      'west',
+    ])
   })
 })

@@ -2671,6 +2671,9 @@
               },
               "noteLabel": {
                 "type": "string"
+              },
+              "currentFirst": {
+                "type": "boolean"
               }
             },
             "required": ["path", "label", "type", "choices"]

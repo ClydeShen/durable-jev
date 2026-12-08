@@ -369,6 +369,8 @@ export type EntryInput = {
       groupBy?: string
       /** Shown under the input with the selected choice's `note`. */
       noteLabel?: string
+      /** The input's current value is listed before the other choices. */
+      currentFirst?: boolean
     }
   | {
       type: 'tags'

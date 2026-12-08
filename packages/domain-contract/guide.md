@@ -252,7 +252,8 @@ every investigation status).
 items are edited, not added) or `list` (a read-only array). An input has `path`, `label` and a
 `type`: `text` (`multiline`, `uppercase`, `pattern`), `number` (`scale`: shown = stored / scale;
 `suffixPath`), `time` (UTC), `choice` (`choices` of `{ value, label, group?, note? }`; `groupBy` names
-a sibling whose value picks the group, `noteLabel` shows the selected choice's `note`), `tags`
+a sibling whose value picks the group, `noteLabel` shows the selected choice's `note`, which is listed after all the inputs of its grid;
+`currentFirst` lists the current value first), `tags`
 (several choices, one at least) or `range` (`path` to `toPath`). `summary` rows show a path with a
 `format` of `text`, `time`, `money` (`currencyPath`), `count` (`unit`, `total`) or `route`
 (`fromPath`, `toPath`); `sampleTags` label a sample card by values (`labels`) or by a count

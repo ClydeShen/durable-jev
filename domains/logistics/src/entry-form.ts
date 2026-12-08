@@ -132,8 +132,14 @@ const legsSection = (carriers: Choices, vehicles: Choices, locations: Choices): 
     idPath: 'legId',
     headline: { fromPath: 'origin', toPath: 'destination' },
     fields: [
-      { path: 'origin', label: 'From', type: 'choice', choices: locations },
-      { path: 'destination', label: 'To', type: 'choice', choices: locations },
+      { path: 'origin', label: 'From', type: 'choice', choices: locations, currentFirst: true },
+      {
+        path: 'destination',
+        label: 'To',
+        type: 'choice',
+        choices: locations,
+        currentFirst: true,
+      },
       { path: 'carrierId', label: 'Carrier', type: 'choice', choices: carriers },
       {
         path: 'vehicleId',

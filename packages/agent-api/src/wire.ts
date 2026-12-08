@@ -477,6 +477,7 @@ const viewEntryInputSchema = z
         choices: z.array(viewChoiceSchema),
         groupBy: z.string().optional(),
         noteLabel: z.string().optional(),
+        currentFirst: z.boolean().optional(),
       }),
       z.object({ type: z.literal('tags'), choices: z.array(viewChoiceSchema) }),
       z.object({

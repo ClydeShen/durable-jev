@@ -1,10 +1,17 @@
 import type { ViewEntryForm, ViewEntryInput } from '@durable-jev/agent-api'
-import { editInput, fromTimeInput, shownNumber, storedNumber, toTimeInput } from '../entry-form'
+import {
+  choicesShown,
+  editInput,
+  fromTimeInput,
+  gridCells,
+  shownNumber,
+  storedNumber,
+  toTimeInput,
+} from '../entry-form'
 import { valueAt, withValue } from '../entry-paths'
 import { Chip } from './chips'
 
 type Section = ViewEntryForm['sections'][number]
-type ChoiceInput = Extract<ViewEntryInput, { type: 'choice' }>
 
 function Tags({
   input,
@@ -41,15 +48,6 @@ function Tags({
       })}
     </fieldset>
   )
-}
-
-function choicesShown(input: ChoiceInput, item: object, current: string): ChoiceInput['choices'] {
-  const offered = input.groupBy
-    ? input.choices.filter((choice) => choice.group === valueAt(item, input.groupBy ?? ''))
-    : input.choices
-  return offered.some((choice) => choice.value === current)
-    ? offered
-    : [{ value: current, label: current }, ...offered]
 }
 
 function Control({
@@ -166,35 +164,24 @@ function FieldRow({
     )
   }
   if (field.type === 'range' && valueAt(item, field.path) === undefined) return null
-  const note =
-    field.type === 'choice' && field.noteLabel
-      ? field.choices.find((choice) => choice.value === valueAt(item, field.path))?.note
-      : undefined
   const suffix =
     field.type === 'number' && field.suffixPath ? valueAt(item, field.suffixPath) : undefined
   return (
-    <>
-      {/* biome-ignore lint/a11y/noLabelWithoutControl: the control is the child passed in */}
-      <label className={field.wide ? 'order-input wide' : 'order-input'}>
-        <span className="field-label">
-          {suffix ? `${field.label} (${String(suffix)})` : field.label}
-        </span>
-        {field.type === 'range' ? (
-          <RangeInputs input={field} item={item} onChange={onChange} />
-        ) : (
-          <Control
-            input={field}
-            item={item}
-            onChange={(value) => onChange(editInput(fields, item, field, value))}
-          />
-        )}
-      </label>
-      {note && field.type === 'choice' && (
-        <p className="order-note wide">
-          {field.noteLabel}: {note}
-        </p>
+    // biome-ignore lint/a11y/noLabelWithoutControl: the control is the child passed in
+    <label className={field.wide ? 'order-input wide' : 'order-input'}>
+      <span className="field-label">
+        {suffix ? `${field.label} (${String(suffix)})` : field.label}
+      </span>
+      {field.type === 'range' ? (
+        <RangeInputs input={field} item={item} onChange={onChange} />
+      ) : (
+        <Control
+          input={field}
+          item={item}
+          onChange={(value) => onChange(editInput(fields, item, field, value))}
+        />
       )}
-    </>
+    </label>
   )
 }
 
@@ -209,9 +196,21 @@ function InputFields({
 }) {
   return (
     <div className="order-grid">
-      {fields.map((field) => (
-        <FieldRow key={field.path} field={field} fields={fields} item={item} onChange={onChange} />
-      ))}
+      {gridCells(fields, item).map((cell) =>
+        cell.kind === 'field' ? (
+          <FieldRow
+            key={cell.field.path}
+            field={cell.field}
+            fields={fields}
+            item={item}
+            onChange={onChange}
+          />
+        ) : (
+          <p key={cell.label} className="order-note wide">
+            {cell.label}: {cell.text}
+          </p>
+        ),
+      )}
     </div>
   )
 }
