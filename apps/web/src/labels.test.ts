@@ -1,0 +1,50 @@
+import type { DomainView } from '@durable-jev/agent-api'
+import { describe, expect, it } from 'vitest'
+import { hueOf, loadDomainWords, rolesOf } from './labels'
+
+const view = {
+  caseName: { singular: 'order', plural: 'orders' },
+  roleLabels: { planner: 'Planner', reviewer: 'Reviewer', dispatcher: 'Dispatcher' },
+  scopes: {},
+  changeLabels: {},
+  refusalTexts: {},
+  eventTexts: {},
+  checkNotes: {},
+  operators: { byRole: {}, initialRole: 'planner' },
+  fieldLabels: {},
+} as unknown as DomainView
+
+describe('the domain roles', () => {
+  it('are listed from the view they are given, in the order declared', () => {
+    expect(rolesOf(view)).toEqual(['planner', 'reviewer', 'dispatcher'])
+  })
+
+  it('colour by place among the declared roles once the domain is loaded', () => {
+    loadDomainWords(view)
+    expect(['planner', 'reviewer', 'dispatcher'].map(hueOf)).toEqual([0, 1, 2])
+  })
+})
+
+const sources = import.meta.glob<string>('./**/*.{ts,tsx}', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+
+describe('the console sources', () => {
+  it('read domain words when rendering, never when the module loads', () => {
+    const atLoad = Object.entries(sources)
+      .filter(([file]) => file !== './labels.ts' && !file.includes('.test.'))
+      .flatMap(([file, text]) =>
+        text
+          .split('\n')
+          .filter(
+            (line) =>
+              /^(export )?(const|let) .*\b(roleLabels|domainWords)\b/.test(line) &&
+              !line.includes('=>'),
+          )
+          .map((line) => `${file}: ${line}`),
+      )
+    expect(atLoad).toEqual([])
+  })
+})

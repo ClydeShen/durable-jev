@@ -31,6 +31,10 @@ export function loadDomainWords(view: DomainView) {
   Object.assign(domainWords, { ...view, caseName: view.caseName.singular })
 }
 
+/** The domain's roles, in the order it declares them. */
+export const rolesOf = (view: Pick<DomainView, 'roleLabels'>): Role[] =>
+  Object.keys(view.roleLabels)
+
 /** A role's hue index in the console's palette: its place among the domain's roles. */
 export const hueOf = (role: Role): number => Object.keys(roleLabels).indexOf(role)
 

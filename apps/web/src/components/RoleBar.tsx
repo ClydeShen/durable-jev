@@ -1,14 +1,15 @@
 import type { Role } from '@durable-jev/agent-api'
 import { useId, useRef, useState } from 'react'
 import type { Actor } from '../api'
-import { demoOperator, hueOf, roleLabels } from '../labels'
+import { useDomain } from '../domain-context'
+import { demoOperator, hueOf, rolesOf } from '../labels'
 import { useDismiss } from '../use-dismiss'
 import { PolicyDialog } from './PolicyDialog'
 
-const roles = Object.keys(roleLabels) as Role[]
-
 /** The current role and its operator in one chip; clicking it lists the other roles. */
 function RoleMenu({ actor, onChange }: { actor: Actor; onChange(actor: Actor): void }) {
+  const domain = useDomain()
+  const { roleLabels } = domain
   const menuId = useId()
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -40,7 +41,7 @@ function RoleMenu({ actor, onChange }: { actor: Actor; onChange(actor: Actor): v
       </button>
       {open && (
         <div id={menuId} role="menu" className="role-options">
-          {roles.map((role) => (
+          {rolesOf(domain).map((role) => (
             <button
               key={role}
               type="button"
