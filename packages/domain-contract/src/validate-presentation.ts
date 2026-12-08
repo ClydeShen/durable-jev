@@ -142,7 +142,26 @@ function wordsIssues(definition: DomainDefinition): DomainIssue[] {
           ),
         )
     : []
-  return [...roleIssues, ...events, ...scopes, ...statuses]
+  const controllers = (presentation.serviceControlRoles ?? [])
+    .filter((role) => !vocabulary.roles.includes(role))
+    .map((role) =>
+      issue(
+        'presentation.serviceControlRoles',
+        'UNKNOWN_REFERENCE',
+        `service control role ${role} is not a role of the vocabulary`,
+        vocabulary.roles,
+      ),
+    )
+  const evidence = Object.entries(presentation.evidenceLabels ?? {})
+    .filter(([, label]) => !label.trim())
+    .map(([field]) =>
+      issue(
+        `presentation.evidenceLabels.${field}`,
+        'MISSING_LABEL',
+        `evidence field ${field} has an empty label`,
+      ),
+    )
+  return [...roleIssues, ...events, ...scopes, ...statuses, ...controllers, ...evidence]
 }
 
 /** Checks of the console declarations: entry form, summary, sample tags and the console's words. */

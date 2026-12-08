@@ -609,6 +609,10 @@ export const domainViewSchema = z
     ),
     checkNotes: z.record(z.string(), z.string()),
     operators: z.object({ byRole: z.record(roleSchema, z.string()), initialRole: roleSchema }),
+    evidenceLabels: z.record(z.string(), z.string()),
+    serviceControlRoles: z
+      .array(roleSchema)
+      .meta({ description: 'The roles that may use the demo service controls.' }),
   })
   .meta({
     id: 'DomainView',

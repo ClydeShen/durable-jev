@@ -261,8 +261,9 @@ a sibling whose value picks the group, `noteLabel` shows the selected choice's `
 
 The console's other words: `scopes` (per scope kind: `rule`, `name`, `idPath`), `changeLabels`,
 `refusalTexts` (by refusal code), `eventTexts` (by event type: `short`, `narration`, `label`,
-`toast`, with `{payload.path}` placeholders), `checkNotes` and `operators` (`byRole` for every role
-and the `initialRole`). `validateDomain` checks these.
+`toast`, with `{payload.path}` placeholders), `checkNotes`, `operators` (`byRole` for every role
+and the `initialRole`), `evidenceLabels` (a label per evidence field a human task asks for) and
+`serviceControlRoles` (roles that may stop and restart agents in the demo). `validateDomain` checks these.
 
 ## Evaluation kinds
 

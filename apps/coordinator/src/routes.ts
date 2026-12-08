@@ -202,6 +202,8 @@ function orderRoutes(router: Router, dependencies: CoordinatorDependencies, case
       eventTexts: presentation.eventTexts ?? {},
       checkNotes: presentation.checkNotes ?? {},
       operators: presentation.operators ?? { byRole: {}, initialRole: '' },
+      evidenceLabels: presentation.evidenceLabels ?? {},
+      serviceControlRoles: presentation.serviceControlRoles ?? [],
       entryForm: presentation.entryForm,
       caseFacts: presentation.caseFacts ?? [],
       completion: presentation.completionAction && {

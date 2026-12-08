@@ -207,6 +207,10 @@ export interface DomainPresentation {
   checkNotes?: Record<string, string>
   /** The person who acts in each role in the demo, and the role the console starts as. */
   operators?: { byRole: Record<string, string>; initialRole: string }
+  /** The words for the evidence fields a human task asks for, by field name. */
+  evidenceLabels?: Record<string, string>
+  /** The roles that may use the demo service controls (stop and restart an agent). */
+  serviceControlRoles?: string[]
 }
 
 type InvestigationStatusKey =

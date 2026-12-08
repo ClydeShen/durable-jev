@@ -2,7 +2,14 @@ import type { DomainPresentation } from '@durable-jev/domain-contract'
 
 export const consoleWords: Pick<
   DomainPresentation,
-  'scopes' | 'changeLabels' | 'refusalTexts' | 'eventTexts' | 'checkNotes' | 'operators'
+  | 'scopes'
+  | 'changeLabels'
+  | 'refusalTexts'
+  | 'eventTexts'
+  | 'checkNotes'
+  | 'operators'
+  | 'evidenceLabels'
+  | 'serviceControlRoles'
 > = {
   scopes: {
     cargoItem: { rule: 'for each cargo item', name: 'item', idPath: 'cargoItemId' },
@@ -24,6 +31,7 @@ export const consoleWords: Pick<
       short: '{confirmedBy} confirmed dispatch of revision r{caseRevision}',
       narration: 'Dispatcher {confirmedBy} confirms dispatch',
       label: 'Dispatched',
+      toast: 'Dispatch confirmed',
     },
     'investigation.started': {
       short: 'The carrier of {incident.legId} cancelled; searching for a replacement',
@@ -53,6 +61,16 @@ export const consoleWords: Pick<
     mixing:
       "Compares the mix of every item's categories in the order with the policy's mixing table: a forbidden mix fails, and a mix that needs a qualification checks each leg's carrier for it.",
   },
+  evidenceLabels: {
+    loadScanId: 'Load scan ID',
+    sealNumber: 'Seal number',
+    deliveryNoteRef: 'Delivery note number',
+    recipientName: "Recipient's name",
+    newPackagingId: 'New packaging ID',
+    photoRef: 'Photo reference',
+    retestDeciCelsius: 'Retest temperature (0.1 °C)',
+  },
+  serviceControlRoles: ['technicalEvaluator'],
   operators: {
     byRole: {
       transportPlanner: 'pat',

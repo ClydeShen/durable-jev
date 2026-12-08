@@ -1441,6 +1441,23 @@
               }
             },
             "required": ["byRole", "initialRole"]
+          },
+          "evidenceLabels": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "serviceControlRoles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A role a person acts in; the domain defines the names."
+            },
+            "description": "The roles that may use the demo service controls."
           }
         },
         "required": [
@@ -1458,7 +1475,9 @@
           "refusalTexts",
           "eventTexts",
           "checkNotes",
-          "operators"
+          "operators",
+          "evidenceLabels",
+          "serviceControlRoles"
         ],
         "description": "What the console renders of a domain: the words and the form, never code."
       },
