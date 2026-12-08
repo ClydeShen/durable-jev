@@ -1833,6 +1833,9 @@
       "JudgementCheck": {
         "type": "object",
         "properties": {
+          "judge": {
+            "$ref": "#/components/schemas/JudgeName"
+          },
           "question": {
             "oneOf": [
               {
@@ -1863,6 +1866,19 @@
                   "kind": {
                     "type": "string",
                     "const": "noul"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": ["kind", "text"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "open"
                   },
                   "text": {
                     "type": "string"
@@ -1912,12 +1928,40 @@
                   }
                 },
                 "required": ["selectChoicesAtLeast"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "confidenceAtLeast": {
+                    "type": ["number", "string"]
+                  }
+                },
+                "required": ["confidenceAtLeast"]
               }
             ]
+          },
+          "whenUncertain": {
+            "description": "The person who answers when the judge is uncertain.",
+            "type": "object",
+            "properties": {
+              "requiredRole": {
+                "type": "string",
+                "description": "A role a person acts in; the domain defines the names."
+              },
+              "expiresAfterHours": {
+                "type": "number"
+              }
+            },
+            "required": ["requiredRole", "expiresAfterHours"]
           }
         },
         "required": ["question", "passWhen"],
         "description": "The question a judgement rule asks, and the answer that passes."
+      },
+      "JudgeName": {
+        "type": "string",
+        "enum": ["scripted", "jev", "llm"],
+        "description": "The judge a judgement rule names."
       },
       "NewEntry": {
         "type": "object",

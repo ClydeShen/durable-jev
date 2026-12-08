@@ -21,6 +21,14 @@ export const evaluationKindSchema = z
   .enum(['expression', 'code', 'lookupTable', 'judgement', 'humanGate', 'combinator'])
   .meta({ id: 'EvaluationKind', description: 'How a rule gets its result.' })
 
+export const judgeNameSchema = z
+  .enum(['scripted', 'jev', 'llm'])
+  .meta({ id: 'JudgeName', description: 'The judge a judgement rule names.' })
+
+export const questionKindSchema = z
+  .enum(['choice', 'noul', 'open'])
+  .meta({ id: 'QuestionKind', description: 'The kind of question a judgement rule asks.' })
+
 export const roleSchema = z
   .string()
   .meta({ description: 'A role a person acts in; the domain defines the names.' })
@@ -145,6 +153,7 @@ const humanGateSchema = z
 
 const judgementCheckSchema = z
   .object({
+    judge: judgeNameSchema.optional(),
     question: z.discriminatedUnion('kind', [
       z.object({
         kind: z.literal('choice'),
@@ -152,13 +161,19 @@ const judgementCheckSchema = z
         options: z.record(z.string(), z.string()),
       }),
       z.object({ kind: z.literal('noul'), text: z.string() }),
+      z.object({ kind: z.literal('open'), text: z.string() }),
     ]),
     passWhen: z.union([
       z.object({ choiceIn: z.array(z.string()) }),
       z.object({ probabilityAtLeast: z.union([z.number(), z.string()]) }),
       z.object({ probabilityAtMost: z.union([z.number(), z.string()]) }),
       z.object({ selectChoicesAtLeast: z.union([z.number(), z.string()]) }),
+      z.object({ confidenceAtLeast: z.union([z.number(), z.string()]) }),
     ]),
+    whenUncertain: z
+      .object({ requiredRole: roleSchema, expiresAfterHours: z.number() })
+      .optional()
+      .meta({ description: 'The person who answers when the judge is uncertain.' }),
   })
   .meta({
     id: 'JudgementCheck',

@@ -13,6 +13,14 @@ describe('published API value sets', () => {
     assertTrue<Equal<api.Role, contracts.Role>>()
     assertTrue<Equal<api.HumanTask['status'], contracts.HumanTask['status']>>()
     assertTrue<Equal<NonNullable<api.RuleCheck['humanGate']>['mode'], contracts.ApprovalMode>>()
+    assertTrue<Equal<api.JudgeName, contracts.JudgeName>>()
+    assertTrue<Equal<api.QuestionKind, contracts.QuestionKind>>()
+    assertTrue<
+      Equal<NonNullable<api.RuleCheck['judgement']>['question']['kind'], contracts.QuestionKind>
+    >()
+    assertTrue<
+      Equal<NonNullable<NonNullable<api.RuleCheck['judgement']>['judge']>, contracts.JudgeName>
+    >()
     expect(true).toBe(true)
   })
 })

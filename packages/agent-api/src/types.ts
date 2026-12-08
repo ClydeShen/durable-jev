@@ -12,8 +12,10 @@ import type {
   evaluationKindSchema,
   humanTaskSchema,
   investigationSchema,
+  judgeNameSchema,
   newEntrySchema,
   policyTextSchema,
+  questionKindSchema,
   roleSchema,
   ruleInfoSchema,
   ruleOutcomeSchema,
@@ -25,6 +27,8 @@ import type {
 
 export type CheckStatus = z.infer<typeof checkStatusSchema>
 export type EvaluationKind = z.infer<typeof evaluationKindSchema>
+export type JudgeName = z.infer<typeof judgeNameSchema>
+export type QuestionKind = z.infer<typeof questionKindSchema>
 export type Role = z.infer<typeof roleSchema>
 export type CheckScope = z.infer<typeof checkScopeSchema>
 export type RuleOutcome = z.infer<typeof ruleOutcomeSchema>

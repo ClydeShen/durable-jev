@@ -333,8 +333,10 @@ function ruleAndAgentRoutes(
           applicability: rule.applicability,
           expression: rule.expression,
           judgement: rule.judgement && {
+            judge: rule.judgement.judge,
             question: rule.judgement.question,
             passWhen: rule.judgement.passWhen,
+            whenUncertain: rule.judgement.whenUncertain,
           },
           humanGate: rule.humanGate,
           combiner: rule.combiner,

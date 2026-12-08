@@ -1,6 +1,7 @@
 import {
   agentIdSchema,
   evaluationKindSchema,
+  judgeNameSchema,
   roleSchema,
   ruleIdSchema,
 } from '@durable-jev/contracts'
@@ -40,6 +41,7 @@ const mixingTableSchema = z.object({
 
 const judgementRuleSchema = z.object({
   promptVersion: z.string().min(1),
+  judge: judgeNameSchema.optional(),
   question: z.discriminatedUnion('kind', [
     z.object({
       kind: z.literal('choice'),
@@ -47,6 +49,7 @@ const judgementRuleSchema = z.object({
       options: z.record(z.string(), z.string().min(1)),
     }),
     z.object({ kind: z.literal('noul'), text: z.string().min(1) }),
+    z.object({ kind: z.literal('open'), text: z.string().min(1) }),
   ]),
   state: z.record(z.string(), z.string().min(1)),
   passWhen: z.union([
@@ -55,7 +58,11 @@ const judgementRuleSchema = z.object({
     z.object({ probabilityAtMost: probabilityThresholdSchema }),
     // Classification: every label at or above the threshold is selected; the rule always passes.
     z.object({ selectChoicesAtLeast: probabilityThresholdSchema }),
+    z.object({ confidenceAtLeast: probabilityThresholdSchema }),
   ]),
+  whenUncertain: z
+    .object({ requiredRole: roleSchema, expiresAfterHours: z.number().positive() })
+    .optional(),
 })
 export type JudgementRule = z.infer<typeof judgementRuleSchema>
 

@@ -1,4 +1,9 @@
-import type { RuleId } from '@durable-jev/contracts'
+import {
+  answersQuestionKind,
+  declaredJudges,
+  type QuestionKind,
+  type RuleId,
+} from '@durable-jev/contracts'
 import { type CollectionScope, type Expression, referencedRules } from './expression.js'
 import { feelSyntaxError, parametersReferencedBy } from './feel.js'
 import {
@@ -227,6 +232,7 @@ type JudgementPassWhen = NonNullable<RuleDefinition['judgement']>['passWhen']
 function thresholdOf(passWhen: Exclude<JudgementPassWhen, { choiceIn: unknown }>): number | string {
   if ('probabilityAtLeast' in passWhen) return passWhen.probabilityAtLeast
   if ('probabilityAtMost' in passWhen) return passWhen.probabilityAtMost
+  if ('confidenceAtLeast' in passWhen) return passWhen.confidenceAtLeast
   return passWhen.selectChoicesAtLeast
 }
 
@@ -275,15 +281,49 @@ function feelIssues(rule: RuleDefinition): ValidationIssue[] {
 
 function judgementIssues(rule: RuleDefinition): ValidationIssue[] {
   const judgement = rule.judgement
-  if (!judgement || !('choiceIn' in judgement.passWhen)) return []
-  const labels = judgement.question.kind === 'choice' ? Object.keys(judgement.question.options) : []
-  return judgement.passWhen.choiceIn
-    .filter((label) => !labels.includes(label))
-    .map((label) => ({
-      code: 'EVALUATION_SHAPE',
-      ruleId: rule.ruleId,
-      message: `passWhen label ${label} is not an option of the question`,
-    }))
+  if (!judgement) return []
+  const issues: ValidationIssue[] = []
+  const issue = (message: string, validValues?: string[]): ValidationIssue => ({
+    code: 'EVALUATION_SHAPE',
+    ruleId: rule.ruleId,
+    message,
+    ...(validValues ? { validValues } : {}),
+  })
+  const kind = judgement.question.kind
+  const usesConfidence = 'confidenceAtLeast' in judgement.passWhen
+  if (kind === 'open' && !usesConfidence) {
+    issues.push(issue('an open question needs passWhen.confidenceAtLeast'))
+  }
+  if (kind === 'open' && !judgement.whenUncertain) {
+    issues.push(issue('an open question needs whenUncertain'))
+  }
+  if (kind !== 'open' && usesConfidence) {
+    issues.push(issue(`passWhen.confidenceAtLeast is only for open questions, not ${kind}`))
+  }
+  if (kind !== 'open' && judgement.whenUncertain) {
+    issues.push(issue(`whenUncertain is only for open questions, not ${kind}`))
+  }
+  if (judgement.judge && !answersQuestionKind(declaredJudges[judgement.judge], kind)) {
+    issues.push(
+      issue(`judge ${judgement.judge} does not answer ${kind} questions`, judgesAnswering(kind)),
+    )
+  }
+  if ('choiceIn' in judgement.passWhen) {
+    const labels =
+      judgement.question.kind === 'choice' ? Object.keys(judgement.question.options) : []
+    issues.push(
+      ...judgement.passWhen.choiceIn
+        .filter((label) => !labels.includes(label))
+        .map((label) => issue(`passWhen label ${label} is not an option of the question`)),
+    )
+  }
+  return issues
+}
+
+function judgesAnswering(kind: QuestionKind): string[] {
+  return Object.entries(declaredJudges)
+    .filter(([, capabilities]) => answersQuestionKind(capabilities, kind))
+    .map(([name]) => name)
 }
 
 function parameterIssues(
@@ -514,7 +554,14 @@ function domainIssues(rule: RuleDefinition, constraints?: RuleConstraints): Vali
   const entries: [string, readonly string[], readonly string[] | undefined][] = [
     ['owner', [rule.owner], constraints?.agents],
     ['scope', [rule.scope], constraints?.scopes],
-    ['role', rule.humanGate?.steps.map((step) => step.requiredRole) ?? [], constraints?.roles],
+    [
+      'role',
+      [
+        ...(rule.humanGate?.steps.map((step) => step.requiredRole) ?? []),
+        ...(rule.judgement?.whenUncertain ? [rule.judgement.whenUncertain.requiredRole] : []),
+      ],
+      constraints?.roles,
+    ],
     ['invalidation', rule.invalidationTriggers, constraints?.invalidationTriggers],
   ]
   return entries.flatMap(([field, values, allowed]) =>

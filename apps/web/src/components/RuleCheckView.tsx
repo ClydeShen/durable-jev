@@ -90,6 +90,8 @@ function JudgementCheck({
     passRule = `Passes when Jev's confidence that it holds is at least ${threshold(passWhen.probabilityAtLeast, parameters)}`
   else if ('probabilityAtMost' in passWhen)
     passRule = `Passes when Jev's confidence that it holds is at most ${threshold(passWhen.probabilityAtMost, parameters)}`
+  else if ('confidenceAtLeast' in passWhen)
+    passRule = `Passes when the judge's confidence is at least ${threshold(passWhen.confidenceAtLeast, parameters)}; otherwise a person decides`
   else
     passRule = `Every group with confidence of at least ${threshold(passWhen.selectChoicesAtLeast, parameters)} is selected; this rule always passes, and its result picks the specific rules that apply`
   return (

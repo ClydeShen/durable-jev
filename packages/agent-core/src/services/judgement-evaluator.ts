@@ -44,6 +44,7 @@ function gateStatusOf(
   judgement: Judgement,
   parameters: PolicyParameters,
 ): CheckStatus {
+  if ('confidenceAtLeast' in passWhen) return 'ERROR'
   if ('selectChoicesAtLeast' in passWhen) return judgement.kind === 'choice' ? 'PASS' : 'ERROR'
   if ('choiceIn' in passWhen) {
     if (judgement.kind !== 'choice') return 'ERROR'

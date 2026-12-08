@@ -271,6 +271,114 @@ describe('validateRuleSet', () => {
     expect(codesOf(withRules(mislabelled))).toEqual(['EVALUATION_SHAPE'])
   })
 
+  describe('open judgement questions', () => {
+    type Judgement = NonNullable<RuleDefinition['judgement']>
+    const open = (overrides: Partial<Judgement> = {}, omit: (keyof Judgement)[] = []) => {
+      const judgement: Judgement = {
+        promptVersion: 'v1',
+        judge: 'llm',
+        question: { kind: 'open', text: 'Is the claim covered?' },
+        state: { claim: 'item.description' },
+        passWhen: { confidenceAtLeast: 'minConfidence' },
+        whenUncertain: { requiredRole: 'complianceReviewer', expiresAfterHours: 24 },
+        ...overrides,
+      }
+      for (const key of omit) delete judgement[key]
+      return rule('R03', {
+        dependsOn: ['R01'],
+        parameters: ['minConfidence'],
+        evaluation: { kind: 'judgement', ref: 'R03' },
+        judgement,
+      })
+    }
+    const openEnvironment = {
+      policyParameters: new Set(['maxItemWeightGrams', 'minConfidence']),
+    }
+    const issuesOf = (candidate: RuleDefinition) =>
+      validateRuleSet(withRules(candidate), openEnvironment).issues.map(
+        (issue) => `${issue.code}: ${issue.message}`,
+      )
+
+    it('accepts a complete open rule', () => {
+      expect(issuesOf(open())).toEqual([])
+    })
+
+    it('leaves rules without a judge unaffected', () => {
+      expect(issuesOf(open({}, ['judge']))).toEqual([])
+    })
+
+    it('requires confidenceAtLeast and whenUncertain on an open question', () => {
+      expect(issuesOf(open({ passWhen: { confidenceAtLeast: 0.7 } }, ['whenUncertain']))).toEqual([
+        'EVALUATION_SHAPE: an open question needs whenUncertain',
+      ])
+      expect(issuesOf(open({ passWhen: { probabilityAtLeast: 0.7 } }))).toEqual([
+        'EVALUATION_SHAPE: an open question needs passWhen.confidenceAtLeast',
+      ])
+    })
+
+    it('allows confidenceAtLeast and whenUncertain only with an open question', () => {
+      const noul = { kind: 'noul', text: 'Matches?' } as const
+      expect(
+        issuesOf(
+          open({ judge: 'jev', question: noul, passWhen: { confidenceAtLeast: 0.7 } }, [
+            'whenUncertain',
+          ]),
+        ),
+      ).toEqual([
+        'EVALUATION_SHAPE: passWhen.confidenceAtLeast is only for open questions, not noul',
+      ])
+      expect(
+        issuesOf(open({ judge: 'jev', question: noul, passWhen: { probabilityAtLeast: 0.7 } })),
+      ).toEqual(['EVALUATION_SHAPE: whenUncertain is only for open questions, not noul'])
+    })
+
+    it('refuses a judge that cannot answer the question kind', () => {
+      const issues = validateRuleSet(withRules(open({ judge: 'jev' })), openEnvironment).issues
+      expect(issues).toEqual([
+        expect.objectContaining({
+          code: 'EVALUATION_SHAPE',
+          ruleId: 'R03',
+          message: 'judge jev does not answer open questions',
+          validValues: ['scripted', 'llm'],
+        }),
+      ])
+      expect(
+        issuesOf(
+          open(
+            {
+              judge: 'llm',
+              question: { kind: 'noul', text: 'Matches?' },
+              passWhen: { probabilityAtLeast: 0.7 },
+            },
+            ['whenUncertain'],
+          ),
+        ),
+      ).toEqual(['EVALUATION_SHAPE: judge llm does not answer noul questions'])
+    })
+
+    it('checks the confidence parameter like the other thresholds', () => {
+      const undeclared = open({ passWhen: { confidenceAtLeast: 'otherConfidence' } })
+      expect(issuesOf(undeclared)).toEqual([
+        'UNDECLARED_PARAMETER: passWhen reads otherConfidence which is not in parameters',
+      ])
+      expect(
+        validateRuleSet(withRules(open({ passWhen: { confidenceAtLeast: 'minConfidence' } })), {
+          policyParameters: new Set(['maxItemWeightGrams']),
+        }).issues.map((issue) => `${issue.code} ${issue.message}`),
+      ).toEqual(['MISSING_PARAMETER policy parameter minConfidence is not defined'])
+    })
+
+    it('limits the whenUncertain role to the domain roles', () => {
+      const issues = validateRuleSet(withRules(open()), {
+        ...openEnvironment,
+        constraints: { roles: ['dispatcher'] },
+      }).issues.filter((issue) => issue.ruleId === 'R03')
+      expect(issues).toEqual([
+        expect.objectContaining({ code: 'DOMAIN', message: 'unknown role: complianceReviewer' }),
+      ])
+    })
+  })
+
   it('requires extension rules to declare applicability', () => {
     const unselectable = rule('CUST-C07-001', {
       scope: 'order',
