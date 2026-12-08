@@ -70,6 +70,8 @@ export {
   type ExtensionPointId,
   evaluationKinds,
   extensionPoints,
+  judgeNames,
+  questionKinds,
   ruleStatuses,
 } from './registry.js'
 export { type ValidateDomainOptions, validateDomain } from './validate-domain.js'

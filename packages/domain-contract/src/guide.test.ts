@@ -2,7 +2,14 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { caseStatuses, evaluationKinds, extensionPoints, ruleStatuses } from './index.js'
+import {
+  caseStatuses,
+  evaluationKinds,
+  extensionPoints,
+  judgeNames,
+  questionKinds,
+  ruleStatuses,
+} from './index.js'
 
 const guidePath = fileURLToPath(new URL('../guide.md', import.meta.url))
 const agentsPath = fileURLToPath(new URL('../../../domains/AGENTS.md', import.meta.url))
@@ -29,6 +36,16 @@ describe('guide.md covers the registry', () => {
 
   it.each(evaluationKinds)('has a section for evaluation kind %s', (kind) => {
     expect(hasSection(kind), `add a heading containing \`${kind}\` to guide.md`).toBe(true)
+  })
+})
+
+describe('guide.md names every judge and question kind', () => {
+  it.each(judgeNames)('mentions judge %s', (judge) => {
+    expect(guide, `mention \`${judge}\` in guide.md`).toContain(`\`${judge}\``)
+  })
+
+  it.each(questionKinds)('mentions question kind %s', (kind) => {
+    expect(guide, `mention \`${kind}\` in guide.md`).toContain(`\`${kind}\``)
   })
 })
 

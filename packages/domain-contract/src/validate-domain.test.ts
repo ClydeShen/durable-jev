@@ -203,6 +203,86 @@ describe('validateDomain on seeded unknown references', () => {
   })
 })
 
+function openJudgementRule(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    ruleId: 'R04',
+    version: '1',
+    title: 'Damage is covered',
+    owner: 'review',
+    scope: 'claim',
+    dependsOn: ['R01'],
+    evaluation: { kind: 'judgement', ref: 'R04' },
+    judgement: {
+      promptVersion: 'v1',
+      judge: 'llm',
+      question: { kind: 'open', text: 'Is the damage covered?' },
+      state: { amount: 'claim.amountCents' },
+      passWhen: { confidenceAtLeast: 0.8 },
+      whenUncertain: { requiredRole: 'reviewer', expiresAfterHours: 24 },
+      ...overrides,
+    },
+    unknownPolicy: 'block',
+    inputPaths: [],
+    parameters: [],
+    invalidationTriggers: ['amount'],
+  }
+}
+
+function withJudgementRule(judgement: Record<string, unknown>, omit: string[] = []) {
+  return editRules((rules) => {
+    const rule = openJudgementRule(judgement)
+    for (const key of omit) delete (rule.judgement as Record<string, unknown>)[key]
+    rules.push(rule)
+  })
+}
+
+describe('validateDomain on seeded invalid judgement rules', () => {
+  it('accepts a complete open rule', () => {
+    expect(issuesOf(withJudgementRule({}))).toEqual([])
+  })
+
+  it('reports an open question named for a judge that cannot answer it, with the judges that can', () => {
+    expect(issuesOf(withJudgementRule({ judge: 'jev' }))).toEqual([
+      {
+        code: 'EVALUATION_SHAPE',
+        contractType: 'RuleDefinition',
+        path: 'rulePack.rules[R04]',
+        ruleId: 'R04',
+        message: 'judge jev does not answer open questions',
+        validValues: ['scripted', 'llm'],
+      },
+    ])
+  })
+
+  it('reports an open question without whenUncertain', () => {
+    expect(issuesOf(withJudgementRule({}, ['whenUncertain']))).toEqual([
+      {
+        code: 'EVALUATION_SHAPE',
+        contractType: 'RuleDefinition',
+        path: 'rulePack.rules[R04]',
+        ruleId: 'R04',
+        message: 'an open question needs whenUncertain',
+      },
+    ])
+  })
+
+  it('reports confidenceAtLeast on a noul question', () => {
+    const changed = withJudgementRule(
+      { judge: 'jev', question: { kind: 'noul', text: 'Is the damage covered?' } },
+      ['whenUncertain'],
+    )
+    expect(issuesOf(changed)).toEqual([
+      {
+        code: 'EVALUATION_SHAPE',
+        contractType: 'RuleDefinition',
+        path: 'rulePack.rules[R04]',
+        ruleId: 'R04',
+        message: 'passWhen.confidenceAtLeast is only for open questions, not noul',
+      },
+    ])
+  })
+})
+
 describe('validateDomain on seeded wrong types', () => {
   it('reports a case file that fails the case schema, with its path', () => {
     const changed = withMaterials((directory) =>

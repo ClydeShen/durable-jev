@@ -1,7 +1,14 @@
 import Database from 'better-sqlite3'
 import { describe, expect, it } from 'vitest'
 import type { SqlDatabase } from './define-evaluator.js'
-import { caseStatuses, evaluationKinds, extensionPoints, ruleStatuses } from './registry.js'
+import {
+  caseStatuses,
+  evaluationKinds,
+  extensionPoints,
+  judgeNames,
+  questionKinds,
+  ruleStatuses,
+} from './registry.js'
 import minimal from './test-fixtures/minimal/src/index.js'
 
 describe('registry', () => {
@@ -15,6 +22,11 @@ describe('registry', () => {
       'combinator',
     ])
     expect(ruleStatuses).toContain('WAITING_HUMAN')
+  })
+
+  it('lists the judges a rule can name and the question kinds it can ask', () => {
+    expect(judgeNames).toEqual(['scripted', 'jev', 'llm'])
+    expect(questionKinds).toEqual(['choice', 'noul', 'open'])
   })
 
   it('describes every extension point in one line', () => {

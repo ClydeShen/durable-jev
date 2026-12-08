@@ -14,8 +14,8 @@ type wins and this text is a defect.
 - [`src/define-domain.ts`](src/define-domain.ts): `DomainDefinition` and its parts.
 - [`src/define-evaluator.ts`](src/define-evaluator.ts), [`src/define-tool.ts`](src/define-tool.ts) and
   [`src/define-investigation.ts`](src/define-investigation.ts).
-- [`src/registry.ts`](src/registry.ts): `extensionPoints`, `evaluationKinds`, `ruleStatuses` and `caseStatuses`,
-  each declared once. The sections below follow it; a test fails if one is missing here.
+- [`src/registry.ts`](src/registry.ts): `extensionPoints`, `evaluationKinds`, `judgeNames`,
+  `questionKinds`, `ruleStatuses`, `caseStatuses`, each declared once. The sections below follow it; a test fails if one is missing here.
 - [`src/validate-domain.ts`](src/validate-domain.ts) and [`src/domain-issue.ts`](src/domain-issue.ts):
   what is checked and the shape of every error.
 
@@ -305,11 +305,27 @@ cargo categories that may travel together; see its `rules.json` once it is a dom
 
 ### `judgement`
 
-Asks a judge one question and turns the answer into a status. Block `judgement`: `promptVersion`,
-`question` (`{ kind: 'choice', text, options }` or `{ kind: 'noul', text }`), `state` (named
-values the judge sees, as FEEL paths) and `passWhen`: `choiceIn`, `probabilityAtLeast`,
-`probabilityAtMost` or `selectChoicesAtLeast`. A judgement is never a decision. Cases carry
-`scriptedJudgements` so `pnpm domain:check` replays them; a missing script entry fails that case.
+Asks a judge one question and turns its answer into a status. Block `judgement`: `promptVersion`,
+optional `judge`, `question`, `state` (values the judge sees, as FEEL paths), `passWhen` and, for
+open questions, `whenUncertain`. Cases carry `scriptedJudgements` that `pnpm domain:check` replays;
+a missing entry fails the case. `question` is `{ kind: 'choice', text, options }`,
+`{ kind: 'noul', text }` or `{ kind: 'open', text }`. `passWhen` is `choiceIn`, `probabilityAtLeast`,
+`probabilityAtMost`, `selectChoicesAtLeast` or, for `open`, `confidenceAtLeast` (0 to 1 or a parameter).
+
+`judge` names who answers: `scripted`, `jev` or `llm`. Without it the agent's default judge
+answers. A named judge must answer the question kind (else `EVALUATION_SHAPE`, listing the judges
+that do):
+
+| judge | `choice` | `noul` | `open` | probabilities | rationale | citations |
+| --- | --- | --- | --- | --- | --- | --- |
+| `scripted` | yes | yes | yes | yes | yes | yes |
+| `jev` | yes | yes | no | yes | no | no |
+| `llm` | no | no | yes | no | yes | yes |
+
+An `open` question needs `confidenceAtLeast` and `whenUncertain`, allowed only with `open`. The judge
+answers `PASS`, `FAIL` or `UNCERTAIN` with a rationale, citations to the evidence in `state` and a
+confidence. `UNCERTAIN`, or a confidence below the threshold, makes the rule `WAITING_HUMAN` with one human
+task for `whenUncertain: { requiredRole, expiresAfterHours }`; approval gives `PASS`, rejection `FAIL`.
 
 ### `humanGate`
 

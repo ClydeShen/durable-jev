@@ -3,6 +3,10 @@ import {
   checkStatusSchema,
   type EvaluationKind,
   evaluationKindSchema,
+  type JudgeName,
+  judgeNameSchema,
+  type QuestionKind,
+  questionKindSchema,
 } from '@durable-jev/contracts'
 
 /**
@@ -14,6 +18,24 @@ import {
  * evaluationKinds.includes('code') // true: a rule of this kind runs a domain evaluator
  */
 export const evaluationKinds: readonly EvaluationKind[] = evaluationKindSchema.options
+
+/**
+ * Every judge a judgement rule can name in its `judge` field. Declared once in
+ * `@durable-jev/contracts`, with the question kinds each one answers.
+ *
+ * @example
+ * judgeNames.includes('llm') // true: the judge that answers open questions
+ */
+export const judgeNames: readonly JudgeName[] = judgeNameSchema.options
+
+/**
+ * Every kind of question a judgement rule can ask: `choice` and `noul` are answered by Jev,
+ * `open` by an LLM judge.
+ *
+ * @example
+ * questionKinds.includes('open') // true: the answer carries a rationale and citations
+ */
+export const questionKinds: readonly QuestionKind[] = questionKindSchema.options
 
 /**
  * Every status a rule's result can have. `PASS`, `FAIL`, `NOT_APPLICABLE` and `ERROR` are final;
