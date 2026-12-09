@@ -2,23 +2,20 @@
 
 This file contains current continuation instructions only. Agreements are in [spec.md](spec.md),
 task status in [roadmap.md](roadmap.md), and evidence entries in
-[workflow-progress.md](../docs/workflow-progress.md). Superseded instructions and implementation
-history remain in Git.
+[workflow-progress.md](../docs/workflow-progress.md).
 
 ## Continue here
 
 Use the active work branch defined in [branch-strategy.md](../docs/branch-strategy.md).
-The direction is [spec.md, section 18](spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07):
-a durable rule core with industry domains. Milestone M1 (roadmap T9.1) is accepted and archived as
-`milestone/01-domain-contract`. M2 (T9.2), the logistics domain, is accepted and
-archived as `milestone/02-logistics-domain`. Next is M3 (T9.3), LLM judgement.
+The direction is [spec.md, section 18](spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07).
+M1 (T9.1) and M2 (T9.2) are accepted and archived (`milestone/01-domain-contract`,
+`milestone/02-logistics-domain`). Next is M3 (T9.3), LLM judgement.
 
 ## Series goal
 
 Deliver roadmap phase P9, M2 to M5, one work package after another, stopping only at the points
 below. Each milestone's acceptance is its roadmap row; [spec 18](spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07)
-owns the direction. Choose code, rule data or LLM by stability, determinism and testability,
-never to reduce code.
+owns the direction.
 
 Working method:
 
@@ -55,8 +52,8 @@ packages, each accepted only after the orchestrator's own checks:
 M2 evidence is in [workflow-progress.md](../docs/workflow-progress.md); decisions in
 [spec 18.5 and 18.6](spec.md#186-what-the-rule-core-owns-owner-decision-2026-12-07).
 
-Owner actions: add `.claude/settings.json` deny rules for `domains/*/materials/**` and for the file
-itself (the old `eval/materials` rules are removed in the working tree but not yet replaced).
+Owner action: review the `.claude/settings.json` deny rules in the working tree
+([R-0003](registry.md#r-0003-protected-materials-for-agents)), including whether `rules.json` stays denied.
 
 Open items:
 
@@ -73,22 +70,21 @@ Open items:
 
 ## Execution constraints
 
-- Follow the verification self-check in [AGENTS.md](../AGENTS.md).
 - Live-model authorization is in [spec.md, section 17](spec.md#17-bounded-live-jev-authorization-2026-10-24).
   Read the authoritative `jev-allowance.jsonl` before any live request. NVIDIA requires separate
   authorization. Do not restore an old journal to refund requests.
-- Materials, their lock and `prd.md` retain owner-consent restrictions. Installed delivery
-  skills are use-only. See [engineering.md](../docs/engineering.md) and AGENTS.md.
-- Before every push run `pnpm check`, `pnpm replay` and `pnpm faults`. Inspect the running demo
-  for changes affecting its behavior or appearance.
+- Materials, their lock and `prd.md` retain owner-consent restrictions; installed delivery skills
+  are use-only ([AGENTS.md](../AGENTS.md)). Verification self-check: AGENTS.md.
+- The pre-push gate ([engineering.md](../docs/engineering.md#when-checks-run)) must pass. Inspect the
+  running demo for changes affecting its behavior or appearance.
 - Small steps use commits. Milestone archives require acceptance and synchronized evidence,
   handoff and presenter script; do not create per-step backup branches.
 
 ## Recovery cautions
 
-Use [branch-strategy.md](../docs/branch-strategy.md) for reference identities and retired-branch
-tag mappings. Baseline restoration is documented in [baseline.md](../docs/baseline.md); demo
-restoration in [demo-checkpoint.md](../docs/demo-checkpoint.md). Do not resume baseline cleanup.
+Reference identities and retired-branch mappings: [branch-strategy.md](../docs/branch-strategy.md).
+Restoration: [baseline.md](../docs/baseline.md), [demo-checkpoint.md](../docs/demo-checkpoint.md).
+Do not resume baseline cleanup.
 
 ## UI constraint
 

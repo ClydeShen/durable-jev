@@ -10,12 +10,13 @@ owning tool; UI and module-design conventions also require review.
 | Editor | Biome (format and lint as you type), `.editorconfig` | instant |
 | Commit ([lefthook.yml](../lefthook.yml), installed by `pnpm install`) | Biome on the staged files; gitleaks on the staged changes (skipped with a notice when gitleaks is not installed); commitlint on the message | about 1 s |
 | Local `pnpm check` | Ordered checks listed below | a few minutes |
+| Push ([lefthook.yml](../lefthook.yml)) | `pnpm check`, then `pnpm replay` and `pnpm faults`, all with `MODEL_MODE=scripted`; a failure stops the push. Bypassing it (`git push --no-verify`, `LEFTHOOK=0`) needs the owner's approval | a few minutes |
 | CI ([.github/workflows/check.yml](../.github/workflows/check.yml)) | Project checks plus replay, faults, experiment commands, dependency audit and secret scanning; Linux and Windows jobs follow the workflow | a few minutes |
 
 `pnpm check` runs, in order:
 
 ```
-lint → workspace-lint → typecheck → boundaries → architecture graph → protected files → docs → vocabulary → knip → duplication → test
+lint → lint severity → workspace-lint → typecheck → API snapshot → boundaries → architecture graph → protected files → docs → lessons and registry → domain check → vocabulary → comments → knip → duplication → test
 ```
 
 ## One owner per concern
@@ -51,7 +52,7 @@ make a check pass. Three layers, each catching what the previous one cannot:
 
 | Layer | What it does | Covers |
 |---|---|---|
-| Agent | `.claude/settings.json` denies Claude Code edits to these files, the lock and the protection config itself | everything except `rules.json`, whose Jev questions are tuned with the owner's approval |
+| Agent | `.claude/settings.json` denies Claude Code edits to these files, the lock and the protection config itself | the PRD and every file under `domains/*/materials/`, `rules.json` included; the owner edits Jev questions in it or grants a session permission |
 | Check | `pnpm check` (and so CI) fails when a protected file no longer matches its hash in `eval/materials.lock.json`; an approved change is recorded with `pnpm materials:lock`, run by a person | all protected files, including `rules.json` and changes made through the shell |
 | Merge | `CODEOWNERS` assigns these paths to the owner | effective once branch protection on `main` requires review from code owners |
 
@@ -61,11 +62,13 @@ make a check pass. Three layers, each catching what the previous one cannot:
 |---|---|---|
 | File names are kebab-case; React components may be PascalCase | One predictable way to find a file | Biome `style/useFilenamingConvention` ([biome.json](../biome.json)) |
 | A package's public API is its `index.ts`, listing named exports; no `export *`, no other re-export files | The entry shows exactly what a package offers; internals can change freely | Biome `performance/noReExportAll`, `performance/noBarrelFile` (allowed only for `packages/*/src/index.ts`) |
-| Nothing is exported, depended on or kept that nobody uses | Dead code costs reading time and hides the live paths | knip with `includeEntryExports` ([knip.json](../knip.json)) |
+| Nothing is exported, depended on or kept that nobody uses | Dead code costs reading time and hides the live paths | knip with `includeEntryExports` ([knip.json](../knip.json)); the domain contract's entry exports are its public API, and `apps/agent` keeps `@durable-jev/domain-logistics`, which it imports by name at run time |
 | Deep modules: small interface, real work behind it; no pass-through layers | A layer that only forwards adds a name to learn and nothing to gain (Ousterhout) | Review; the size limits below keep modules from sprawling instead |
-| Functions stay readable: cognitive complexity at most 15, at most 80 lines (tests exempt), no nested ternaries, no reassigned parameters | Split by meaning, into named steps, before a function becomes hard to follow | Biome `complexity/noExcessiveCognitiveComplexity`, `complexity/noExcessiveLinesPerFunction`, `style/noNestedTernary`, `style/noParameterAssign` |
+| Complexity follows module depth: cognitive complexity at most 15 in deep modules (the rule-core packages `rule-engine`, `agent-core`, `domain-contract`, `model-providers`, `agent-harness`, `agent-transport`, `human-tasks`, `store`) and at most 10 elsewhere; at most 100 lines per function (tests exempt) and 500 per file (blank lines not counted, generated API snapshots exempt); no nested ternaries, no reassigned parameters. Code within the limits is not split for its own sake | A deep module hides real work behind a small interface and may hold denser logic; shallow code stays simple | Biome `complexity/noExcessiveCognitiveComplexity`, `complexity/noExcessiveLinesPerFunction`, `style/noExcessiveLinesPerFile`, `style/noNestedTernary`, `style/noParameterAssign`; files over a limit before 2026-12-10 keep the earlier ceiling through the per-file overrides at the end of [biome.json](../biome.json), which may only shrink |
+| Structure explains itself (Interpretable Context Methodology): one folder has one job, and folder, file and variable names say what they hold, so an agent finds the right context from the path without reading the file | Names and paths are read before any code; they replace explanatory comments | Review; kebab-case file names, naming conventions and dependency boundaries are checked by the rows above and below |
 | Promises are awaited or explicitly fire-and-forget (`void`) | A forgotten promise loses its error | Biome `nursery/noFloatingPromises`, `nursery/noMisusedPromises` |
-| Lint warnings fail the build | A tolerated warning becomes noise nobody reads | `biome check --error-on-warnings` |
+| Every lint rule is off or error; no warning or info diagnostic is tolerated | A tolerated diagnostic becomes noise nobody reads | `biome check --error-on-warnings`, and [scripts/check-lint-severity.mjs](../scripts/check-lint-severity.mjs) for rule levels and diagnostics below error, which that flag lets through |
+| Code carries no comments; text goes into names, types, tests or an owned document. Allowed: JSDoc in `packages/domain-contract/src` (the public domain contract), and tool directives (`biome-ignore`, `@ts-expect-error`, `/// <reference>`, `@vitest-environment`) | Comments go stale and fill agents' context | [scripts/check-comments.mjs](../scripts/check-comments.mjs) over TS/JS/CSS; existing comments are listed in [lint/comment-baseline.json](../lint/comment-baseline.json), which may only shrink |
 | Dependencies point inward: packages never import apps, tools, the eval runner or spikes; apps never import each other | Composition happens at the edges; the core stays reusable | dependency-cruiser `packages-stay-inward`, `apps-are-independent` ([.dependency-cruiser.cjs](../.dependency-cruiser.cjs)) |
 | The pure core (`contracts`, `rule-engine`) does no IO | Rules evaluate the same everywhere and are trivially testable | dependency-cruiser `pure-core-does-no-io` |
 | The investigation harness knows no business | It can host another agent's helper unchanged | dependency-cruiser `harness-knows-no-business` |
@@ -79,7 +82,7 @@ make a check pass. Three layers, each catching what the previous one cannot:
 | No secret is committed | Keys in history cannot be taken back | gitleaks at commit time and over the whole history in CI |
 | Package boundaries are real: a package can only use what it declares | Undeclared imports would break builds elsewhere | TypeScript project references and pnpm's strict `node_modules` |
 | Strict types everywhere, tests and the console included | Types are the first reviewer | `pnpm typecheck`: `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch` ([tsconfig.base.json](../tsconfig.base.json)) |
-| No detected production clones across TS/TSX, CSS and maintenance JavaScript | Duplicates drift apart; shared logic gets one owner | jscpd, `threshold: 0`, minimum 50 tokens; tests and generated/dependency files excluded ([.jscpd.json](../.jscpd.json)) |
+| No detected production clones across TS/TSX, CSS and maintenance JavaScript | Duplicates drift apart; shared logic gets one owner | jscpd, `threshold: 0`, minimum 50 tokens; scans packages, domains, apps, tools, the eval runner and scripts; tests and generated/dependency files excluded ([.jscpd.json](../.jscpd.json)) |
 | Workspace manifests are consistent: one version per dependency, sorted dependencies, no empty sections | Version drift between packages causes subtle bugs | sherif |
 | Formatting: 2 spaces, single quotes, no semicolons, 100 columns, LF | No formatting debates or diffs | Biome formatter, [.editorconfig](../.editorconfig), [.gitattributes](../.gitattributes) (LF on checkout on every OS) |
 | Works on Windows: file paths from `import.meta.url` go through `fileURLToPath`, and package scripts use no Unix-only shell syntax | `.pathname` gives `/D:/...` on Windows; `VAR=x cmd` does not run in cmd | Biome plugin [lint/no-url-pathname.grit](../lint/no-url-pathname.grit); `shellEmulator: true` in [pnpm-workspace.yaml](../pnpm-workspace.yaml); the Windows CI job |

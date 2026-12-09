@@ -23,6 +23,14 @@ Each Markdown document has one registered responsibility and an event that justi
 | [Design](design.md) | design | Current internal contracts, architecture and semantics | Implemented contracts change |
 | [Roadmap](roadmap.md) | plan | Task IDs, dependencies and acceptance status | Task acceptance changes |
 | [Handoff](implementation-notes.md) | status | Next continuation action and unresolved handoff constraints | Continuation or blocker changes |
+| [Harness router](AGENTS.md) | entry | Which harness file to read in which situation | A harness file or its situation changes |
+| [Parts in use](parts.md) | status | The agent-governance parts this project relies on and where they live | A part is added, moved or removed |
+| [Approval](approval.md) | standard | Approval level of each change to rules, checks, hooks, permissions and lessons | The owner changes an approval level |
+| [Registry](registry.md) | agreement | One entry per rule, check and policy: reason, origin, removal effect, proof | A rule, check or policy is added, changed or removed |
+| [Lessons](lessons.md) | status | Recorded problems in agent work and their prevention state | A lesson is recorded or changes state |
+| [Lesson loop](lesson-loop.md) | standard | Lesson states and who moves them | The owner changes the loop |
+| [Maintain](maintain.md) | guide | Maintenance steps, decision order and check proof | The maintenance method changes |
+| [Capture rule](rules/capture.md) | standard | How to record a signal or lesson in daily work | The signals or lesson format change |
 | [Domain guide](../packages/domain-contract/guide.md) | guide | How to write and validate a domain, for agents and people | An extension point, evaluation kind or domain:check behaviour changes |
 | [Domains AGENTS](../domains/AGENTS.md) | entry | Pointer for an agent working on a domain | The reading order or validation command changes |
 | [Engineering](../docs/engineering.md) | guide | Code/UI conventions and enforcement | A convention or gate changes |

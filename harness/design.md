@@ -39,7 +39,7 @@ packages/
   domain-contract/        The only rule-core package a domain imports: defineDomain, defineTool, defineInvestigation, validateDomain, the guide and the API snapshot
   rule-engine/            Pure functions: validation, combinators, evaluation, invalidation, the extension rule index
   store/                  SQLite connection, migrations, idempotent operations, outbox (the coordinator collects events into the observation store)
-  model-providers/        The Judge interface: jev, structured-output, scripted
+  model-providers/        The Judge interface and its capabilities: jev, structured-output, llm, scripted
   agent-core/             Agent runtime, folders by role (subpath exports). `ports/` (`@durable-jev/agent-core/ports`): what a host implements, `CaseRepository`, `DurableExecution`, `Judge`, `AgentClient`. `adapters/` (`…/adapters`): `CaseStore` and `sqliteDurableExecution`, plus internal read-only database and recording judge. `services/` (root entry): rule pack, case runtime, human gates, completion, case status, revision, `CaseOrchestrator`, `LocalAgentClient`, case catalog, domain loading, agent summary. `investigation/` (root entry): the investigation desk, result tool and tool runtime. `assembly/` (root entry): `assembleAgent`, `createLocalAgents`. Imports point down only: ports, then adapters, then services, then investigation, then assembly (dependency-cruiser enforces it)
   agent-transport/        Two transports for AgentClient: native/ (HTTP client and agent routes), a2a/ (Agent Card, business task ↔ A2A Task)
   human-tasks/            Human task state machine and approval chains
@@ -83,14 +83,12 @@ evaluator and tool contexts (`@durable-jev/domain-contract`).
 ## 3. Engineering conventions
 
 Automated gates and review conventions are distinguished in
-[docs/engineering.md](../docs/engineering.md). Business-level additions:
+[docs/engineering.md](../docs/engineering.md). Business-level additions (language and test scope: [spec.md section 1](spec.md#1-delivery)):
 
 - Names say what they mean in the business (`evaluateRuleGraph`, `invalidateDependentsOf`), no
-  abbreviations; comments say only why and what constrains.
-- Light tests: a few Vitest cases on the key semantics of each package, no coverage target.
+  abbreviations; no comments in code ([engineering.md](../docs/engineering.md)).
 - Every time is UTC, money in integer cents, weight in grams, temperature in integer tenths of a
   degree Celsius.
-- Everything in the code base is English; only `docs/demo-guide.md` is Chinese.
 
 ## 4. One-command experience
 
@@ -290,8 +288,8 @@ the policy parameters. On failure the service refuses to start a release.
   business transition. Agent-wide Pi scheduling was demonstrated separately in the T0.8 spike;
   it is not integrated into the current business runtime.
 - Structured leaves use FEEL expressions, the mixing lookup table or registered domain code;
-  unstructured leaves use a judge. Each definition has one evaluation kind. A comparison
-  can substitute an judge or provider experimentally, not execute two kinds from one definition.
+  unstructured leaves use a judge. Each definition has one evaluation kind. A definition
+  never executes two kinds.
 - The coordinator owns the order revisions and the order-level aggregation (R08, R37–R40), and gets
   the agents' results over A2A or the native interface; dependency scheduling is a deterministic
   state machine.
@@ -301,9 +299,9 @@ the policy parameters. On failure the service refuses to start a release.
   status or fingerprint changes, with a fixed limit of 12 (not an unbounded-depth guarantee).
   A human decision is routed by the rule in its task id to the owning agent, which
   then triggers propagation. The orchestrator depends only on the `AgentClient` interface: an
-  in-process implementation for the replay runner, an HTTP one at run time, and an A2A one from P5.
+  in-process implementation for the replay runner, an HTTP one at run time, and an A2A one.
 - Business services expose a native HTTP task interface; `agent-transport`'s a2a/ wraps an A2A
-  server around it (the B4 comparison).
+  server around it.
 - Human tasks are owned by their agent (reusing the state machine in `packages`); the web gathers
   the agents' task queues. Role identity is
   simulated by the `x-demo-role` header, and the server checks permissions.
@@ -322,8 +320,7 @@ the policy parameters. On failure the service refuses to start a release.
 `begin`, `run` and `close`. `run` receives a conversation id, stable request id, task and business
 data; retrying the same request resumes its Pi checkpoint. Options supply instructions, typed
 domain tools, a scope resolver, a scripted/live model and a budget. `storage: 'memory'` uses Pi's
-MemoryStorage; a file path uses Pi SQLite storage. There are no separate AgentRuntime,
-AgentSession, ToolRegistry or RunBudgetGuard implementations.
+MemoryStorage; a file path uses Pi SQLite storage.
 
 `InvestigationTool<Scope>` supplies name, description, parameter schema and execute function.
 Tools are registered as replay-safe. The rule core builds them from a domain's `defineTool`
@@ -385,15 +382,18 @@ whole-business-flow Pi ownership or model reasoning.
 
 ```ts
 interface Judge {
-  readonly provider: 'jev' | 'structured-output' | 'scripted'
+  readonly provider: 'jev' | 'structured-output' | 'scripted' | 'llm'
+  readonly capabilities: JudgeCapabilities
   ask(question: JudgeQuestion, state: JudgeState): Promise<JudgeAnswer>
 }
 ```
 
+Question kinds are `choice`, `noul` and `open`; each judge declares which it answers, and rule
+semantics for the `llm` judge and `open` questions are in [spec.md 18.7](spec.md#187-llm-judgement-owner-decision-2026-12-08).
 Implementations: `JevJudge` (official SDK, `jev-1.14.0`), `StructuredOutputJudge` (pi-ai NVIDIA
 `nemotron-3.5-lightning-30b-a3b`, forced to call the `submit_answer` tool and validated against the
 schema), `ScriptedJudge` (replays by questionId + input hash, falling back to the question's
-default entry). Jev rate-limit backoff is not configured; a failure blocks as ERROR rather than
+default entry), `LlmJudge` (open questions; live mode only). Jev rate-limit backoff is not configured; a failure blocks as ERROR rather than
 being approved. A
 `JudgeAnswer` keeps the provider's raw fields and the business mapping.
 The shared judgement evaluator validates the judgement kind, declared choice labels and finite
