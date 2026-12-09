@@ -60,5 +60,9 @@ agents (Codex and Claude), not project source code or runtime agents.
 - Upstream skill test failures are not project delivery gates. Do not modify skills
   to make their upstream tests pass in this repository.
 
+`carryon` is the exception: a project-owned skill in `.agents/skills/carryon`, copied to
+`.claude/skills/carryon`, tracked here and not in the installation lock. Edit it with the project
+and keep both copies identical (`scripts/check-skill-mirrors.mjs`, in `pnpm check`).
+
 Follow `docs/engineering.md` for project source conventions. Skill guidance does not
 override the user's instructions or authorize changes to installed skills.

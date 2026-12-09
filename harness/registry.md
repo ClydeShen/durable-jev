@@ -208,4 +208,17 @@ Rule text lives in [docs/engineering.md](../docs/engineering.md); each entry rec
 - Review by: 2027-06-10
 - Exceptions: none
 
+## R-0016: Project skill mirrors
+
+- Enforced by: `node scripts/check-skill-mirrors.mjs, in pnpm check`
+- Level: script
+- Reason: Claude Code reads .claude/skills and other agents read .agents/skills; symlinks are off in this checkout, so the project-owned carryon skill has two copies
+- Origin: decision 2026-12-10
+- Derived from: none
+- Removal effect: one agent follows a stale copy of the skill
+- Proof: 2026-12-10 red-green, a line appended to .claude/skills/carryon/SKILL.md fails, then passes after copying again
+- Effective: 2026-12-10
+- Review by: 2027-06-10
+- Exceptions: none
+
 ## Removed

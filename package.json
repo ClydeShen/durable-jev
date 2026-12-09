@@ -40,7 +40,7 @@
     "faults": "node eval/runner/dist/faults-main.js",
     "docs:check": "node scripts/check-docs.mjs",
     "manifest": "node scripts/manifest.mjs",
-    "check": "pnpm lint && node scripts/check-lint-severity.mjs && node --test scripts/check-lint-severity.test.mjs && pnpm workspace-lint && pnpm typecheck && node scripts/domain-contract-api.mjs --check && pnpm boundaries && node scripts/architecture-graph.mjs --check && node scripts/materials-lock.mjs --check && pnpm docs:check && node harness/scripts/loop-check.mjs && node tools/domain-check/dist/main.js --all && node scripts/check-vocabulary.mjs && node --test scripts/check-vocabulary.test.mjs && node scripts/check-comments.mjs && node --test scripts/check-comments.test.mjs && pnpm knip && pnpm duplication && pnpm test",
+    "check": "pnpm lint && node scripts/check-lint-severity.mjs && node --test scripts/check-lint-severity.test.mjs && pnpm workspace-lint && pnpm typecheck && node scripts/domain-contract-api.mjs --check && pnpm boundaries && node scripts/architecture-graph.mjs --check && node scripts/materials-lock.mjs --check && pnpm docs:check && node harness/scripts/loop-check.mjs && node scripts/check-skill-mirrors.mjs && node tools/domain-check/dist/main.js --all && node scripts/check-vocabulary.mjs && node --test scripts/check-vocabulary.test.mjs && node scripts/check-comments.mjs && node --test scripts/check-comments.test.mjs && pnpm knip && pnpm duplication && pnpm test",
     "domain:check": "node tools/domain-check/dist/main.js",
     "author": "node tools/rule-authoring/dist/main.js",
     "materials:lock": "node scripts/materials-lock.mjs"
