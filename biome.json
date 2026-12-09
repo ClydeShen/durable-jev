@@ -66,6 +66,13 @@
               }
             ]
           }
+        },
+        "noExcessiveLinesPerFile": {
+          "level": "error",
+          "options": {
+            "maxLines": 500,
+            "skipBlankLines": true
+          }
         }
       },
       "performance": {
@@ -76,13 +83,13 @@
         "noExcessiveCognitiveComplexity": {
           "level": "error",
           "options": {
-            "maxAllowedComplexity": 15
+            "maxAllowedComplexity": 10
           }
         },
         "noExcessiveLinesPerFunction": {
           "level": "error",
           "options": {
-            "maxLines": 80,
+            "maxLines": 100,
             "skipBlankLines": true
           }
         }
@@ -134,6 +141,86 @@
         "rules": {
           "complexity": {
             "noExcessiveLinesPerFunction": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.api.d.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noExcessiveLinesPerFile": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/rule-engine/src/**",
+        "packages/agent-core/src/**",
+        "packages/domain-contract/src/**",
+        "packages/model-providers/src/**",
+        "packages/agent-harness/src/**",
+        "packages/agent-transport/src/**",
+        "packages/human-tasks/src/**",
+        "packages/store/src/**"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveCognitiveComplexity": {
+              "level": "error",
+              "options": {
+                "maxAllowedComplexity": 15
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "apps/coordinator/src/routes.ts",
+        "apps/web/src/components/AgentCard.tsx",
+        "apps/web/src/components/RuleGraph.tsx",
+        "apps/web/src/entry-form.ts",
+        "apps/web/src/playback.ts",
+        "apps/web/src/saved-layout.ts",
+        "eval/runner/src/investigation-main.ts",
+        "eval/runner/src/jev-probe.ts",
+        "eval/runner/src/logistics/rule-constraints.test.ts",
+        "eval/runner/src/policy-change.ts",
+        "eval/runner/src/policy-workflow-runner.ts",
+        "packages/contracts/src/human-task.ts",
+        "scripts/verify-open-question-pilot.mjs",
+        "tools/domain-check/src/check-domain.ts",
+        "tools/launcher/src/control-server.ts"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveCognitiveComplexity": {
+              "level": "error",
+              "options": {
+                "maxAllowedComplexity": 15
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "apps/web/src/styles.css",
+        "packages/agent-api/src/wire.ts",
+        "packages/domain-contract/src/validate-domain.test.ts",
+        "packages/rule-engine/src/validate-rule-set.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noExcessiveLinesPerFile": "off"
           }
         }
       }

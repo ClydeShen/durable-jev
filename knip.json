@@ -3,22 +3,16 @@
   "includeEntryExports": true,
   "ignore": [".agents/skills/**", ".claude/skills/**"],
   "ignoreBinaries": ["gitleaks"],
-  "ignoreIssues": {
-    "packages/contracts/src/index.ts": ["types"],
-    "packages/contracts/src/shipment.ts": ["types"]
-  },
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.mjs"]
+      "entry": ["scripts/*.mjs", "harness/scripts/*.mjs"]
     },
     "packages/*": {
       "project": ["src/**/*.ts"]
     },
     "packages/domain-contract": {
       "project": ["src/**/*.ts"],
-      "ignoreIssues": {
-        "src/**": ["types"]
-      }
+      "includeEntryExports": false
     },
     "apps/agent": {
       "entry": ["src/main.ts"],
