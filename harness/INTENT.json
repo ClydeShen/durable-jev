@@ -63,6 +63,13 @@
       "date": "2026-12-10",
       "kind": "general-agreement",
       "summary": "The owner chose the rule-core packages as deep modules, at most 100 lines per function and 500 per file, and the self-explaining-structure convention enforced by review."
+    },
+    {
+      "id": "source-live-testing-later",
+      "date": "2026-12-10",
+      "kind": "user",
+      "translatedFrom": "zh",
+      "quote": "Once the project code is basically in shape, real model tests will run; optimize then according to the results."
     }
   ],
   "actors": [
@@ -251,7 +258,8 @@
         "problem-llm-authority"
       ],
       "assumptions": [
-        "assumption-exact-rules-beat-models"
+        "assumption-exact-rules-beat-models",
+        "assumption-llm-confidence-meaningful"
       ],
       "status": "endorsed",
       "basis": [
@@ -309,6 +317,18 @@
       "status": "endorsed",
       "basis": [
         "source-probe"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "assumption-llm-confidence-meaningful",
+      "meaning": "An LLM judge's answers to open questions, and the confidence it reports, are good enough that a confidence threshold separates answers to trust from answers a person must review.",
+      "state": "untested",
+      "evidence": "Only scripted judges so far; real-model tests come after the code is basically in shape, and the threshold and prompts are tuned from their results.",
+      "status": "endorsed",
+      "basis": [
+        "source-live-testing-later",
+        "source-llm-judgement"
       ],
       "reviewed": "2026-12-10"
     }
