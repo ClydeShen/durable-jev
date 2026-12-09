@@ -170,7 +170,7 @@ show that limitation instead of hiding it. This does not require a new applicati
 
 The frozen baseline already supplies domain-owned vocabulary, facts and validation through shared
 case/runtime/transport contracts. Use [baseline.md](../baseline.md) for its accepted structure and
-[design.md](../../.harness/design.md) for current interfaces. The insurance experiment must measure
+[design.md](../../harness/design.md) for current interfaces. The insurance experiment must measure
 remaining domain adapters, application wiring, legacy DTO assumptions and any further shared-code
 changes. Pi checkpoints investigation; business transactions retain side-effect ownership.
 
@@ -279,8 +279,8 @@ not evidence of an LLM advantage. T7.2's reviewed live comparison and independen
 
 ## Live request procedure
 
-[Spec section 17](../../.harness/spec.md#17-bounded-live-jev-authorization-2026-10-24) owns live Jev
-authorization and per-step/total ceilings. `.harness/jev-allowance.jsonl` owns consumed reservations.
+[Spec section 17](../../harness/spec.md#17-bounded-live-jev-authorization-2026-10-24) owns live Jev
+authorization and per-step/total ceilings. `harness/jev-allowance.jsonl` owns consumed reservations.
 [jev-probe.md](jev-probe.md) documents the guarded entrypoint and frozen probe evidence.
 
 Before HTTP, reserve and fsync the request under an exclusive lock. Failed/timed-out attempts and

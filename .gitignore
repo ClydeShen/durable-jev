@@ -3,4 +3,4 @@ dist/
 var/
 *.tsbuildinfo
 .env
-.harness/manifest.jsonl
+harness/manifest.jsonl

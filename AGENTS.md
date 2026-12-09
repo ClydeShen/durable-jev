@@ -1,8 +1,8 @@
 # Project handoff
 
-Read [.harness/README.md](.harness/README.md) for document ownership, then the current
-[handoff](.harness/implementation-notes.md), [scope](.harness/spec.md), relevant
-[design](.harness/design.md) and [roadmap task](.harness/roadmap.md).
+Read [harness/README.md](harness/README.md) for document ownership, then the current
+[handoff](harness/implementation-notes.md), [scope](harness/spec.md), relevant
+[design](harness/design.md) and [roadmap task](harness/roadmap.md).
 
 [docs/branch-strategy.md](docs/branch-strategy.md) owns working/archive branch policy and
 recovery-reference mappings. Follow it rather than older branch instructions in Git history.
@@ -11,7 +11,7 @@ Frozen restoration instructions belong to [docs/baseline.md](docs/baseline.md) a
 [docs/demo-checkpoint.md](docs/demo-checkpoint.md).
 
 Update documentation in its owning file; use links instead of repeating specifications or results.
-Register new documents and follow lifecycle/writing rules in `.harness/README.md`.
+Register new documents and follow lifecycle/writing rules in `harness/README.md`.
 Run `pnpm docs:check` after document moves or link changes; it also runs in `pnpm check`.
 Keep current instructions free of discussion transcripts, reasoning chronology and superseded plans.
 Every accepted milestone archive includes synchronized evidence and an executable
@@ -34,7 +34,7 @@ When planning and writing code, ask: "How do we make this change fully verifiabl
 # Progress manifest
 
 On multi-agent or long tasks, each delivery agent appends one line to the git-ignored
-`.harness/manifest.jsonl` when it starts, finishes, gets blocked or fails a task:
+`harness/manifest.jsonl` when it starts, finishes, gets blocked or fails a task:
 `pnpm manifest add <by> <task> <status> "<note>" [ref]`, or append the same JSON line with `echo`
 (`{"at","by","task","status","note","ref"}`). Status is `started`, `progress`, `done`, `blocked`
 or `failed`; the note is at most 200 characters, with no reasoning. Never rewrite earlier lines.

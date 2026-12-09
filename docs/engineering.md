@@ -34,7 +34,7 @@ lint → workspace-lint → typecheck → boundaries → architecture graph → 
 | Secrets | gitleaks | — |
 | Tool versions | [mise.toml](../mise.toml) for Node and gitleaks, used locally and in CI; `packageManager` in `package.json` for pnpm | `actions/setup-node` versions, `.nvmrc` |
 | Protected files | [eval/materials.lock.json](../eval/materials.lock.json), [.claude/settings.json](../.claude/settings.json), [CODEOWNERS](../.github/CODEOWNERS) (see below) | — |
-| Document inventory and local inline links/headings | `pnpm docs:check`; ownership and lifecycle in [.harness/README.md](../.harness/README.md) | Semantic accuracy and external URLs require review |
+| Document inventory and local inline links/headings | `pnpm docs:check`; ownership and lifecycle in [harness/README.md](../harness/README.md) | Semantic accuracy and external URLs require review |
 | Retired terms | `node scripts/check-vocabulary.mjs` (config in `lint/vocabulary.json`; terms owned by [GLOSSARY.md](../GLOSSARY.md)) | Terms the check cannot match mechanically are listed under `reviewOnly` and need review |
 | Vulnerable dependencies | `pnpm audit` (`pnpm security`) | — |
 
@@ -45,7 +45,7 @@ secret scan is skipped with a notice and CI still runs it.
 
 ## Protected files
 
-The PRD (`.harness/prd.md`) and everything under `domains/*/materials/` (policy, rules, test cases,
+The PRD (`harness/prd.md`) and everything under `domains/*/materials/` (policy, rules, test cases,
 screening samples, mock data) are source material, not code: an agent must not reshape them to
 make a check pass. Three layers, each catching what the previous one cannot:
 

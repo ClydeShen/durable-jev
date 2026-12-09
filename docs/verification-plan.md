@@ -1,7 +1,7 @@
 # Verification plan
 
 Owns the checks that accept the durable agent rule core and its domains (spec section 18; tasks
-T9.1–T9.5 in [roadmap.md](../.harness/roadmap.md)). It replaces the archived
+T9.1–T9.5 in [roadmap.md](../harness/roadmap.md)). It replaces the archived
 [evaluation plan](archive/evaluation-plan.md), whose experiment protocols are historical. Check
 results go to [workflow-progress.md](workflow-progress.md), not here.
 
@@ -30,7 +30,7 @@ files the agent read and the defects found; a rerun does not overwrite an earlie
 
 Development and every check above run in `scripted` mode. Real model calls, including real LLM
 judgements, need the owner's separate authorization under spec section 17, which is unchanged;
-consumed requests are read from `.harness/jev-allowance.jsonl`. Scripted results never establish
+consumed requests are read from `harness/jev-allowance.jsonl`. Scripted results never establish
 live model behavior.
 
 ## Evidence kinds

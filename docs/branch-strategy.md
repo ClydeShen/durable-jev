@@ -26,7 +26,7 @@ through tag `baseline-2026-10-24`; r2 is the single normal baseline entry point.
 | `milestone/04-insurance-domain` | Second domain on the domain contract | The AI-nativeness acceptance test passes; rule-core changes recorded as contract defects |
 | `milestone/05-cloud-mapping` | `docs/cloud-mapping.md` and `infra/terraform` | Every component mapped with sources; `terraform validate` passes |
 
-Tasks and dependencies are in [roadmap.md](../.harness/roadmap.md) (P9); checks are in
+Tasks and dependencies are in [roadmap.md](../harness/roadmap.md) (P9); checks are in
 [verification-plan.md](verification-plan.md). Current acceptance status is maintained in
 [workflow-progress.md](workflow-progress.md).
 Completion requires the agreed evidence, passing checks,
@@ -39,7 +39,7 @@ Small steps use commits and progress notes, not new branches or tags. All milest
 working branch; the numbered names classify accepted snapshots, not parallel workstreams.
 Scope and priorities are defined in spec sections 9 and 18. Live authorization is in
 spec section 17; consumed Jev reservations are in
-`.harness/jev-allowance.jsonl`. Restoring code never refunds requests.
+`harness/jev-allowance.jsonl`. Restoring code never refunds requests.
 
 ## Consolidated historical snapshots
 

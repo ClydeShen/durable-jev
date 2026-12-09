@@ -6,7 +6,7 @@
       "!**/dist",
       "!**/var",
       "!**/node_modules",
-      "!.harness",
+      "!harness",
       "!pnpm-lock.yaml",
       "!!.agents",
       "!!.claude"

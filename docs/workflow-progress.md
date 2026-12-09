@@ -2,12 +2,12 @@
 
 All work here is measured after the frozen [baseline](baseline.md). Branch and archive identities
 are maintained in [branch-strategy.md](branch-strategy.md); task-level acceptance is in
-[the roadmap](../.harness/roadmap.md). This file owns current milestone status and the effort ledger history.
+[the roadmap](../harness/roadmap.md). This file owns current milestone status and the effort ledger history.
 
 ## Milestone status
 
 Milestone scope and acceptance are owned by [branch-strategy.md](branch-strategy.md); direction by
-[spec.md, section 18](../.harness/spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07).
+[spec.md, section 18](../harness/spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07).
 
 | Milestone | Status | Remaining acceptance work |
 |---|---|---|

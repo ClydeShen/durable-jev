@@ -14,7 +14,7 @@ pnpm start       # start every service; the browser opens http://localhost:4100
 
 Use [branch-strategy.md](docs/branch-strategy.md) for working/recovery branches and
 [workflow-progress.md](docs/workflow-progress.md) for current milestone status.
-Document ownership and update rules are in [.harness/README.md](.harness/README.md).
+Document ownership and update rules are in [harness/README.md](harness/README.md).
 
 | To | Read |
 |---|---|
@@ -30,7 +30,7 @@ Document ownership and update rules are in [.harness/README.md](.harness/README.
 | Inspect approval/evidence migration and isolated authoring rehearsal | [gate-change-experiment.md](docs/archive/gate-change-experiment.md) |
 | Inspect three bounded real Jev judgments and remaining request allowance | [jev-probe.md](docs/archive/jev-probe.md) |
 | Review clean-context open-question trials and verify their archived evidence | [open-question-pilot.md](docs/archive/open-question-pilot.md) |
-| Take over the current direction and working-branch plan | [implementation-notes.md](.harness/implementation-notes.md) |
+| Take over the current direction and working-branch plan | [implementation-notes.md](harness/implementation-notes.md) |
 | Understand how the agents are organised and whether they carry a large rule estate | [agent-architecture.md](docs/agent-architecture.md) |
 | See the investigation's budgets, timeouts and human checkpoints | [runtime-controls.md](docs/runtime-controls.md) |
 | Inspect historical development-set tuning | [tuning-log.md](docs/archive/tuning-log.md) |

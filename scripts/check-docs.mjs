@@ -30,9 +30,9 @@ files.push(
   ...domainDocuments('GLOSSARY.md'),
   ...domainDocuments('README.md'),
   ...markdown(join(root, 'docs')),
-  ...markdown(join(root, '.harness')),
+  ...markdown(join(root, 'harness')),
 )
-const standard = join(root, '.harness/README.md')
+const standard = join(root, 'harness/README.md')
 const register = read(standard).split('## Document ownership')[1]?.split('## Lifecycle')[0] ?? ''
 const entries = [...register.matchAll(/^\| \[[^\]]+\]\(([^)]+\.md)\) \|/gm)]
 const registered = entries.map((entry) => resolve(dirname(standard), entry[1]))

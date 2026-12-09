@@ -25,7 +25,7 @@
     "core:framework": "ordinary English for third-party frameworks",
     "core:mod": "ordinary English and the modulo operator",
     "core:plugin": "third-party tool plugins (Biome, Vite) are legitimate; \"plugin API\" and \"domain pack\" stay checked",
-    "core:spec": "ordinary English and the name of .harness/spec.md",
+    "core:spec": "ordinary English and the name of harness/spec.md",
     "core:fixtures": "test fixtures are ordinary test vocabulary",
     "core:test data": "ordinary test vocabulary",
     "core:helper": "ordinary English for small utility code",
@@ -65,11 +65,11 @@
       "reason": "protected materials keep the old format by owner decision"
     },
     {
-      "pattern": ".harness/prd.md",
+      "pattern": "harness/prd.md",
       "reason": "protected product requirements"
     },
     {
-      "pattern": ".harness/*.jsonl",
+      "pattern": "harness/*.jsonl",
       "reason": "progress records and logs"
     },
     {
@@ -140,37 +140,37 @@
       "reason": "the Agent definition and ADR 0001 define an agent as a \"durable rule service\""
     },
     {
-      "file": ".harness/design.md",
+      "file": "harness/design.md",
       "term": "rule service",
       "reason": "the Agent definition and ADR 0001 define an agent as a \"durable rule service\""
     },
     {
-      "file": ".harness/README.md",
+      "file": "harness/README.md",
       "term": "rule service",
       "reason": "links ADR 0001 by its title"
     },
     {
-      "file": ".harness/spec.md",
+      "file": "harness/spec.md",
       "term": "decision table",
       "reason": "names the material format the owner keeps unedited (section 18.4)"
     },
     {
-      "file": ".harness/spec.md",
+      "file": "harness/spec.md",
       "term": "rule service",
       "reason": "the Agent definition and ADR 0001 define an agent as a \"durable rule service\""
     },
     {
-      "file": ".harness/spec.md",
+      "file": "harness/spec.md",
       "term": "investigation agent",
       "reason": "protected spec text from before the glossary; owner-only file"
     },
     {
-      "file": ".harness/spec.md",
+      "file": "harness/spec.md",
       "term": "domain agent",
       "reason": "protected spec section title from before the glossary; owner-only file"
     },
     {
-      "file": ".harness/roadmap.md",
+      "file": "harness/roadmap.md",
       "term": "decision table",
       "reason": "states the rename"
     },

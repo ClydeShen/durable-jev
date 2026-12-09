@@ -33,7 +33,7 @@ Three small files in the existing `eval/runner/src/` hold the request allowance,
 observations and prepare/live entrypoint. One test file covers the allowance. No package,
 dependency, shared runtime, protected material, UI or installed delivery-agent skill changed.
 
-`.harness/jev-allowance.jsonl` is the authoritative append-only reservation journal. Read consumed
+`harness/jev-allowance.jsonl` is the authoritative append-only reservation journal. Read consumed
 reservations there. Unused slots cannot transfer between steps. Reserve under an exclusive file lock
 and fsync before transport; failed, timed-out or uncertain requests retain their reservation.
 Missing, malformed, locked or exhausted journals fail closed. SDK retries and automatic HTTP

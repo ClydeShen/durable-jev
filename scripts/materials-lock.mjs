@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('..', import.meta.url))
 const lockFile = 'eval/materials.lock.json'
 const protectedPaths = [
-  '.harness/prd.md',
+  'harness/prd.md',
   ...readdirSync(`${root}domains`, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && existsSync(`${root}domains/${entry.name}/materials`))
     .map((entry) => `domains/${entry.name}/materials`)

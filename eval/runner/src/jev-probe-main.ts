@@ -15,7 +15,7 @@ import { budgetedJevFetch, readJevAllowance } from './jev-allowance.js'
 import { observeJevProbe, probeCases } from './jev-probe.js'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
-const ledger = join(root, '.harness/jev-allowance.jsonl')
+const ledger = join(root, 'harness/jev-allowance.jsonl')
 
 async function prepare() {
   if (process.env.MODEL_MODE === 'live') throw new Error('prepare is offline; use scripted mode')

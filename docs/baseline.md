@@ -51,7 +51,7 @@ an insurance migration result or cost benchmark.
 | `eval/` | Protected business materials and labels, plus executable replay/fault/experiment runners; generated reports go to ignored `var/reports/` |
 | `scripts/` | Repository maintenance and engineering checks, not business logic |
 | `docs/` | User-facing architecture, operation, demo and evidence descriptions |
-| `.harness/` | Shared delivery-agent decisions, roadmap and handoff; not the runtime harness (`packages/agent-harness`) |
+| `harness/` | Shared delivery-agent decisions, roadmap and handoff; not the runtime harness (`packages/agent-harness`) |
 | `.agents/skills/`, `.claude/skills/` | Read/use-only delivery tools, excluded from project source gates |
 
 Packages depend inward and import other packages only through their named public entries. Tests
@@ -159,4 +159,4 @@ Neither compatibility nor the record contract fixture establishes full industry 
 
 After freeze: logistics policy changes and reviewed authoring comparisons first, then bounded motor
 insurance claims; logistics vehicle insurance over A2A is the optional final bonus. See
-[evaluation-plan.md](archive/evaluation-plan.md) and `.harness/roadmap.md`.
+[evaluation-plan.md](archive/evaluation-plan.md) and `harness/roadmap.md`.

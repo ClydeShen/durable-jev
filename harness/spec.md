@@ -28,7 +28,7 @@ any conflict.
 
 ## 2. Folders
 
-- `.harness/`: a shared working aid autonomously maintained by delivery agents for decisions,
+- `harness/`: a shared working aid autonomously maintained by delivery agents for decisions,
   plans, limits, progress and handoffs. It is not the application runtime or permission to change
   owner agreements; protected files retain their existing restrictions.
 - `docs/`: documents for the user (getting started, demo guide, runtime controls, M0 findings, final

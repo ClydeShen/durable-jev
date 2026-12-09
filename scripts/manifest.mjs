@@ -1,11 +1,11 @@
-// Delivery-agent progress manifest: an append-only, git-ignored JSONL log in .harness/.
+// Delivery-agent progress manifest: an append-only, git-ignored JSONL log in harness/.
 //   node scripts/manifest.mjs add <by> <task> <status> <note> [ref]   append one record
 //   node scripts/manifest.mjs                                          latest status per task
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const file =
-  process.env.MANIFEST_PATH ?? fileURLToPath(new URL('../.harness/manifest.jsonl', import.meta.url))
+  process.env.MANIFEST_PATH ?? fileURLToPath(new URL('../harness/manifest.jsonl', import.meta.url))
 const statuses = ['started', 'progress', 'done', 'blocked', 'failed']
 const [command, ...args] = process.argv.slice(2)
 
