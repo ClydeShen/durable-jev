@@ -1,0 +1,519 @@
+{
+  "id": "durable-jev-intent",
+  "title": "Durable rule core with industry domains: intent",
+  "updated": "2026-12-10",
+  "sources": [
+    {
+      "id": "source-prd",
+      "date": "2026-10-20",
+      "kind": "general-agreement",
+      "summary": "The owner's protected PRD v0.3: a POC that validates nested rules, cross-domain dependencies, invalidation on change and durable recovery for policy-driven logistics decisions, testing hypotheses H1-H5; it may conclude that none of the components should be adopted. Non-goals: no production system, no real external systems or data, the model never replaces mandatory human sign-offs."
+    },
+    {
+      "id": "source-spec-research-scope",
+      "date": "2026-12-07",
+      "kind": "general-agreement",
+      "summary": "Owner-accepted spec sections 9-12: a capability-exploration POC, not a product delivery; failures, unknowns and negative results are valid findings; synthetic results establish no production readiness or savings; minimal SOLID, no duplicated rule core for a second industry; deterministic evaluation is never replaced by an LLM for exact calculations or authorization."
+    },
+    {
+      "id": "source-spec-direction",
+      "date": "2026-12-07",
+      "kind": "general-agreement",
+      "summary": "Owner-accepted spec section 18: follow the industry durable-agent direction with an industry-agnostic rule core and industry domains (logistics first, motor insurance second); an AI-native core a clean-context agent can learn from alone; each judgement rule names its judge; only people make decisions and the LLM never plans the main flow; code where code belongs, less code is not a goal; the console knows no domain; domains are self-contained and meet only over A2A; cloud services appear only in the mapping document and validated, never applied, Terraform."
+    },
+    {
+      "id": "source-llm-judgement",
+      "date": "2026-12-08",
+      "kind": "general-agreement",
+      "summary": "Owner decision, spec 18.7: open questions answered by the LLM judge return status, rationale, citations and confidence; an uncertain or low-confidence answer waits for a person; malformed output or a citation to evidence not given becomes ERROR."
+    },
+    {
+      "id": "source-adr-agent",
+      "date": "2026-12-07",
+      "kind": "general-agreement",
+      "summary": "ADR 0001: an agent is the deterministic, durable rule service of a domain; LLM loops and judgements support it but are never agents, so authority over approvals, plans and release stays with rules and people."
+    },
+    {
+      "id": "source-probe",
+      "date": "2026-10-21",
+      "kind": "general-agreement",
+      "summary": "Spec section 8 grounds: writing structured rules as Jev questions got 4 of 12 cases consistently wrong, all wrong releases (overload, over credit, temperature excursion, forbidden mixing)."
+    },
+    {
+      "id": "source-live-calls",
+      "date": "2026-10-24",
+      "kind": "general-agreement",
+      "summary": "Spec sections 1 and 17: development runs scripted models; real model requests only within the owner's bounded, persisted allowance; NVIDIA calls need separate approval."
+    },
+    {
+      "id": "source-no-comments",
+      "date": "2026-12-07",
+      "kind": "general-agreement",
+      "summary": "Owner rule: code carries no explanatory comments because they go stale and fill agents' context; text becomes names, types, tests or an owned document; JSDoc of the public domain contract may stay."
+    },
+    {
+      "id": "source-complexity",
+      "date": "2026-12-10",
+      "kind": "user",
+      "translatedFrom": "zh",
+      "quote": "Complexity need not be too strict: deep modules 15, shallow modules 10. Code below 10 need not be split; just keep the meaning clear, with folder, file and variable names that explain themselves. ICM coding."
+    },
+    {
+      "id": "source-complexity-details",
+      "date": "2026-12-10",
+      "kind": "general-agreement",
+      "summary": "The owner chose the rule-core packages as deep modules, at most 100 lines per function and 500 per file, and the self-explaining-structure convention enforced by review."
+    }
+  ],
+  "actors": [
+    {
+      "id": "actor-owner",
+      "meaning": "The project owner, who decides whether durable-agent components suit policy-driven business decisions.",
+      "status": "endorsed",
+      "basis": [
+        "source-prd",
+        "source-spec-research-scope"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "actor-technical-ceo",
+      "meaning": "A technical decision maker who reads the demo and source walkthrough to judge adoption.",
+      "status": "endorsed",
+      "basis": [
+        "source-spec-research-scope"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "actor-domain-author",
+      "meaning": "An agent or person with no prior context who writes a new industry domain on the rule core.",
+      "status": "endorsed",
+      "basis": [
+        "source-spec-direction"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "actor-business-role",
+      "meaning": "A person in a domain who makes the business decisions, such as a dispatcher or a compliance reviewer.",
+      "status": "endorsed",
+      "basis": [
+        "source-prd",
+        "source-adr-agent"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "actor-delivery-agent",
+      "meaning": "A coding agent that changes the project's code and documents.",
+      "status": "endorsed",
+      "basis": [
+        "source-no-comments",
+        "source-complexity"
+      ],
+      "reviewed": "2026-12-10"
+    }
+  ],
+  "problems": [
+    {
+      "id": "problem-unknown-fit",
+      "meaning": "It is unknown which durable-agent components (durable execution, rule services, semantic judges, LLM investigations, A2A) suit policy-driven business decisions, and where they fail.",
+      "actor": "actor-owner",
+      "status": "endorsed",
+      "basis": [
+        "source-prd",
+        "source-spec-research-scope"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "problem-llm-authority",
+      "meaning": "LLM-driven agents cannot be trusted to approve, plan or release: they get exact business limits wrong.",
+      "actor": "actor-business-role",
+      "status": "endorsed",
+      "basis": [
+        "source-adr-agent",
+        "source-probe"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "problem-industry-coupling",
+      "meaning": "Supporting another industry means reworking a core that holds one industry's assumptions.",
+      "actor": "actor-owner",
+      "status": "endorsed",
+      "basis": [
+        "source-spec-direction",
+        "source-spec-research-scope"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "problem-context-cost",
+      "meaning": "Agents that write domains or change code spend context learning the system, and stale explanations mislead them.",
+      "actor": "actor-delivery-agent",
+      "status": "endorsed",
+      "basis": [
+        "source-spec-direction",
+        "source-no-comments"
+      ],
+      "reviewed": "2026-12-10"
+    }
+  ],
+  "intents": [
+    {
+      "id": "intent-honest-capability-findings",
+      "kind": "goal",
+      "meaning": "The owner and a technical CEO can see, with evidence, what each component can and cannot do, including failures and negative results.",
+      "actor": "actor-technical-ceo",
+      "state": "active",
+      "addresses": [
+        "problem-unknown-fit"
+      ],
+      "signal": {
+        "observe": "Each hypothesis and milestone has evidence that states its conditions (scripted or live, synthetic or real) and its limits.",
+        "method": "docs/workflow-progress.md evidence index and the demo guide."
+      },
+      "status": "endorsed",
+      "basis": [
+        "source-prd",
+        "source-spec-research-scope"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "intent-industry-as-domain",
+      "kind": "goal",
+      "meaning": "A new industry is added as a self-contained domain on an unchanged, industry-agnostic rule core.",
+      "actor": "actor-domain-author",
+      "state": "active",
+      "addresses": [
+        "problem-industry-coupling"
+      ],
+      "contributesTo": [
+        {
+          "intent": "intent-honest-capability-findings",
+          "status": "endorsed",
+          "basis": [
+            "source-spec-research-scope"
+          ]
+        }
+      ],
+      "signal": {
+        "observe": "Logistics and motor insurance both run on the same rule core; every rule-core change the second domain needed is recorded as a domain-contract defect.",
+        "method": "pnpm domain:check per domain and the recorded diff for adding a domain.",
+        "threshold": "Insurance passes pnpm domain:check insurance."
+      },
+      "status": "endorsed",
+      "basis": [
+        "source-spec-direction",
+        "source-spec-research-scope"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "intent-ai-native-core",
+      "kind": "goal",
+      "meaning": "An agent with no prior context learns from the core alone how to write a domain and use the core.",
+      "actor": "actor-domain-author",
+      "state": "active",
+      "addresses": [
+        "problem-context-cost"
+      ],
+      "contributesTo": [
+        {
+          "intent": "intent-industry-as-domain",
+          "status": "endorsed",
+          "basis": [
+            "source-spec-direction"
+          ]
+        }
+      ],
+      "signal": {
+        "observe": "A clean-context agent given only domains/AGENTS.md and the task writes the insurance domain.",
+        "method": "The AI-nativeness acceptance test in docs/verification-plan.md.",
+        "threshold": "Its domain passes pnpm domain:check insurance."
+      },
+      "status": "endorsed",
+      "basis": [
+        "source-spec-direction"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "intent-people-hold-authority",
+      "kind": "quality",
+      "meaning": "Approvals, plans and completion stay with deterministic rules and people; models only answer bounded leaf questions or investigate.",
+      "actor": "actor-business-role",
+      "state": "active",
+      "addresses": [
+        "problem-llm-authority"
+      ],
+      "assumptions": [
+        "assumption-exact-rules-beat-models"
+      ],
+      "status": "endorsed",
+      "basis": [
+        "source-spec-direction",
+        "source-adr-agent",
+        "source-llm-judgement"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "intent-durable-traceable-cases",
+      "kind": "quality",
+      "meaning": "A case survives restarts, long human waits and stale decisions without repeated side effects, and every conclusion traces to its data, rule version and evidence.",
+      "actor": "actor-business-role",
+      "state": "active",
+      "contributesTo": [
+        {
+          "intent": "intent-honest-capability-findings",
+          "status": "endorsed",
+          "basis": [
+            "source-prd"
+          ]
+        }
+      ],
+      "status": "endorsed",
+      "basis": [
+        "source-prd",
+        "source-spec-research-scope"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "intent-cheap-to-understand-code",
+      "kind": "quality",
+      "meaning": "Code is understood from its structure, names and types, at low context cost, without explanatory comments.",
+      "actor": "actor-delivery-agent",
+      "state": "active",
+      "addresses": [
+        "problem-context-cost"
+      ],
+      "status": "endorsed",
+      "basis": [
+        "source-no-comments",
+        "source-complexity"
+      ],
+      "reviewed": "2026-12-10"
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "assumption-exact-rules-beat-models",
+      "meaning": "Deterministic expressions and code decide structured limits (weights, amounts, times, matrices) more reliably than a semantic or LLM judge.",
+      "state": "holds",
+      "evidence": "2026-10-21 probe: 4 of 12 cases consistently wrong when structured rules were Jev questions, all wrong releases.",
+      "status": "endorsed",
+      "basis": [
+        "source-probe"
+      ],
+      "reviewed": "2026-12-10"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "constraint-code-where-code-belongs",
+      "meaning": "Each rule is code, rule data or an LLM judgement, chosen by stability, determinism and testability; less hand-written code is never a goal or an acceptance criterion.",
+      "origin": {
+        "kind": "decision",
+        "name": "rule placement"
+      },
+      "boundaries": {
+        "allows": [
+          "Writing a credit-limit calculation as a code evaluator although rule data could express it."
+        ],
+        "rejects": [
+          "Turning a weight limit into an LLM judgement to remove an evaluator."
+        ]
+      },
+      "status": "endorsed",
+      "basis": [
+        "source-spec-direction",
+        "source-spec-research-scope"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "constraint-llm-never-decides",
+      "meaning": "An LLM never plans the main flow and holds no authority over approvals, plans or completion; an uncertain answer waits for a person and malformed output becomes ERROR.",
+      "origin": {
+        "kind": "decision",
+        "name": "authority"
+      },
+      "appliesTo": [
+        "intent-people-hold-authority"
+      ],
+      "boundaries": {
+        "allows": [
+          "An LLM judge answers an open question with a rationale and citations, and the rule waits for a reviewer when it is uncertain."
+        ],
+        "rejects": [
+          "An LLM choosing which agent runs next or marking an order released."
+        ]
+      },
+      "status": "endorsed",
+      "basis": [
+        "source-spec-direction",
+        "source-llm-judgement",
+        "source-adr-agent"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "constraint-rule-core-knows-no-domain",
+      "meaning": "The rule core and the console contain no industry terms; a domain imports only the domain contract and reaches other domains only through A2A.",
+      "origin": {
+        "kind": "decision",
+        "name": "domain boundary"
+      },
+      "appliesTo": [
+        "intent-industry-as-domain"
+      ],
+      "status": "endorsed",
+      "basis": [
+        "source-spec-direction"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "constraint-scripted-development",
+      "meaning": "Development and checks run scripted models; a real model request happens only within the owner's bounded, persisted allowance.",
+      "origin": {
+        "kind": "decision",
+        "name": "live calls"
+      },
+      "status": "endorsed",
+      "basis": [
+        "source-live-calls"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "constraint-materials-owner-only",
+      "meaning": "A domain's materials and the PRD change only with the owner's approval; agents never reshape them to pass a check.",
+      "origin": {
+        "kind": "decision",
+        "name": "protected materials"
+      },
+      "status": "endorsed",
+      "basis": [
+        "source-spec-direction",
+        "source-prd"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "constraint-cloud-on-paper",
+      "meaning": "Cloud services appear only in the cloud mapping document and Terraform that is validated, never applied.",
+      "origin": {
+        "kind": "decision",
+        "name": "cloud mapping"
+      },
+      "status": "endorsed",
+      "basis": [
+        "source-spec-direction"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "constraint-no-comments",
+      "meaning": "Code carries no explanatory comments; the public domain contract's JSDoc and tool directives are the exceptions.",
+      "origin": {
+        "kind": "decision",
+        "name": "code style"
+      },
+      "appliesTo": [
+        "intent-cheap-to-understand-code"
+      ],
+      "status": "endorsed",
+      "basis": [
+        "source-no-comments"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "constraint-complexity-by-depth",
+      "meaning": "Cognitive complexity is at most 15 in deep modules (the rule-core packages) and 10 elsewhere; code within the limits is not split for its own sake.",
+      "origin": {
+        "kind": "decision",
+        "name": "code style"
+      },
+      "appliesTo": [
+        "intent-cheap-to-understand-code"
+      ],
+      "boundaries": {
+        "allows": [
+          "A rule-engine function of complexity 14 stays whole."
+        ],
+        "rejects": [
+          "Splitting a launcher function of complexity 8 into helpers only to shorten it."
+        ]
+      },
+      "status": "endorsed",
+      "basis": [
+        "source-complexity",
+        "source-complexity-details"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "constraint-self-explaining-structure",
+      "meaning": "One folder has one job, and folder, file and variable names say what they hold, so an agent finds context from the path (Interpretable Context Methodology).",
+      "origin": {
+        "kind": "decision",
+        "name": "code style"
+      },
+      "appliesTo": [
+        "intent-cheap-to-understand-code"
+      ],
+      "status": "endorsed",
+      "basis": [
+        "source-complexity",
+        "source-complexity-details"
+      ],
+      "reviewed": "2026-12-10"
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "exclusion-llm-loop-as-agent",
+      "meaning": "An LLM-driven loop is never the project's agent; the agent is the deterministic rule service.",
+      "reason": "Authority over approvals, plans and release must stay with rules and people.",
+      "status": "endorsed",
+      "basis": [
+        "source-adr-agent"
+      ],
+      "reviewed": "2026-12-10"
+    },
+    {
+      "id": "exclusion-production-delivery",
+      "meaning": "The project builds no production system and connects no real external systems, data or payments.",
+      "reason": "It is a capability-exploration POC on fictional data; synthetic results establish no production readiness.",
+      "status": "endorsed",
+      "basis": [
+        "source-prd",
+        "source-spec-research-scope"
+      ],
+      "reviewed": "2026-12-10"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "obstacle-synthetic-evidence",
+      "meaning": "Synthetic materials and scripted models limit what the findings establish about real quality, cost or scale.",
+      "obstructs": [
+        "intent-honest-capability-findings"
+      ],
+      "state": "open",
+      "status": "endorsed",
+      "basis": [
+        "source-spec-research-scope",
+        "source-live-calls"
+      ],
+      "reviewed": "2026-12-10"
+    }
+  ]
+}
