@@ -10,6 +10,7 @@ import {
   domainIdsOf,
   loadCaseCatalog,
   loadDomains,
+  offlineJudges,
   scriptedJudgementsOf,
 } from '@durable-jev/agent-core'
 import {
@@ -53,13 +54,15 @@ const [domain, ...otherDomains] = await loadDomains(
 if (!domain || otherDomains.length > 0) throw new Error('the coordinator hosts exactly one domain')
 const catalog = loadCaseCatalog(domain)
 const liveJudge: Judge | undefined = process.env.MODEL_MODE === 'live' ? new JevJudge() : undefined
+const scriptedJudgeFor = (caseData: { caseId: string }): Judge =>
+  new ScriptedJudge(scriptedJudgementsOf(catalog, caseData.caseId))
 const coordinatorId = coordinatorIdOf(domain)
 const coordinator = assembleAgent({
   domain,
   agentId: coordinatorId,
   databasePath: join(dataDirectory, `${coordinatorId}.sqlite`),
-  judgeFor: (caseData) =>
-    liveJudge ?? new ScriptedJudge(scriptedJudgementsOf(catalog, caseData.caseId)),
+  judgeFor: (caseData) => liveJudge ?? scriptedJudgeFor(caseData),
+  judges: liveJudge ? { jev: () => liveJudge } : offlineJudges(scriptedJudgeFor),
   now,
 })
 const { store, runtime, rulePack } = coordinator

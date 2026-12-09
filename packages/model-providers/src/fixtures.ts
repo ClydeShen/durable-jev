@@ -1,4 +1,4 @@
-import type { ChoiceQuestion, JudgeState, NoulQuestion } from './judge.js'
+import type { ChoiceQuestion, JudgeState, NoulQuestion, OpenQuestion } from './judge.js'
 
 export const packagingRiskQuestion: ChoiceQuestion = {
   kind: 'choice',
@@ -17,6 +17,13 @@ export const documentMatchQuestion: NoulQuestion = {
   questionId: 'R10.documentMatchesDeclaration',
   promptVersion: 'v1',
   text: 'The safety data sheet describes the same goods as the declared cargo',
+}
+
+export const cargoConsistencyQuestion: OpenQuestion = {
+  kind: 'open',
+  questionId: 'R10.cargoConsistency',
+  promptVersion: 'v1',
+  text: 'Does the safety data sheet describe the same goods as the declared cargo?',
 }
 
 export const inspectionState: JudgeState = {

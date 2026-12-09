@@ -268,3 +268,54 @@ describe('evaluateRuleGraph', () => {
     expect(graph.outcomeOf('R40')?.status).toBe('ERROR')
   })
 })
+
+describe('evaluateRuleGraph with an earlier outcome', () => {
+  const judged: RuleSet = {
+    ruleSetVersion: 'previous',
+    rootScope: 'order',
+    mixingMatrix: [],
+    rules: [rule('R18', { scope: 'order', evaluation: { kind: 'judgement', ref: 'R18' } })],
+  }
+
+  async function evaluateOnce(
+    status: CheckStatus,
+    previous?: Awaited<ReturnType<typeof evaluateRuleGraph>>['outcomes'],
+  ) {
+    const seen: (string | undefined)[] = []
+    const evaluator: LeafEvaluator = (input) => {
+      seen.push(input.previous?.status)
+      return { status, observedValue: 'asked' }
+    }
+    const graph = await evaluateRuleGraph(
+      judged,
+      generalItems,
+      { evaluators: new Map([['R18', evaluator]]), parameters: {} },
+      previous ? { previous } : {},
+    )
+    return { graph, seen }
+  }
+
+  it('evaluates a waiting judgement again and hands the evaluator the earlier outcome', async () => {
+    const first = await evaluateOnce('WAITING_HUMAN')
+    const second = await evaluateOnce('PASS', first.graph.outcomes)
+    expect(second.seen).toEqual(['WAITING_HUMAN'])
+    expect(second.graph.outcomeOf('R18')).toMatchObject({ status: 'PASS' })
+    expect(second.graph.outcomeOf('R18')?.reused).toBeUndefined()
+  })
+
+  it('still reuses a settled judgement without calling the evaluator', async () => {
+    const first = await evaluateOnce('PASS')
+    const second = await evaluateOnce('FAIL', first.graph.outcomes)
+    expect(second.seen).toEqual([])
+    expect(second.graph.outcomeOf('R18')).toMatchObject({ status: 'PASS', reused: true })
+  })
+
+  it('gives no earlier outcome when the inputs changed', async () => {
+    const first = await evaluateOnce('WAITING_HUMAN')
+    const changed = first.graph.outcomes.map((outcome) => ({
+      ...outcome,
+      inputFingerprint: 'older',
+    }))
+    expect((await evaluateOnce('PASS', changed)).seen).toEqual([undefined])
+  })
+})

@@ -1,13 +1,25 @@
-import { documentMatchQuestion, inspectionState, packagingRiskQuestion } from './fixtures.js'
+import {
+  cargoConsistencyQuestion,
+  documentMatchQuestion,
+  inspectionState,
+  packagingRiskQuestion,
+} from './fixtures.js'
 import { JevJudge } from './jev-judge.js'
 import type { Judge } from './judge.js'
+import { LlmJudge } from './llm-judge.js'
 import { StructuredOutputJudge } from './structured-output-judge.js'
 
-const judges: Judge[] = [new JevJudge(), new StructuredOutputJudge({ subject: 'case data' })]
+const judges: Judge[] = [
+  new JevJudge(),
+  new StructuredOutputJudge({ subject: 'case data' }),
+  new LlmJudge({ subject: 'case data' }),
+]
 let failures = 0
 
-for (const question of [packagingRiskQuestion, documentMatchQuestion]) {
-  for (const judge of judges) {
+for (const question of [packagingRiskQuestion, documentMatchQuestion, cargoConsistencyQuestion]) {
+  for (const judge of judges.filter((candidate) =>
+    candidate.capabilities.questionKinds.includes(question.kind),
+  )) {
     try {
       const answer = await judge.ask(question, inspectionState)
       console.log(

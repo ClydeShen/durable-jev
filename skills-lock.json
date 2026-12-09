@@ -1,17 +1,33 @@
 {
-  "version": 1,
   "skills": {
+    "homeostat": {
+      "commit": "3e91c04a3706eca2b6f4aea5f8d8aedc3db94f63",
+      "computedHash": "31f75b318f534251ddff4e57394619cf7f28eacbd873f3c4a35635f8cad7b74f",
+      "ref": "main",
+      "skillPath": "incubator/homeostat/candidate/homeostat/SKILL.md",
+      "source": "ClydeShen/skills",
+      "sourceType": "github"
+    },
     "impeccable": {
-      "source": "pbakaus/impeccable",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "computedHash": "d7349c7556a001661b4e2bd069d09cd0c190cf9767932f0017987587335f19d1"
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
+    "intent-modeling": {
+      "commit": "3e91c04a3706eca2b6f4aea5f8d8aedc3db94f63",
+      "computedHash": "c3bf6d9e36eab8cd9d85b36b1bbb27371026357c5c700105ed86dee6a2c2dcd9",
+      "ref": "main",
+      "skillPath": "incubator/intent-modeling/candidate/intent-modeling/SKILL.md",
+      "source": "ClydeShen/skills",
+      "sourceType": "github"
     },
     "ui-ux-pro-max": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
-      "computedHash": "7ac62d931e52dbc7c309ed8ee067101969db2454709339b02daa583e80e98d5f"
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

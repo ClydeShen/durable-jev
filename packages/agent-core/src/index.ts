@@ -4,6 +4,7 @@ export {
   coordinatorIdOf,
   type DeskOptions,
   domainRulePack,
+  offlineJudges,
   reviseCase,
 } from './assembly/agent-assembly.js'
 export {

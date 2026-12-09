@@ -46,6 +46,7 @@ export interface LeafInput {
   scopeFacts: Facts
   parameters: PolicyParameters
   inputFingerprint: string
+  previous?: RuleOutcome
   resultOf(ruleId: RuleId): RuleOutcome | undefined
   holds(expression: Expression): Outcome
 }
@@ -264,12 +265,17 @@ function evaluateExpressionRule(
   }
 }
 
+interface RuleInstanceInputs {
+  inputFingerprint: string
+  previous?: RuleOutcome
+}
+
 function runLeaf(
   rule: RuleDefinition,
   scope: CheckScope,
   state: GraphState,
   environment: EvaluationEnvironment,
-  inputFingerprint: string,
+  instance: RuleInstanceInputs,
 ): LeafEvaluation | Promise<LeafEvaluation> {
   if (rule.evaluation.kind === 'expression') {
     return evaluateExpressionRule(rule, scope, state, environment.parameters)
@@ -290,7 +296,8 @@ function runLeaf(
     facts: state.facts,
     scopeFacts: factsInScope(state.facts, scope)?.facts ?? {},
     parameters: environment.parameters,
-    inputFingerprint,
+    inputFingerprint: instance.inputFingerprint,
+    ...(instance.previous ? { previous: instance.previous } : {}),
     resultOf: (ruleId) => state.resultOf(ruleId, scope),
     holds: (expression) => evaluateExpression(expression, state, scope),
   })
@@ -301,10 +308,10 @@ async function evaluateLeaf(
   scope: CheckScope,
   state: GraphState,
   environment: EvaluationEnvironment,
-  inputFingerprint: string,
+  instance: RuleInstanceInputs,
 ): Promise<Omit<RuleOutcome, 'inputFingerprint'>> {
   try {
-    const evaluation = await runLeaf(rule, scope, state, environment, inputFingerprint)
+    const evaluation = await runLeaf(rule, scope, state, environment, instance)
     return { ruleId: rule.ruleId, scope, blockedBy: [], ...evaluation }
   } catch (error) {
     return { ruleId: rule.ruleId, scope, status: 'ERROR', blockedBy: [], error: String(error) }
@@ -316,7 +323,7 @@ async function evaluateRuleInstance(
   scope: CheckScope,
   state: GraphState,
   environment: EvaluationEnvironment,
-  inputFingerprint: string,
+  instance: RuleInstanceInputs,
 ): Promise<Omit<RuleOutcome, 'inputFingerprint'>> {
   if (rule.appliesWhen) {
     const applicability = evaluateExpression(rule.appliesWhen, state, scope)
@@ -340,7 +347,7 @@ async function evaluateRuleInstance(
   if (blockedBy.length > 0) {
     return { ruleId: rule.ruleId, scope, status: 'BLOCKED_DEPENDENCY', blockedBy }
   }
-  return evaluateLeaf(rule, scope, state, environment, inputFingerprint)
+  return evaluateLeaf(rule, scope, state, environment, instance)
 }
 
 const indexes = new WeakMap<RuleSet, RuleIndex>()
@@ -406,8 +413,17 @@ function reusableOutcome(
 ): RuleOutcome | undefined {
   if (!previous || previous.inputFingerprint !== fingerprint) return undefined
   if (previous.status === 'INVALIDATED' || previous.status === 'ERROR') return undefined
+  if (previous.status === 'WAITING_HUMAN') return undefined
   const { invalidatedBy: _invalidatedBy, ...kept } = previous
   return { ...kept, reused: true }
+}
+
+function sameInputs(earlier: RuleOutcome | undefined, fingerprint: string): earlier is RuleOutcome {
+  return (
+    earlier?.inputFingerprint === fingerprint &&
+    earlier.status !== 'INVALIDATED' &&
+    earlier.status !== 'ERROR'
+  )
 }
 
 export async function evaluateRuleGraph(
@@ -436,14 +452,15 @@ export async function evaluateRuleGraph(
           return selectionOutcome(rule, scope, selection, ruleSet.selection?.classifierRuleId)
         }
         const inputFingerprint = state.fingerprintOf(rule, scope)
+        const earlier = previous.get(outcomeKey({ ruleId: rule.ruleId, scope }))
         const reused = reusableKinds.has(rule.evaluation.kind)
-          ? reusableOutcome(
-              previous.get(outcomeKey({ ruleId: rule.ruleId, scope })),
-              inputFingerprint,
-            )
+          ? reusableOutcome(earlier, inputFingerprint)
           : undefined
         if (reused) return reused
-        const result = await evaluateRuleInstance(rule, scope, state, environment, inputFingerprint)
+        const result = await evaluateRuleInstance(rule, scope, state, environment, {
+          inputFingerprint,
+          ...(sameInputs(earlier, inputFingerprint) ? { previous: earlier } : {}),
+        })
         return { ...result, inputFingerprint }
       }),
     )

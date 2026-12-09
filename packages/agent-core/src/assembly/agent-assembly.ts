@@ -1,5 +1,5 @@
 import type { InvestigatorModel, RunBudget } from '@durable-jev/agent-harness'
-import type { BusinessCase } from '@durable-jev/contracts'
+import { type BusinessCase, type JudgeName, judgeNameSchema } from '@durable-jev/contracts'
 import {
   type AgentDeclaration,
   type DomainDefinition,
@@ -81,6 +81,7 @@ export interface AssembleAgentOptions {
   /** An open store to run on instead of opening `databasePath`; it needs the agent's migrations. */
   store?: CaseStore
   judgeFor(caseData: BusinessCase): Judge
+  judges?: Partial<Record<JudgeName, (caseData: BusinessCase) => Judge>>
   now(): string
 }
 
@@ -105,6 +106,28 @@ export interface DeskOptions {
   now(): string
 }
 
+export function offlineJudges(
+  standIn: (caseData: BusinessCase) => Judge,
+): Record<JudgeName, (caseData: BusinessCase) => Judge> {
+  return Object.fromEntries(judgeNameSchema.options.map((name) => [name, standIn])) as Record<
+    JudgeName,
+    (caseData: BusinessCase) => Judge
+  >
+}
+
+function assertNamedJudgesProvided(
+  rulePack: RulePack,
+  agentId: string,
+  judges: AssembleAgentOptions['judges'],
+): void {
+  for (const rule of rulePack.ruleSet.rules) {
+    const name = rule.judgement?.judge
+    if (rule.owner === agentId && name && !judges?.[name]) {
+      throw new Error(`agent ${agentId} has no ${name} judge for rule ${rule.ruleId}`)
+    }
+  }
+}
+
 export function assembleAgent(options: AssembleAgentOptions): AssembledAgent {
   const { domain, agentId } = options
   const declaration = agentDeclarationOf(domain, agentId)
@@ -112,6 +135,9 @@ export function assembleAgent(options: AssembleAgentOptions): AssembledAgent {
   if (owned.length > 1) {
     throw new Error(`agent ${agentId} owns ${owned.length} investigations; an agent hosts one`)
   }
+  const { materialsDirectory } = domain
+  const rulePack = domainRulePack(domain)
+  assertNamedJudgesProvided(rulePack, agentId, options.judges)
   const store =
     options.store ??
     CaseStore.open(
@@ -119,8 +145,6 @@ export function assembleAgent(options: AssembleAgentOptions): AssembledAgent {
       (input) => domain.caseSchema.parse(input) as BusinessCase,
       agentMigrations(domain, agentId),
     )
-  const { materialsDirectory } = domain
-  const rulePack = domainRulePack(domain)
   const codeEvaluators = new Map(
     domain.evaluators
       .filter((evaluator) => evaluator.owner === agentId)
@@ -139,6 +163,7 @@ export function assembleAgent(options: AssembleAgentOptions): AssembledAgent {
     rulePack,
     codeEvaluators,
     judgeFor: options.judgeFor,
+    ...(options.judges ? { judges: options.judges } : {}),
     factsOf: (caseData) => domain.factsOf(caseData, { materialsDirectory }),
     now: options.now,
   })

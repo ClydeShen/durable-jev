@@ -28,7 +28,11 @@ export class HumanGateSession {
   private readonly tasks = new Map<string, HumanTask>()
   private readonly changed = new Set<string>()
   private readonly carried = new Set<string>()
-  readonly evaluator: LeafEvaluator = (input) => this.evaluate(input)
+  readonly evaluator: LeafEvaluator = (input) => {
+    const gate = input.rule.humanGate
+    if (!gate) throw new Error(`${input.rule.ruleId} has no human gate`)
+    return this.evaluateGate(input, gate)
+  }
 
   constructor(
     private readonly data: BusinessCase,
@@ -74,9 +78,7 @@ export class HumanGateSession {
     return this.carried.has(task.humanTaskId)
   }
 
-  private evaluate(input: LeafInput): LeafEvaluation {
-    const gate = input.rule.humanGate
-    if (!gate) throw new Error(`${input.rule.ruleId} has no human gate`)
+  evaluateGate(input: LeafInput, gate: HumanGate): LeafEvaluation {
     const roles = this.applicableRoles(gate, input)
     if (!roles) return { status: 'BLOCKED_DEPENDENCY' }
     const shape: ChainShape = { mode: gate.mode, stepCount: roles.length }

@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import type { BusinessCase } from '@durable-jev/contracts'
+import type { BusinessCase, JudgeName } from '@durable-jev/contracts'
 import type { DomainDefinition } from '@durable-jev/domain-contract'
 import type { Judge } from '@durable-jev/model-providers'
 import type { CaseView } from '../services/case-runtime.js'
@@ -18,6 +18,7 @@ export interface LocalAgentsOptions {
   /** Keeps each agent's store in this directory so it survives a restart; in memory otherwise. */
   dataDirectory?: string
   judgeFor(caseData: BusinessCase): Judge
+  judges?: Partial<Record<JudgeName, (caseData: BusinessCase) => Judge>>
   now(): string
 }
 
@@ -57,6 +58,7 @@ export function createLocalAgents(
           ? join(options.dataDirectory, `${agentId}.sqlite`)
           : ':memory:',
         judgeFor: options.judgeFor,
+        ...(options.judges ? { judges: options.judges } : {}),
         now: options.now,
       }),
     ]),

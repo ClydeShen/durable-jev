@@ -1,15 +1,11 @@
 import { declaredJudges, type JudgeCapabilities } from '@durable-jev/contracts'
+import { type Tool, Type } from '@earendil-works/pi-ai'
 import {
-  type AssistantMessage,
-  createModels,
-  type Models,
-  type Tool,
-  type ToolCall,
-  Type,
-  validateToolArguments,
-} from '@earendil-works/pi-ai'
-import { nvidiaProvider } from '@earendil-works/pi-ai/providers/nvidia'
-import { judgeInputHash } from './input-hash.js'
+  askForcedToolCall,
+  type ModelJudgeOptions,
+  type ModelTarget,
+  resolveModelTarget,
+} from './forced-tool-call.js'
 import {
   assertLiveModelMode,
   type Judge,
@@ -20,17 +16,8 @@ import {
   type OpenJudgement,
   type OpenQuestion,
 } from './judge.js'
-import { pinnedNvidiaModel } from './structured-output-judge.js'
 
-export interface LlmJudgeOptions {
-  subject: string
-  models?: Models
-  provider?: string
-  model?: string
-  apiKey?: string
-  timeoutMs?: number
-  maxTokens?: number
-}
+type LlmJudgeOptions = ModelJudgeOptions
 
 const judgementToolName = 'submit_judgement'
 
@@ -81,93 +68,35 @@ function questionPrompt(question: OpenQuestion, state: JudgeState): string {
   return [`Question: ${question.text}`, '', 'State:', JSON.stringify(state, null, 2)].join('\n')
 }
 
-function findJudgementCall(message: AssistantMessage): ToolCall | undefined {
-  return message.content.find(
-    (block): block is ToolCall => block.type === 'toolCall' && block.name === judgementToolName,
-  )
-}
-
-function nvidiaModels(): Models {
-  const models = createModels()
-  models.setProvider(nvidiaProvider())
-  return models
-}
-
 export class LlmJudge implements Judge {
   readonly provider = 'llm'
   readonly capabilities: JudgeCapabilities = declaredJudges.llm
   readonly modelId: string
-  private readonly models: Models
-  private readonly providerId: string
   private readonly options: LlmJudgeOptions
+  private readonly target: ModelTarget
 
   constructor(options: LlmJudgeOptions) {
     if (!options.models) assertLiveModelMode('llm')
     this.options = options
-    this.providerId = options.provider ?? pinnedNvidiaModel.provider
-    this.modelId = options.model ?? pinnedNvidiaModel.id
-    this.models = options.models ?? nvidiaModels()
+    this.target = resolveModelTarget(options)
+    this.modelId = this.target.modelId
   }
 
-  async ask(question: JudgeQuestion, state: JudgeState): Promise<JudgeAnswer> {
+  ask(question: JudgeQuestion, state: JudgeState): Promise<JudgeAnswer> {
     if (question.kind !== 'open') {
-      throw new JudgeError(this.provider, question.questionId, 'only open questions are supported')
-    }
-    const model = this.models.getModel(this.providerId, this.modelId)
-    if (!model) {
-      throw new JudgeError(this.provider, question.questionId, `unknown model ${this.modelId}`)
-    }
-    const tool = judgementTool(state)
-    const startedAt = performance.now()
-    const message = await this.models.complete(
-      model,
-      {
-        systemPrompt: systemPromptFor(this.options.subject),
-        messages: [
-          { role: 'user', content: questionPrompt(question, state), timestamp: Date.now() },
-        ],
-        tools: [tool],
-      },
-      {
-        apiKey: this.options.apiKey,
-        timeoutMs: this.options.timeoutMs ?? 30_000,
-        maxRetries: 0,
-        maxTokens: this.options.maxTokens ?? 4_000,
-        temperature: 0,
-        toolChoice: { type: 'function', function: { name: judgementToolName } },
-      },
-    )
-    const durationMs = Math.round(performance.now() - startedAt)
-    if (message.stopReason === 'error' || message.stopReason === 'aborted') {
-      throw new JudgeError(
-        this.provider,
-        question.questionId,
-        message.errorMessage ?? message.stopReason,
+      return Promise.reject(
+        new JudgeError(this.provider, question.questionId, 'only open questions are supported'),
       )
     }
-    const call = findJudgementCall(message)
-    if (!call) {
-      throw new JudgeError(this.provider, question.questionId, 'no judgement tool call')
-    }
-    return {
-      questionId: question.questionId,
-      promptVersion: question.promptVersion,
-      provider: this.provider,
-      modelId: message.model,
-      inputHash: judgeInputHash(question, state),
-      judgement: this.validatedJudgement(question, tool, call),
-      raw: call.arguments,
-      usage: { inputTokens: message.usage.input, outputTokens: message.usage.output },
-      durationMs,
-    }
-  }
-
-  private validatedJudgement(question: OpenQuestion, tool: Tool, call: ToolCall): OpenJudgement {
-    try {
-      const args = validateToolArguments(tool, call) as Omit<OpenJudgement, 'kind'>
-      return { kind: 'open', ...args }
-    } catch (error) {
-      throw new JudgeError(this.provider, question.questionId, String(error), { cause: error })
-    }
+    return askForcedToolCall({
+      target: this.target,
+      judge: this.provider,
+      question,
+      state,
+      systemPrompt: systemPromptFor(this.options.subject),
+      userPrompt: questionPrompt(question, state),
+      tool: judgementTool(state),
+      toJudgement: (args) => ({ kind: 'open', ...(args as Omit<OpenJudgement, 'kind'>) }),
+    })
   }
 }

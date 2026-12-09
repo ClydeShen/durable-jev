@@ -5,6 +5,7 @@ import {
   domainIdsOf,
   loadCaseCatalog,
   loadDomains,
+  offlineJudges,
   scriptedJudgementsOf,
 } from '@durable-jev/agent-core'
 import { a2aRoutes, agentCard, agentRouter } from '@durable-jev/agent-transport'
@@ -30,12 +31,14 @@ if (!domain) {
 
 const catalog = loadCaseCatalog(domain)
 const liveJudge: Judge | undefined = process.env.MODEL_MODE === 'live' ? new JevJudge() : undefined
+const scriptedJudgeFor = (caseData: { caseId: string }): Judge =>
+  new ScriptedJudge(scriptedJudgementsOf(catalog, caseData.caseId))
 const agent = assembleAgent({
   domain,
   agentId,
   databasePath: join(dataDirectory, `${agentId}.sqlite`),
-  judgeFor: (caseData) =>
-    liveJudge ?? new ScriptedJudge(scriptedJudgementsOf(catalog, caseData.caseId)),
+  judgeFor: (caseData) => liveJudge ?? scriptedJudgeFor(caseData),
+  judges: liveJudge ? { jev: () => liveJudge } : offlineJudges(scriptedJudgeFor),
   now,
 })
 

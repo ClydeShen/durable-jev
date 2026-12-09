@@ -1,15 +1,11 @@
 import type { JudgeCapabilities } from '@durable-jev/contracts'
+import { type Tool, Type } from '@earendil-works/pi-ai'
 import {
-  type AssistantMessage,
-  createModels,
-  type Models,
-  type Tool,
-  type ToolCall,
-  Type,
-  validateToolArguments,
-} from '@earendil-works/pi-ai'
-import { nvidiaProvider } from '@earendil-works/pi-ai/providers/nvidia'
-import { judgeInputHash } from './input-hash.js'
+  askForcedToolCall,
+  type ModelJudgeOptions,
+  type ModelTarget,
+  resolveModelTarget,
+} from './forced-tool-call.js'
 import {
   assertLiveModelMode,
   type ChoiceQuestion,
@@ -22,20 +18,7 @@ import {
   type NoulQuestion,
 } from './judge.js'
 
-export const pinnedNvidiaModel = {
-  provider: 'nvidia',
-  id: 'nvidia/nemotron-3.5-lightning-30b-a3b',
-} as const
-
-export interface StructuredOutputJudgeOptions {
-  subject: string
-  models?: Models
-  provider?: string
-  model?: string
-  apiKey?: string
-  timeoutMs?: number
-  maxTokens?: number
-}
+type StructuredOutputJudgeOptions = ModelJudgeOptions
 
 const answerToolName = 'submit_answer'
 
@@ -88,12 +71,6 @@ function questionPrompt(question: ChoiceQuestion | NoulQuestion, state: JudgeSta
   return [...ask, '', 'Case state:', JSON.stringify(state, null, 2)].join('\n')
 }
 
-function findAnswerCall(message: AssistantMessage): ToolCall | undefined {
-  return message.content.find(
-    (block): block is ToolCall => block.type === 'toolCall' && block.name === answerToolName,
-  )
-}
-
 function toJudgement(
   question: ChoiceQuestion | NoulQuestion,
   args: Record<string, unknown>,
@@ -101,12 +78,6 @@ function toJudgement(
   return question.kind === 'choice'
     ? { kind: 'choice', choice: String(args.choice) }
     : { kind: 'noul', probability: Number(args.probability) }
-}
-
-function nvidiaModels(): Models {
-  const models = createModels()
-  models.setProvider(nvidiaProvider())
-  return models
 }
 
 export class StructuredOutputJudge implements Judge {
@@ -118,83 +89,31 @@ export class StructuredOutputJudge implements Judge {
     citations: false,
   }
   readonly modelId: string
-  private readonly models: Models
-  private readonly providerId: string
   private readonly options: StructuredOutputJudgeOptions
+  private readonly target: ModelTarget
 
   constructor(options: StructuredOutputJudgeOptions) {
     if (!options.models) assertLiveModelMode('structured-output')
     this.options = options
-    this.providerId = options.provider ?? pinnedNvidiaModel.provider
-    this.modelId = options.model ?? pinnedNvidiaModel.id
-    this.models = options.models ?? nvidiaModels()
+    this.target = resolveModelTarget(options)
+    this.modelId = this.target.modelId
   }
 
-  async ask(question: JudgeQuestion, state: JudgeState): Promise<JudgeAnswer> {
+  ask(question: JudgeQuestion, state: JudgeState): Promise<JudgeAnswer> {
     if (question.kind === 'open') {
-      throw new JudgeError(this.provider, question.questionId, 'open questions are not supported')
-    }
-    const model = this.models.getModel(this.providerId, this.modelId)
-    if (!model) {
-      throw new JudgeError(this.provider, question.questionId, `unknown model ${this.modelId}`)
-    }
-    const tool = answerTool(question)
-    const startedAt = performance.now()
-    const message = await this.models.complete(
-      model,
-      {
-        systemPrompt: systemPromptFor(this.options.subject),
-        messages: [
-          { role: 'user', content: questionPrompt(question, state), timestamp: Date.now() },
-        ],
-        tools: [tool],
-      },
-      {
-        apiKey: this.options.apiKey,
-        timeoutMs: this.options.timeoutMs ?? 30_000,
-        maxRetries: 0,
-        maxTokens: this.options.maxTokens ?? 4_000,
-        temperature: 0,
-        toolChoice: { type: 'function', function: { name: answerToolName } },
-      },
-    )
-    const durationMs = Math.round(performance.now() - startedAt)
-    if (message.stopReason === 'error' || message.stopReason === 'aborted') {
-      throw new JudgeError(
-        this.provider,
-        question.questionId,
-        message.errorMessage ?? message.stopReason,
+      return Promise.reject(
+        new JudgeError(this.provider, question.questionId, 'open questions are not supported'),
       )
     }
-    const call = findAnswerCall(message)
-    if (!call) {
-      throw new JudgeError(this.provider, question.questionId, 'no answer tool call')
-    }
-    const args = this.validatedArguments(question, tool, call)
-    return {
-      questionId: question.questionId,
-      promptVersion: question.promptVersion,
-      provider: this.provider,
-      modelId: message.model,
-      inputHash: judgeInputHash(question, state),
-      judgement: toJudgement(question, args),
-      raw: call.arguments,
-      usage: { inputTokens: message.usage.input, outputTokens: message.usage.output },
-      durationMs,
-    }
-  }
-
-  private validatedArguments(
-    question: ChoiceQuestion | NoulQuestion,
-    tool: Tool,
-    call: ToolCall,
-  ): Record<string, unknown> {
-    try {
-      return validateToolArguments(tool, call)
-    } catch (error) {
-      throw new JudgeError(this.provider, question.questionId, String(error), {
-        cause: error,
-      })
-    }
+    return askForcedToolCall({
+      target: this.target,
+      judge: this.provider,
+      question,
+      state,
+      systemPrompt: systemPromptFor(this.options.subject),
+      userPrompt: questionPrompt(question, state),
+      tool: answerTool(question),
+      toJudgement: (args) => toJudgement(question, args),
+    })
   }
 }

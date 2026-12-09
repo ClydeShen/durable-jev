@@ -4,9 +4,10 @@ import type {
   EvaluationKind,
   HumanTask,
   HumanTaskTarget,
+  JudgeName,
 } from '@durable-jev/contracts'
 import { type Decision, decideHumanTask, type HumanAction } from '@durable-jev/human-tasks'
-import type { Judge } from '@durable-jev/model-providers'
+import type { Judge, JudgeAnswer } from '@durable-jev/model-providers'
 import {
   type CaseFacts,
   type EntityChange,
@@ -28,6 +29,7 @@ export interface CaseRuntimeOptions<T extends BusinessCase> {
   store: CaseRepository<T>
   rulePack: RulePack
   judgeFor(data: T): Judge
+  judges?: Partial<Record<JudgeName, (data: T) => Judge>>
   codeEvaluators: ReadonlyMap<string, LeafEvaluator>
   factsOf(data: T): CaseFacts
   now(): string
@@ -63,6 +65,31 @@ function taskEventName(task: HumanTask, gates: HumanGateSession): string {
   if (task.status !== 'OPEN') return 'human_task.closed'
   return gates.wasCarried(task) ? 'human_task.carried_forward' : 'human_task.opened'
 }
+class CaseJudges<T extends BusinessCase> {
+  private readonly used = new Map<string, RecordingJudge>()
+
+  constructor(
+    private readonly options: CaseRuntimeOptions<T>,
+    private readonly data: T,
+  ) {}
+
+  of(rule: RuleDefinition): Judge {
+    const name = rule.judgement?.judge
+    const key = name ?? 'default'
+    const existing = this.used.get(key)
+    if (existing) return existing
+    const create = name ? this.options.judges?.[name] : this.options.judgeFor
+    if (!create) throw new Error(`no ${name} judge for rule ${rule.ruleId}`)
+    const recording = new RecordingJudge(create(this.data))
+    this.used.set(key, recording)
+    return recording
+  }
+
+  answers(): JudgeAnswer[] {
+    return [...this.used.values()].flatMap((judge) => judge.answers)
+  }
+}
+
 export class CaseRuntime<T extends BusinessCase = BusinessCase> {
   private readonly queues = new Map<string, Promise<unknown>>()
 
@@ -185,8 +212,12 @@ export class CaseRuntime<T extends BusinessCase = BusinessCase> {
     return this.options.codeEvaluators.get(rule.evaluation.ref)
   }
 
-  private evaluatorsFor(gates: HumanGateSession, judge: Judge): Map<string, LeafEvaluator> {
-    const judgement = judgementEvaluator(judge)
+  private evaluatorsFor(
+    gates: HumanGateSession,
+    judges: CaseJudges<T>,
+  ): Map<string, LeafEvaluator> {
+    const judgement: LeafEvaluator = (input) =>
+      judgementEvaluator(judges.of(input.rule), gates)(input)
     return new Map(
       this.options.rulePack.ruleSet.rules.flatMap((rule) => {
         const evaluator = this.evaluatorFor(rule, gates, judgement)
@@ -213,11 +244,11 @@ export class CaseRuntime<T extends BusinessCase = BusinessCase> {
     const affected = change ? invalidateDependentsOf(rulePack.ruleSet, change) : new Set<string>()
     const data = before.record.data
     const gates = new HumanGateSession(data, before.tasks, now())
-    const judge = new RecordingJudge(this.options.judgeFor(data))
+    const judges = new CaseJudges(this.options, data)
     const graph = await evaluateRuleGraph(
       rulePack.ruleSet,
       factsOf(data),
-      { evaluators: this.evaluatorsFor(gates, judge), parameters: rulePack.parameters },
+      { evaluators: this.evaluatorsFor(gates, judges), parameters: rulePack.parameters },
       {
         previous: before.outcomes,
         provided: store.foreignOutcomes(caseId),
@@ -271,7 +302,7 @@ export class CaseRuntime<T extends BusinessCase = BusinessCase> {
           },
         })
       }
-      for (const answer of judge.answers) {
+      for (const answer of judges.answers()) {
         store.record({
           caseId,
           eventName: 'jev.completed',
