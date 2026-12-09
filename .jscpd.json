@@ -1,5 +1,5 @@
 {
-  "path": ["packages", "apps", "tools", "eval/runner/src", "scripts"],
+  "path": ["packages", "domains", "apps", "tools", "eval/runner/src", "scripts"],
   "format": ["typescript", "tsx", "css", "javascript"],
   "ignore": ["**/dist/**", "**/*.api.d.ts", "**/node_modules/**", "**/*.test.ts"],
   "minTokens": 50,

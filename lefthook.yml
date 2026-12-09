@@ -1,4 +1,4 @@
-# Fast checks at commit time; the full `pnpm check` runs in CI.
+# Fast checks at commit time; the full gate runs before every push and again in CI.
 pre-commit:
   parallel: true
   jobs:
@@ -12,3 +12,19 @@ commit-msg:
   jobs:
     - name: commitlint
       run: pnpm exec commitlint --edit {1}
+
+pre-push:
+  piped: true
+  jobs:
+    - name: check
+      run: pnpm check
+      env:
+        MODEL_MODE: scripted
+    - name: replay
+      run: pnpm replay
+      env:
+        MODEL_MODE: scripted
+    - name: faults
+      run: pnpm faults
+      env:
+        MODEL_MODE: scripted
