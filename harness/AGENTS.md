@@ -4,7 +4,7 @@ How agent work is governed in this project. This file routes; it holds no rules.
 
 | When | Read | Enough when |
 |---|---|---|
-| You start or resume delivery work | [implementation-notes.md](implementation-notes.md), then [spec.md](spec.md), [design.md](design.md) and the [roadmap](roadmap.md) task it names | you know the next step and its acceptance |
+| You start or resume delivery work | [HANDOFF.md](../HANDOFF.md), then [spec.md](spec.md), [design.md](design.md) and the [roadmap](roadmap.md) task it names | you know the next step and its acceptance |
 | You write or move a document | [README.md](README.md) | you know its owner, lifecycle and writing rules |
 | A person points out a problem in agent work | [rules/capture.md](rules/capture.md) | the signal or lesson is recorded |
 | You are about to change a rule, check, hook, permission, glossary term or baseline | [approval.md](approval.md) | you know the change's approval level |

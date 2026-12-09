@@ -1,20 +1,20 @@
 # Current delivery handoff
 
-This file contains current continuation instructions only. Agreements are in [spec.md](spec.md),
-task status in [roadmap.md](roadmap.md), and evidence entries in
-[workflow-progress.md](../docs/workflow-progress.md).
+This file contains current continuation instructions only. Agreements are in [spec.md](harness/spec.md),
+task status in [roadmap.md](harness/roadmap.md), and evidence entries in
+[workflow-progress.md](docs/workflow-progress.md).
 
 ## Continue here
 
-Use the active work branch defined in [branch-strategy.md](../docs/branch-strategy.md).
-The direction is [spec.md, section 18](spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07).
+Use the active work branch defined in [branch-strategy.md](docs/branch-strategy.md).
+The direction is [spec.md, section 18](harness/spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07).
 M1 (T9.1) and M2 (T9.2) are accepted and archived (`milestone/01-domain-contract`,
 `milestone/02-logistics-domain`). Next is M3 (T9.3), LLM judgement.
 
 ## Series goal
 
 Deliver roadmap phase P9, M2 to M5, one work package after another, stopping only at the points
-below. Each milestone's acceptance is its roadmap row; [spec 18](spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07)
+below. Each milestone's acceptance is its roadmap row; [spec 18](harness/spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07)
 owns the direction.
 
 Working method:
@@ -32,7 +32,7 @@ does not settle.
 
 ## M3 plan
 
-M3 (roadmap T9.3) follows [spec 18.7](spec.md#187-llm-judgement-owner-decision-2026-12-08). Work
+M3 (roadmap T9.3) follows [spec 18.7](harness/spec.md#187-llm-judgement-owner-decision-2026-12-08). Work
 packages, each accepted only after the orchestrator's own checks:
 
 1. Rule contract: the optional `judge` field, the `open` question with `confidenceAtLeast` and
@@ -49,11 +49,11 @@ packages, each accepted only after the orchestrator's own checks:
 
 ## Carried from M2
 
-M2 evidence is in [workflow-progress.md](../docs/workflow-progress.md); decisions in
-[spec 18.5 and 18.6](spec.md#186-what-the-rule-core-owns-owner-decision-2026-12-07).
+M2 evidence is in [workflow-progress.md](docs/workflow-progress.md); decisions in
+[spec 18.5 and 18.6](harness/spec.md#186-what-the-rule-core-owns-owner-decision-2026-12-07).
 
 Owner action: review the `.claude/settings.json` deny rules in the working tree
-([R-0003](registry.md#r-0003-protected-materials-for-agents)), including whether `rules.json` stays denied.
+([R-0003](harness/registry.md#r-0003-protected-materials-for-agents)), including whether `rules.json` stays denied.
 
 Open items:
 
@@ -70,22 +70,22 @@ Open items:
 
 ## Execution constraints
 
-- Live-model authorization is in [spec.md, section 17](spec.md#17-bounded-live-jev-authorization-2026-10-24).
+- Live-model authorization is in [spec.md, section 17](harness/spec.md#17-bounded-live-jev-authorization-2026-10-24).
   Read the authoritative `jev-allowance.jsonl` before any live request. NVIDIA requires separate
   authorization. Do not restore an old journal to refund requests.
 - Materials, their lock and `prd.md` retain owner-consent restrictions; installed delivery skills
-  are use-only ([AGENTS.md](../AGENTS.md)). Verification self-check: AGENTS.md.
-- The pre-push gate ([engineering.md](../docs/engineering.md#when-checks-run)) must pass. Inspect the
+  are use-only ([AGENTS.md](AGENTS.md)). Verification self-check: AGENTS.md.
+- The pre-push gate ([engineering.md](docs/engineering.md#when-checks-run)) must pass. Inspect the
   running demo for changes affecting its behavior or appearance.
 - Small steps use commits. Milestone archives require acceptance and synchronized evidence,
   handoff and presenter script; do not create per-step backup branches.
 
 ## Recovery cautions
 
-Reference identities and retired-branch mappings: [branch-strategy.md](../docs/branch-strategy.md).
-Restoration: [baseline.md](../docs/baseline.md), [demo-checkpoint.md](../docs/demo-checkpoint.md).
+Reference identities and retired-branch mappings: [branch-strategy.md](docs/branch-strategy.md).
+Restoration: [baseline.md](docs/baseline.md), [demo-checkpoint.md](docs/demo-checkpoint.md).
 Do not resume baseline cleanup.
 
 ## UI constraint
 
-Preserve the current graph layout and navigation contract in [design.md](design.md).
+Preserve the current graph layout and navigation contract in [design.md](harness/design.md).

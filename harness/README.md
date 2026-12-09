@@ -22,7 +22,7 @@ Each Markdown document has one registered responsibility and an event that justi
 | [Spec](spec.md) | agreement | Accepted scope, restrictions and authorization | Owner changes an agreement |
 | [Design](design.md) | design | Current internal contracts, architecture and semantics | Implemented contracts change |
 | [Roadmap](roadmap.md) | plan | Task IDs, dependencies and acceptance status | Task acceptance changes |
-| [Handoff](implementation-notes.md) | status | Next continuation action and unresolved handoff constraints | Continuation or blocker changes |
+| [Handoff](../HANDOFF.md) | status | Next continuation action and unresolved handoff constraints | Continuation or blocker changes |
 | [Harness router](AGENTS.md) | entry | Which harness file to read in which situation | A harness file or its situation changes |
 | [Parts in use](parts.md) | status | The agent-governance parts this project relies on and where they live | A part is added, moved or removed |
 | [Approval](approval.md) | standard | Approval level of each change to rules, checks, hooks, permissions and lessons | The owner changes an approval level |

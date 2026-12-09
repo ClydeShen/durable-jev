@@ -3,7 +3,7 @@
 Agent work (rules, checks, hooks, lessons, glossary): read [harness/AGENTS.md](harness/AGENTS.md) before you change it.
 
 Read [harness/README.md](harness/README.md) for document ownership, then the current
-[handoff](harness/implementation-notes.md), [scope](harness/spec.md), relevant
+[handoff](HANDOFF.md), [scope](harness/spec.md), relevant
 [design](harness/design.md) and [roadmap task](harness/roadmap.md).
 
 [docs/branch-strategy.md](docs/branch-strategy.md) owns working/archive branch policy and

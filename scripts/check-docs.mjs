@@ -13,6 +13,7 @@ const markdown = (directory) =>
 const files = [
   'README.md',
   'AGENTS.md',
+  'HANDOFF.md',
   'GLOSSARY.md',
   'GLOSSARY-MAP.md',
   'packages/domain-contract/guide.md',

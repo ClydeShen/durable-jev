@@ -118,7 +118,7 @@
   "problems": [
     {
       "id": "problem-unknown-fit",
-      "meaning": "It is unknown which durable-agent components (durable execution, rule services, semantic judges, LLM investigations, A2A) suit policy-driven business decisions, and where they fail.",
+      "meaning": "It is unknown which durable-agent components (durable execution, deterministic agents, semantic judges, LLM investigations, A2A) suit policy-driven business decisions, and where they fail.",
       "actor": "actor-owner",
       "status": "endorsed",
       "basis": [
