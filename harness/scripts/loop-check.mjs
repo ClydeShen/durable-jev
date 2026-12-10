@@ -198,20 +198,6 @@ for (const line of removedLines(registryText)) {
 }
 for (const id of removed.keys()) if (registry.ids.has(id)) fail(id, `${id} is both live and removed`);
 
-const intent = (() => {
-  const file = join(root, 'harness', 'INTENT.json');
-  if (!existsSync(file)) return null;
-  try {
-    const doc = JSON.parse(readFileSync(file, 'utf8'));
-    const ids = new Map();
-    for (const name of ['constraints', 'intents'])
-      for (const item of Array.isArray(doc[name]) ? doc[name] : []) if (item?.id) ids.set(item.id, 'active');
-    for (const item of Array.isArray(doc.retired) ? doc.retired : []) if (item?.id) ids.set(item.id, 'retired');
-    return ids;
-  } catch {
-    return null;
-  }
-})();
 
 let threshold = 2;
 let budget = null;
@@ -324,12 +310,7 @@ for (const entry of registry.list) {
     } else if (/[/.#]/.test(ref)) {
       if (!existsSync(join(root, ref.split('#')[0])))
         signal('upstream-changed', entry.id, `derives from ${ref}, but the file does not exist`);
-    } else if (intent) {
-      const state = intent.get(ref);
-      if (state === 'retired')
-        signal('upstream-changed', entry.id, `derives from retired INTENT entry ${ref}; review it`);
-      else if (!state) fail(entry.id, `Derived from names ${ref}, which is not a constraint or intent in INTENT`);
-    }
+    } else fail(entry.id, `Derived from names ${ref}, which is neither a registry entry nor a file`);
   }
   const proof = get('Proof');
   if (proof) {

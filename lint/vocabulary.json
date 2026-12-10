@@ -140,11 +140,6 @@
       "reason": "the Agent definition and ADR 0001 define an agent as a \"durable rule service\""
     },
     {
-      "file": "harness/INTENT.json",
-      "term": "rule service",
-      "reason": "cites ADR 0001's definition of an agent as a \"durable rule service\""
-    },
-    {
       "file": "harness/design.md",
       "term": "rule service",
       "reason": "the Agent definition and ADR 0001 define an agent as a \"durable rule service\""

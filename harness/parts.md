@@ -19,4 +19,3 @@ This list is the source for which harness parts this project relies on. Update i
 | Agent permissions | `.claude/settings.json` | [R-0003](registry.md#r-0003-protected-materials-for-agents) |
 | Delivery manifest | `pnpm manifest`, git-ignored `harness/manifest.jsonl` | [AGENTS.md](../AGENTS.md) |
 | Installed delivery skills | `.agents/skills/`, `.claude/skills/`, `skills-lock.json` | use-only, [AGENTS.md](../AGENTS.md) |
-| Project intent | [harness/INTENT.json](INTENT.json) | owner confirmed 2026-12-10 |
