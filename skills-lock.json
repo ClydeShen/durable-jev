@@ -14,14 +14,6 @@
       "source": "pbakaus/impeccable",
       "sourceType": "github"
     },
-    "intent-modeling": {
-      "commit": "3e91c04a3706eca2b6f4aea5f8d8aedc3db94f63",
-      "computedHash": "c3bf6d9e36eab8cd9d85b36b1bbb27371026357c5c700105ed86dee6a2c2dcd9",
-      "ref": "main",
-      "skillPath": "incubator/intent-modeling/candidate/intent-modeling/SKILL.md",
-      "source": "ClydeShen/skills",
-      "sourceType": "github"
-    },
     "ui-ux-pro-max": {
       "computedHash": "",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",

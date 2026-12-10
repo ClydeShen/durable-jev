@@ -10,7 +10,7 @@ Use the active work branch defined in [branch-strategy.md](docs/branch-strategy.
 The direction is [spec.md, section 18](harness/spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07).
 M1 (T9.1) and M2 (T9.2) are accepted and archived (`milestone/01-domain-contract`,
 `milestone/02-logistics-domain`). M3 (T9.3), LLM judgement, is in progress: work packages 1-3
-are committed; next is work package 4 (evidence). The handoff commit's parent is `fce6d9d`; the
+are committed; next is work package 4 (evidence). The handoff commit's parent is `27ed768`; the
 working tree is clean after it, and the branch is not pushed.
 
 ## Series goal
