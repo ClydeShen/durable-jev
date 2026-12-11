@@ -7,7 +7,7 @@ a tag and backup branch for every experiment slice. Historical evidence and comm
 
 | Branch | Purpose | Policy |
 |---|---|---|
-| `feat/durable-policy-workflow` | The only active experiment branch | Continue all five milestones here; use small commits for intermediate progress |
+| `feat/durable-policy-workflow` | The only active experiment branch | Continue all six milestones here; use small commits for intermediate progress |
 | `main` | Integration mainline | Not necessarily the latest experiment; PR and merge require owner direction |
 | `backup/demo-2026-10-24` | Original runnable demo, `0265a05` | Frozen historical reference |
 | `backup/baseline-2026-10-24-r2` | Official documented baseline, `57373a8` | Frozen comparison and recovery reference |
@@ -16,15 +16,16 @@ Do not rename the two historical reference branches just for naming symmetry. Th
 tags and documented identities remain valid. The original baseline `25c7dbb` remains recoverable
 through tag `baseline-2026-10-24`; r2 is the single normal baseline entry point.
 
-## Five numbered milestone archives
+## Six numbered milestone archives
 
 | Branch to create only after acceptance | Scope | Acceptance boundary |
 |---|---|---|
 | `milestone/01-domain-contract` | Domain contract, `validateDomain`, ports, vocabulary check, published API contract | Drift and vocabulary checks pass; seeded invalid domains reported exactly; boundary rules hold |
 | `milestone/02-logistics-domain` | Logistics moved into `domains/logistics` | Replay 8/8, faults F01–F18, native/A2A and browser behavior unchanged; the rule core has no logistics import |
-| `milestone/03-llm-judgement` | LLM judge and judge capability declaration | Scripted tests and fault cases pass; no real model calls without authorization |
+| `milestone/03-llm-judgement` | LLM judge and judge capability declaration; console UI and logistics domain UI (T9.6) | Scripted tests and fault cases pass; no real model calls without authorization |
 | `milestone/04-insurance-domain` | Second domain on the domain contract | The AI-nativeness acceptance test passes; rule-core changes recorded as contract defects |
 | `milestone/05-cloud-mapping` | `docs/cloud-mapping.md` and `infra/terraform` | Every component mapped with sources; `terraform validate` passes |
+| `milestone/06-formal-verification` | Formal verification design and model (T9.7a, T9.7b) | Every reachable state within the approved bounds checked, every INTENT constraint holds; recorded runs conform to the model |
 
 Tasks and dependencies are in [roadmap.md](../harness/roadmap.md) (P9); checks are in
 [verification-plan.md](verification-plan.md). Current acceptance status is maintained in
@@ -32,7 +33,7 @@ Tasks and dependencies are in [roadmap.md](../harness/roadmap.md) (P9); checks a
 Completion requires the agreed evidence, passing checks,
 synchronized handoff and demo script, and owner confirmation. Create one frozen branch per
 completed milestone from the accepted commit; never develop on or move it. Do not pre-create
-five empty branches. Optional logistics–insurance A2A collaboration is a bonus, not a sixth
+empty branches. Optional logistics–insurance A2A collaboration is a bonus, not a seventh
 required milestone.
 
 Small steps use commits and progress notes, not new branches or tags. All milestones share the

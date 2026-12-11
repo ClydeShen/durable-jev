@@ -15,7 +15,7 @@ working tree is clean after it, and the branch is not pushed.
 
 ## Series goal
 
-Deliver roadmap phase P9, M2 to M5, one work package after another, stopping only at the points
+Deliver roadmap phase P9, M2 to M6, in the order the [roadmap](harness/roadmap.md#p9-durable-agent-rule-core-and-domains) gives, one work package after another, stopping only at the points
 below. Each milestone's acceptance is its roadmap row; [spec 18](harness/spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07)
 owns the direction.
 
@@ -68,13 +68,14 @@ Owner action: review the `.claude/settings.json` deny rules in the working tree
 Open items:
 
 - The rule engine still names the lookup table `mixing` / `mixingMatrix`; the contract calls its
-  categories `lookupTableCategories`.
+  categories `lookupTableCategories` (T9.8).
 - R29 keeps its material reference through `materialRefs` (spec 18.4).
 - The investigation desk has no direct test with a synthetic domain; replay and faults cover it.
 - `agent-core` tests `agent-summary.test.ts` and `rule-pack.test.ts` read the logistics materials
-  by path; a synthetic domain fixture would remove that.
-- The launcher and the coordinator accept exactly one domain.
-- Refusal messages insert role labels verbatim ("only Transport planner can decide on a proposal").
+  by path; a synthetic domain fixture would remove that (T9.8).
+- The launcher and the coordinator accept exactly one domain (T9.6 organizes the launcher per domain).
+- Refusal messages insert role labels verbatim ("only Transport planner can decide on a proposal")
+  (T9.6).
 
 ## Execution constraints
 

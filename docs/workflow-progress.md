@@ -16,6 +16,7 @@ Milestone scope and acceptance are owned by [branch-strategy.md](branch-strategy
 | M3 LLM judgement | In progress on `feat/durable-policy-workflow` | Scripted tests and fault cases pass; no real calls without authorization |
 | M4 insurance domain | Not started | AI-native acceptance test passes; rule-core changes recorded as contract defects |
 | M5 cloud mapping | Not started | Every component mapped with sources; `terraform validate` passes |
+| M6 formal verification | Not started | Every reachable state within the approved bounds checked, every INTENT constraint holds; recorded runs conform to the model |
 | Optional: logistics-insurance A2A collaboration | Not started | - |
 
 M1 and M2 are accepted and archived.
