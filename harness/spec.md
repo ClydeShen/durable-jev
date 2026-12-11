@@ -452,8 +452,15 @@ generated from the declaration.
   domain UI shows their refusals as returned.
 - A domain UI is optional. The insurance domain (M4) needs none: its acceptance is unchanged and
   the console UI shows its cases.
-- Service control is a console UI capability, not a business role: logistics no longer declares
-  `technicalEvaluator`.
+- Fault injection (stopping and restarting an agent's service) is a console UI capability that
+  belongs to no role. Logistics no longer declares `technicalEvaluator` or its demo operator, and
+  the domain contract drops `presentation.serviceControlRoles`: a domain does not decide who may
+  inject faults. The protected PRD's "Technical evaluator" means the person evaluating the
+  demo, not a domain role.
+- Layers, from deep to surface: the rule core knows no domain; a domain supplies its policy, rule
+  packs, roles and presentation as data; the agents' published API is the only way in; the
+  console UI observes the whole system and injects faults; a domain UI lets a person in one of the
+  domain's roles do business operations. Neither UI evaluates a rule.
 - Stack: React with [UI SDK](https://github.com/vercel-labs/ui) (`@ui-sdk/react`) for every
   interactive behavior, styled with Tailwind using the shadcn design system (CSS-variable theme,
   `cn`, preset look). No shadcn component that brings its own primitives (Base UI, Radix, React

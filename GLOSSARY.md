@@ -54,6 +54,16 @@ one of the domain's roles, sees the human tasks assigned to them and acts on the
 agents' published interface. It never evaluates a rule.
 _Avoid_: operator UI, role switcher, front office
 
+**Role**:
+A kind of person a domain declares, such as a dispatcher. A person acts in one role in a domain
+UI; the services check every decision against the role it needs.
+_Avoid_: user type, persona
+
+**Fault injection**:
+A console UI capability that stops or restarts an agent's service to show recovery. It belongs to
+no role and is not a business operation.
+_Avoid_: crash button
+
 **Investigation**:
 A durable, multi-step LLM loop inside an agent that chooses its own tools to find
 evidence or an alternative when rules cannot reach a result, and ends with a proposal a person
