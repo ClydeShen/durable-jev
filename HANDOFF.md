@@ -54,6 +54,7 @@ with 4.
    `LeafInput.previous` while the inputs are unchanged, so the judge is not asked again.
 4. Evidence: fault scenarios (uncertain answer waits and a decision settles it, malformed output,
    invalid citation, changed inputs ask again) and a synthetic domain through `domain:check`.
+Between 4 and 5: roadmap T9.6, console UI and logistics domain UI (spec 18.8).
 5. Console: rationale and citations in the rule details; docs, demo report scene and evidence.
 
 ## Carried from M2

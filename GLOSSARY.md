@@ -41,11 +41,18 @@ human tasks they raise, survives restarts and long waits, and is visible to othe
 its agent card. An LLM-driven loop is never called an agent.
 _Avoid_: Durable Jev Agent (historical label only), domain agent, rule service, business module
 
-**Console**:
-The domain-agnostic user interface over the agents' published interface. It shows cases, rules,
-agents, human tasks and judgements, and renders each domain's content only from what that domain
-declares.
+**Console UI**:
+The domain-agnostic back-end view over the agents' published interface. It makes the running
+system transparent: cases, rules, agents, human tasks, judgements, events and replays, plus demo
+controls such as stopping a service. It performs no business operation, and renders each domain's
+content only from what that domain declares.
 _Avoid_: UI, web app, dashboard (as the name)
+
+**Domain UI**:
+A domain's own business front end, simulating what that domain's users see: a person signs in as
+one of the domain's roles, sees the human tasks assigned to them and acts on them through the
+agents' published interface. It never evaluates a rule.
+_Avoid_: operator UI, role switcher, front office
 
 **Investigation**:
 A durable, multi-step LLM loop inside an agent that chooses its own tools to find

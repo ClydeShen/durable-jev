@@ -35,6 +35,12 @@
       "date": "2026-12-11",
       "kind": "general-agreement",
       "summary": "From the properties the agent listed from the design and runtime controls, the owner chose as the system properties: human gates cannot be bypassed, the first accepted decision holds, no stale results, completion only on a valid pass, side effects at most once, restarts preserve state, only rules and people decide, and no case gets stuck."
+    },
+    {
+      "id": "source-console-and-domain-ui",
+      "date": "2026-12-11",
+      "kind": "general-agreement",
+      "summary": "The owner named two user interfaces: the console UI, which shows logs, replays the demo and makes the back-end system transparent, with no business operation; and a domain UI per domain, such as the logistics domain UI with its own theme imitating a simple SaaS, which simulates what that domain's users see and do in each role. The owner agreed the signal that the audience finds no business operation in the console UI, operates only in a domain UI as a role, and sees each resulting state change in the console UI."
     }
   ],
   "actors": [
@@ -83,7 +89,8 @@
       "basis": [
         "source-demo-goal",
         "source-decoupling-and-verification",
-        "source-intent-wording"
+        "source-intent-wording",
+        "source-console-and-domain-ui"
       ],
       "boundaries": {
         "allows": [
@@ -93,7 +100,11 @@
           "The API gateway or the console evaluates a rule itself."
         ]
       },
-      "reviewed": "2026-12-11"
+      "reviewed": "2026-12-11",
+      "signal": {
+        "observe": "Whether the audience can find any business operation in the console UI, and whether each business operation done in a domain UI as one of the domain's roles shows its state change in the console UI.",
+        "method": "Drive the running demo: confirming dispatch as the dispatcher in the logistics domain UI turns R40 to PASS and the case to Dispatched in the console UI; the check fails if the console UI can still decide a human task or switch business role."
+      }
     },
     {
       "id": "intent-verified-state-logic",

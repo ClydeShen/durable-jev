@@ -274,10 +274,10 @@ tasks in [roadmap.md](roadmap.md).
    determinism and testability. Less hand-written code may result; it is not a goal or an
    acceptance criterion.
 7. **No cost comparison experiments and no independent answer-key evaluation.**
-8. **The console is decoupled.** The UI is a client of the agents' published API, not of rule-core
-   internals, and it knows no domain. Domain-specific presentation is data the domain declares
-   (field labels, case summary fields, entry-form schema) that the console renders generically;
-   domains ship no UI code.
+8. **The console UI is decoupled.** The console UI is a client of the agents' published API, not
+   of rule-core internals, and it knows no domain. Domain-specific presentation in it is data the
+   domain declares (field labels, case summary fields, entry-form schema) that it renders
+   generically. A domain's business front end is its domain UI (18.8), not part of the console UI.
 
 Unchanged: the tech stack, the scripted-development rule and live-call authorization (sections 1
 and 17; LLM judgements use the existing provider stack and are scripted during development),
@@ -354,6 +354,7 @@ domains/
     materials/                     Protected source material, same layout as today's eval/materials
       policy-v1.md  rules.json  policy-parameters.json  facts-catalog.md
       cases/  mock-data/  screening/  authoring/
+    ui/                            Optional domain UI, @durable-jev/domain-<id>-ui (18.8)
   insurance/                       @durable-jev/domain-insurance, same shape
 docs/
   cloud-mapping.md
@@ -382,7 +383,8 @@ Boundary rules (enforced by dependency-cruiser):
   domain ids are imported dynamically by package name, `@durable-jev/domain-<id>`.
 - `domain-contract` depends only on pure packages (`contracts`, `rule-engine` types).
 - Domains never import each other or rely on each other's terms; cross-domain work goes through A2A. Each domain stays self-contained: its folder holds everything it needs besides the rule core.
-- The console (`apps/web`) imports no rule-core or domain package. It depends only on the published HTTP API contract and renders domain-specific content from what a domain declares. Its current coupling to rule-core packages and logistics words is removed in M1 and M2.
+- The console UI (`apps/web`) imports no rule-core or domain package. It depends only on the published HTTP API contract and renders domain-specific content from what a domain declares.
+- A domain UI (`domains/<id>/ui`) imports no rule-core package and no other domain; it depends only on the published HTTP API contract (18.8).
 
 Naming conventions:
 
@@ -431,3 +433,35 @@ generated from the declaration.
 - Scope: shown by tests on a synthetic domain and by fault scenarios. Logistics and its demo are
   unchanged; insurance (M4) is the first domain to use the LLM judge. The console shows a
   judgement's rationale and citations in the rule details when present.
+
+### 18.8 Console UI and domain UI (owner decision, 2026-12-11)
+
+[GLOSSARY.md](../GLOSSARY.md) defines both terms.
+
+- The console UI is back-end transparency only: logs, events, rule and agent graphs, judgements,
+  replays and demo controls (stopping and starting services, resets, playback). It performs no
+  business operation and offers no business role to act in; it shows which role a case waits on.
+- Business operations move to a domain UI: entering a case, deciding human tasks, confirming an
+  investigation's proposal, completing a case and the simulated business events. A person signs
+  in as one of the domain's roles and sees the tasks assigned to that role.
+- Each domain may ship its own domain UI with its own theme and role-specific screens; logistics
+  has one, imitating a simple SaaS product. It lives in the domain's folder as `ui/`, a separate
+  workspace package `@durable-jev/domain-<id>-ui`.
+- Both UIs are clients of the agents' published API only: neither imports a rule-core package,
+  and neither evaluates a rule. Role, approval and completion checks stay in the services; a
+  domain UI shows their refusals as returned.
+- A domain UI is optional. The insurance domain (M4) needs none: its acceptance is unchanged and
+  the console UI shows its cases.
+- Service control is a console UI capability, not a business role: logistics no longer declares
+  `technicalEvaluator`.
+- Stack: React with [UI SDK](https://github.com/vercel-labs/ui) (`@ui-sdk/react`) for every
+  interactive behavior, styled with Tailwind using the shadcn design system (CSS-variable theme,
+  `cn`, preset look). No shadcn component that brings its own primitives (Base UI, Radix, React
+  Aria) is installed, so there is one behavior layer. Versions are pinned; UI SDK is in beta. The
+  console UI keeps its stack.
+- The layout explains itself: folder names, file names and code names are the same words
+  (kebab-case on disk). `src/roles/<role-id>/workspace.tsx` is what one declared role sees after
+  signing in; `src/tasks/<rule-id>.tsx` exists only for a human-gate rule that needs its own form,
+  and `src/tasks/default.tsx` serves the others. A test fails when a role folder or task file names
+  no declared role or human-gate rule, or a declared role has no folder. `ui/AGENTS.md` routes an
+  agent: what to read, the steps, what to produce; `domains/AGENTS.md` links to it.
