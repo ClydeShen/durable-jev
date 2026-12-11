@@ -1,0 +1,266 @@
+{
+  "id": "durable-agent-demo-intent",
+  "title": "Durable agent demo intent",
+  "updated": "2026-12-11",
+  "sources": [
+    {
+      "id": "source-demo-goal",
+      "date": "2026-12-11",
+      "kind": "user",
+      "translatedFrom": "zh",
+      "quote": "I will present this demo, and a technical CEO will watch how the demo runs. I want the technical CEO to realize that the future durable agent is not limited to durable pi: the durable agent concept will shape future system architecture design, and major vendors and the industry are moving in this direction. For the demo itself, once it is complete, I want the core to map onto a real combination of Azure or AWS services, with the architecture decoupling the rule core from the surface behaviour logic. The demo is divided into deep modules such as the rule core, shallow modules such as the policy layer, and a behaviour layer such as the API gateway or UI layer, and shows what the properties of the whole system are; and how formal verification can guarantee the theoretical completeness of the whole system, unifying the theory with the code implementation."
+    },
+    {
+      "id": "source-pi-durable",
+      "date": "2026-12-11",
+      "kind": "user",
+      "translatedFrom": "zh",
+      "quote": "Durable pi is the agent used in this system; it is in the code, and there is also research about durable pi."
+    },
+    {
+      "id": "source-decoupling-and-verification",
+      "date": "2026-12-11",
+      "kind": "user",
+      "translatedFrom": "zh",
+      "quote": "Yes: different rule packs are different domains, and this is the form of the decoupling. Formal verification means that the system has many states; the transitions between these states and the behaviour the agents show must be formally verified, guaranteeing that the logic is complete."
+    },
+    {
+      "id": "source-intent-wording",
+      "date": "2026-12-11",
+      "kind": "general-agreement",
+      "summary": "The owner chose the wording that Pi Durable is the durable runtime the system's investigations use; agreed that decoupling allows a different domain to supply its own rule packs with the rule core unchanged and rejects the API gateway or the console evaluating a rule itself; confirmed that the logic is complete when a model checker shows every reachable case state has a defined next step or is final and recorded runs of the code are checked against the same model, and that testing only chosen scenarios does not count; and asked that the entries use the project's established terms."
+    },
+    {
+      "id": "source-system-properties",
+      "date": "2026-12-11",
+      "kind": "general-agreement",
+      "summary": "From the properties the agent listed from the design and runtime controls, the owner chose as the system properties: human gates cannot be bypassed, the first accepted decision holds, no stale results, completion only on a valid pass, side effects at most once, restarts preserve state, only rules and people decide, and no case gets stuck."
+    }
+  ],
+  "actors": [
+    {
+      "id": "actor-technical-ceo",
+      "meaning": "A technical CEO who watches the demo run.",
+      "status": "stated",
+      "basis": [
+        "source-demo-goal"
+      ],
+      "reviewed": "2026-12-11"
+    }
+  ],
+  "intents": [
+    {
+      "id": "intent-ceo-sees-durable-agent-architecture",
+      "kind": "goal",
+      "meaning": "After watching the demo, the technical CEO recognizes that the durable agent is not limited to Pi Durable, the durable runtime the system's investigations use, but is a concept that will shape future system architecture design, and that major vendors and the industry are moving in this direction.",
+      "actor": "actor-technical-ceo",
+      "state": "active",
+      "status": "endorsed",
+      "basis": [
+        "source-demo-goal",
+        "source-pi-durable",
+        "source-intent-wording"
+      ],
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "intent-core-maps-to-cloud-services",
+      "kind": "goal",
+      "meaning": "Once the demo is complete, its core maps onto a real combination of Azure or AWS services.",
+      "state": "active",
+      "status": "stated",
+      "basis": [
+        "source-demo-goal"
+      ],
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "intent-layered-decoupling",
+      "kind": "goal",
+      "meaning": "The architecture decouples the rule core from the surface behaviour logic: deep modules such as the rule core, shallow modules such as a domain's policy and rule packs, and a behaviour layer such as the API gateway or the console, with the properties of the whole system shown.",
+      "state": "active",
+      "status": "endorsed",
+      "basis": [
+        "source-demo-goal",
+        "source-decoupling-and-verification",
+        "source-intent-wording"
+      ],
+      "boundaries": {
+        "allows": [
+          "A different domain supplies its own rule packs while the rule core is unchanged."
+        ],
+        "rejects": [
+          "The API gateway or the console evaluates a rule itself."
+        ]
+      },
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "intent-verified-state-logic",
+      "kind": "goal",
+      "meaning": "The transitions between the system's states and the behaviour its agents show are formally verified, so the logic is complete, and the theory and the code implementation are one.",
+      "state": "active",
+      "boundaries": {
+        "allows": [
+          "A model checker explores every reachable case state and shows that each one has a defined next step or is final, and recorded runs of the code are checked against the same model."
+        ],
+        "rejects": [
+          "Only a chosen set of example scenarios is tested, with no model of all states and transitions."
+        ]
+      },
+      "status": "endorsed",
+      "basis": [
+        "source-demo-goal",
+        "source-decoupling-and-verification",
+        "source-intent-wording"
+      ],
+      "reviewed": "2026-12-11"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "constraint-human-gate-not-bypassed",
+      "meaning": "A human gate passes only when every step of its chain was approved by a person of the step's role, before the step expired, for the rule inputs the task is bound to, and by different people where the chain requires it.",
+      "origin": {
+        "kind": "decision",
+        "name": "system properties"
+      },
+      "appliesTo": [
+        "intent-verified-state-logic",
+        "intent-layered-decoupling"
+      ],
+      "predicate": "gate(r) = PASS implies, for every step s of the current chain of r: s.decision = approve, role(s.actor) = s.role, s.decidedAt < s.expiresAt, s.inputFingerprint = fingerprint(r), and if the chain requires distinct actors, no two steps share an actor.",
+      "status": "endorsed",
+      "basis": [
+        "source-system-properties"
+      ],
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "constraint-first-decision-holds",
+      "meaning": "Of the decisions on one human task, only the first accepted one takes effect; a decision on a stale or closed task is refused.",
+      "origin": {
+        "kind": "decision",
+        "name": "system properties"
+      },
+      "appliesTo": [
+        "intent-verified-state-logic",
+        "intent-layered-decoupling"
+      ],
+      "predicate": "Once task t closes with decision d, t keeps d and every later decision on t is refused; a decision on t for a revision or input fingerprint other than t's binding is refused.",
+      "status": "endorsed",
+      "basis": [
+        "source-system-properties"
+      ],
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "constraint-no-stale-results",
+      "meaning": "When a rule's inputs change, every result that depends on them is invalidated and every human task bound to the old inputs is superseded; no conclusion uses a result computed from older inputs.",
+      "origin": {
+        "kind": "decision",
+        "name": "system properties"
+      },
+      "appliesTo": [
+        "intent-verified-state-logic",
+        "intent-layered-decoupling"
+      ],
+      "predicate": "Every outcome o used in a case's current revision has o.fingerprint = fingerprint(o.rule, current inputs); an open human task whose fingerprint differs from the current one is cancelled and linked by supersededBy.",
+      "status": "endorsed",
+      "basis": [
+        "source-system-properties"
+      ],
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "constraint-complete-only-on-valid-pass",
+      "meaning": "A case becomes completed only if, when a person of the completion role confirms, the gate rule's outcome for the current revision is PASS.",
+      "origin": {
+        "kind": "decision",
+        "name": "system properties"
+      },
+      "appliesTo": [
+        "intent-verified-state-logic",
+        "intent-layered-decoupling"
+      ],
+      "predicate": "A transition of case c to COMPLETED at time t implies role(confirmer) = completion.role and outcome(completion.gateRule, currentRevision(c, t)) = PASS.",
+      "status": "endorsed",
+      "basis": [
+        "source-system-properties"
+      ],
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "constraint-side-effect-at-most-once",
+      "meaning": "A side effect runs at most once per operation id, across retries and restarts.",
+      "origin": {
+        "kind": "decision",
+        "name": "system properties"
+      },
+      "appliesTo": [
+        "intent-verified-state-logic",
+        "intent-layered-decoupling"
+      ],
+      "predicate": "For every operation id k, the number of executed side effects with id k is at most 1.",
+      "status": "endorsed",
+      "basis": [
+        "source-system-properties"
+      ],
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "constraint-restart-preserves-state",
+      "meaning": "After a restart, every case, rule outcome and human task is in the state its last committed transition left it in, and work continues from there.",
+      "origin": {
+        "kind": "decision",
+        "name": "system properties"
+      },
+      "appliesTo": [
+        "intent-verified-state-logic",
+        "intent-layered-decoupling"
+      ],
+      "predicate": "For every restart: state after recovery = state after the last committed transition before the restart.",
+      "status": "endorsed",
+      "basis": [
+        "source-system-properties"
+      ],
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "constraint-only-rules-and-people-decide",
+      "meaning": "Only rules and people move a case: an LLM never completes a case, decides a human task or changes a revision; an investigation only submits a proposal, which becomes a revision only after a person confirms it.",
+      "origin": {
+        "kind": "decision",
+        "name": "system properties"
+      },
+      "appliesTo": [
+        "intent-verified-state-logic",
+        "intent-layered-decoupling"
+      ],
+      "predicate": "Every transition to COMPLETED, every human task decision and every new revision is caused by a rule evaluation or a person's action; the only state an investigation writes is its proposal and its own records.",
+      "status": "endorsed",
+      "basis": [
+        "source-system-properties"
+      ],
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "constraint-no-stuck-case",
+      "meaning": "Every case eventually reaches a final state or waits on an open human task for a named role; no case is stuck anywhere else.",
+      "origin": {
+        "kind": "decision",
+        "name": "system properties"
+      },
+      "appliesTo": [
+        "intent-verified-state-logic",
+        "intent-layered-decoupling"
+      ],
+      "predicate": "In every behaviour of the system, every case eventually reaches a state that is final or has an open human task with a role, and every reachable case state is final, waits on such a task, or has an enabled transition.",
+      "status": "endorsed",
+      "basis": [
+        "source-system-properties"
+      ],
+      "reviewed": "2026-12-11"
+    }
+  ]
+}

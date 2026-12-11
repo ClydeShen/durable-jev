@@ -17,7 +17,7 @@ Each change has one approval level. The names follow the host permission levels,
 | Change or remove a check, its configuration, exceptions or baseline                                          | review   |
 | Merge lessons, set a lesson to `strong`, or remove a lesson                                                  | review   |
 | Set a lesson to `accepted`                                                                                   | ask      |
-| Change the meaning of the glossary                                                                           | ask      |
+| Change the meaning of the glossary or INTENT                                                                 | ask      |
 | Change agent permissions or hooks, or act outside the files, such as an install or a Git setting             | ask      |
 
 Only the **Maintain rules and checks** steps change or remove a registry entry, merge lessons, or set a lesson to `strong` or `accepted`.

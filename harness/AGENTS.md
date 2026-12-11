@@ -13,4 +13,5 @@ How agent work is governed in this project. This file routes; it holds no rules.
 | You act on a lesson beyond recording it | [lesson-loop.md](lesson-loop.md), then the lesson by its ID in [lessons.md](lessons.md) | the lesson's next state is clear |
 | A milestone ended, a serious problem happened, or a `recurring` lesson has no proposal | [maintain.md](maintain.md) | maintenance is complete |
 | You need to know which harness parts the project uses, or where they live | [parts.md](parts.md) | you found the part |
+| You judge a requirement, epic or change, or answer about goals, scope, priority, risk, impact, trade-offs or done | [INTENT.json](INTENT.json), read through the intent-modeling skill's query script | the related intents, constraints and exclusions and their paths are found |
 | None of the above | nothing in `harness/` | — |
