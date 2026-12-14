@@ -27,6 +27,11 @@
       "entry": ["src/main.tsx"],
       "project": ["src/**/*.{ts,tsx}"]
     },
+    "domains/*/ui": {
+      "ignoreDependencies": ["tailwindcss"],
+      "entry": ["src/main.tsx"],
+      "project": ["src/**/*.{ts,tsx}"]
+    },
     "tools/launcher": {
       "entry": ["src/main.ts", "src/demo-reset.ts"],
       "project": ["src/**/*.ts"]

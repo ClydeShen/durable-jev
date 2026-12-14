@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/*
   - domains/*
+  - domains/*/ui
   - tools/*
   - spikes/*
   - eval/runner

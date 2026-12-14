@@ -67,6 +67,17 @@ module.exports = {
       },
     },
     {
+      name: 'domain-ui-imports-only-published-api',
+      severity: 'error',
+      comment:
+        'A domain UI renders from the published HTTP API contract only; it imports no rule-core package, no domain package and no other domain.',
+      from: { path: '^domains/([^/]+)/ui/src/' },
+      to: {
+        path: ['^packages/', '^@durable-jev/', '^domains/'],
+        pathNot: ['^packages/agent-api/', '^@durable-jev/agent-api$', '^domains/$1/ui/'],
+      },
+    },
+    {
       name: 'rule-core-imports-no-domain',
       severity: 'error',
       comment:
