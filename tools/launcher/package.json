@@ -6,6 +6,7 @@
   "dependencies": {
     "@durable-jev/agent-core": "workspace:*",
     "@durable-jev/domain-contract": "workspace:*",
+    "@durable-jev/domain-insurance": "workspace:*",
     "@durable-jev/domain-logistics": "workspace:*"
   }
 }

@@ -124,8 +124,8 @@ flowchart TD
 | DP-11 | 领域契约收口 | 重构 | ✅ done |
 | DP-12 | 规则核心测试不再读取物流材料 | 测试 | ✅ done |
 | DP-13 | 保险领域验收的准备和权限 | 准备 | ✅ done |
-| DP-14 | 干净上下文 agent 编写保险领域 | 验收 | 🔵 ready |
-| DP-15 | 契约缺陷处理和 M4 验收 | 验收 | ⚫ blocked by DP-14 |
+| DP-14 | 干净上下文 agent 编写保险领域 | 验收 | ✅ done |
+| DP-15 | 契约缺陷处理和 M4 验收 | 验收 | 🔵 in progress（等待用户审阅并锁定材料） |
 
 ### 建议顺序（2026-12-14）
 
@@ -161,15 +161,14 @@ flowchart TD
     classDef done fill:#2f9e44,stroke:#2f9e44,color:#fff
     classDef ready fill:#1971c2,stroke:#1971c2,color:#fff
     classDef blocked fill:#495057,stroke:#495057,color:#fff
-    class DP11,DP12,DP13 done
-    class DP14 ready
-    class DP15 blocked
+    class DP11,DP12,DP13,DP14 done
+    class DP15 ready
 ```
 <!-- contract-progress:end -->
 
 **图例：** 与第一个 epic 相同。
 
-**当前状态（2026-12-15）：** 已关闭 3 个（DP-11、DP-12、DP-13），未关闭 2 个。下一个是 DP-14。
+**当前状态（2026-12-15）：** 已关闭 4 个（DP-11、DP-12、DP-13、DP-14），未关闭 1 个（DP-15 进行中，等待用户审阅保险材料并执行 `pnpm materials:lock`）。
 
 ## Epic: 映射：每个组件都能对应到 AWS 和 Azure
 

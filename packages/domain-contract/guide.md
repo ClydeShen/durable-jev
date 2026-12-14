@@ -24,17 +24,14 @@ package; other domains reach it only through its agents.
 
 ## Concept
 
-The rule core evaluates cases against rules. A domain supplies everything that is about the
-industry:
-
+The rule core evaluates cases against rules. A domain supplies everything about the industry:
 1. A **policy** in the domain's own words, and the **rule pack** derived from it.
 2. **Facts**: typed business data per case, read by the rules.
 3. Each rule has one **evaluation kind** that decides how it gets its result.
 4. **Evaluators** and **tools** as code, **agents** that own the rules, **roles** that decide
    human gates, **cases**, and **presentation** data for the console.
 
-The runnable minimal example is [`src/test-fixtures/minimal/`](src/test-fixtures/minimal/): read its
-`src/index.ts` beside this guide. It is a motor-claim domain of three rules.
+The runnable minimal example is [`src/test-fixtures/minimal/`](src/test-fixtures/minimal/) (`src/index.ts`).
 
 ## Steps
 
@@ -46,7 +43,7 @@ The runnable minimal example is [`src/test-fixtures/minimal/`](src/test-fixtures
      src/index.ts            export default defineDomain({ ... })
      src/evaluators/<id>.ts  one file per evaluator; file name = evaluator id
      src/tools/<id>.ts       one file per tool; file name = tool id
-   src/investigations/<id>.ts  one file per investigation; file name = id
+     src/investigations/<id>.ts  one file per investigation; file name = id
      materials/              policy-v1.md, rules.json, policy-parameters.json, cases/
    ```
 
@@ -143,8 +140,8 @@ export const priorClaims = defineEvaluator({
 `create` runs once per agent start with an `EvaluatorContext`: `db` (the owning agent's database,
 your migrations applied), `durable` and `materialsDirectory`. The returned function runs once per
 rule evaluation, must give the same result for the same input and storage, and a throw becomes an
-`ERROR` result. Number migrations from 100. Never import `better-sqlite3`; use the `SqlDatabase`
-type.
+`ERROR` result. Number migrations from 100 for per-case state only (demo reset clears all rows;
+keep static reference data in code or materials). Never import `better-sqlite3`; use `SqlDatabase`.
 
 `durable.once({ operationId, kind, request }, apply)` runs `apply` at most once per `operationId`
 and returns `{ status: 'applied' | 'duplicate', result }`. Use it for an effect that must not
@@ -225,14 +222,16 @@ The roles of the people who decide human gates, declared in `vocabulary.roles` (
 
 ### `cases`
 
-Case files in `materials/cases/`, one per case, named `<idPrefix>-<digits>.json`, for example
-`CLM-001.json`. `cases.read` turns the parsed file into `{ data, scriptedJudgements?, story?,
-revisions?, incidents? }`; `scriptedJudgements` are the answers a scripted judge replays for
-`judgement` rules, so a case runs without a model. `story`, `revisions` (scripted changes, each a
-merge `patch`) and `incidents` (each the `incident` of an investigation) are what the console
-offers on the case. `identify(entered, caseId)` gives a case entered in the console its own ids.
-`caseSchema.parse` validates `data`; `factsOf` must accept it. Cases are materials: add the case,
-do not edit existing ones.
+Case files in `materials/cases/`, named `<idPrefix>-<digits>.json` (e.g. `CLM-001.json`).
+`cases.read` returns `{ data, scriptedJudgements?, story?, revisions?, incidents? }`. `data` must
+parse with `caseSchema`, feed `factsOf`, and carry the `BusinessCase` fields required by
+`CaseRuntime` and `CaseOrchestrator`: `caseId`, `correlationId`, `caseRevision` (positive integer)
+and `entityVersions` (trigger name to integer revision). `story`, `revisions` (merge `patch`es)
+and `incidents` drive console scenes; `identify(entered, caseId)` sets ids on console-entered cases.
+`scriptedJudgements` entries are `{ "questionId": "<ruleId>", "judgement": ... }` (optional
+`inputHash` or `stateIncludes`), replayed without a model; for `open` rules, `judgement` is
+`{ "kind": "open", "status": "PASS"|"FAIL"|"UNCERTAIN", "rationale": "...", "citations": [{ "evidence": "<stateKey>", "quote?": "..." }], "confidence": 0.9 }`
+(`citations[].evidence` names a `judgement.state` key). Cases are materials: add, do not edit existing ones.
 
 ### `presentation`
 
@@ -287,7 +286,7 @@ A deterministic predicate. Block: `"expression": { "passWhen": "<FEEL>", "observ
 ### `code`
 
 Runs a domain evaluator. `ref` is the evaluator id (or one of its `materialRefs`) and must name a declared evaluator.
-No other block. The evaluator returns `{ status, observed? }`.
+No other block. The evaluator returns `{ status, observedValue? }`.
 
 ```json
 { "ruleId": "R02", "version": "1", "title": "Not a repeat claimant", "owner": "intake", "scope": "claim",
@@ -306,11 +305,12 @@ cargo categories that may travel together.
 ### `judgement`
 
 Asks a judge one question and turns its answer into a status. Block `judgement`: `promptVersion`,
-optional `judge`, `question`, `state` (values the judge sees, as FEEL paths), `passWhen` and, for
-open questions, `whenUncertain`. Cases carry `scriptedJudgements` that `pnpm domain:check` replays;
-a missing entry fails the case. `question` is `{ kind: 'choice', text, options }`,
-`{ kind: 'noul', text }` or `{ kind: 'open', text }`. `passWhen` is `choiceIn`, `probabilityAtLeast`,
-`probabilityAtMost`, `selectChoicesAtLeast` or, for `open`, `confidenceAtLeast` (0 to 1 or a parameter).
+optional `judge`, `question` (`{ "kind": "choice", "text", "options" }`, `{ "kind": "noul", "text" }`
+or `{ "kind": "open", "text" }`), `state` (`{ "<key>": "<FEEL path>" }`, keys cited by `citations`),
+`passWhen` (`{ "choiceIn": [...] }`, `{ "probabilityAtLeast": n|"param" }`, `{ "probabilityAtMost": ... }`,
+`{ "selectChoicesAtLeast": ... }`, or for `open`, `{ "confidenceAtLeast": n|"param" }` for `0..1` or
+a declared parameter name), and `whenUncertain` for `open` rules. `pnpm domain:check` replays
+`scriptedJudgements` matched by `questionId === rule.ruleId`; a missing entry fails the case.
 
 `judge` names who answers: `scripted`, `jev` or `llm`. Without it the agent's default judge
 answers. A named judge must answer the question kind (else `EVALUATION_SHAPE`, listing the judges
@@ -330,10 +330,9 @@ task for `whenUncertain: { requiredRole, expiresAfterHours }`; approval gives `P
 ### `humanGate`
 
 Waits for a person's decision or operation. Block `humanGate`: `taskType` (`APPROVAL` or
-`OPERATION`), `steps` (one to three, each `requiredRole` from `vocabulary.roles` and an optional
-`appliesWhen`), `mode` (`sequential` or `parallel`), `distinctActors`, `evidenceRequirements` and
-`expiresAfterHours`. The rule is `WAITING_HUMAN` until the human task is decided. In
-`domain:check` it stays pending; no one decides it.
+`OPERATION`), `steps` (1–3 of `{ "requiredRole": "<role>", "appliesWhen?": { "op": "feel", "expression": "<FEEL>" } }`),
+`mode` (`sequential` or `parallel`), `distinctActors`, `evidenceRequirements` and
+`expiresAfterHours`. The rule is `WAITING_HUMAN` until decided; in `domain:check` it stays pending.
 
 ### `combinator`
 
@@ -391,7 +390,7 @@ values after `valid:` are what would have been accepted. Fix the first issue, re
 | `RULE_PACK_UNREADABLE` | A rules or parameters file is missing or is not JSON |
 | `CASE_FILE_NAME`, `CASE_FILE_INVALID` | Name `<idPrefix>-<digits>.json`; the file must pass `cases.read`, `caseSchema` and `factsOf` |
 | `UNKNOWN_SUMMARY_FIELD` | Add the path to `presentation.fieldLabels` |
-| `UNKNOWN_EVALUATOR` | A `code` rule's `ref` is not a declared evaluator id |
+| `UNKNOWN_EVALUATOR`, `EVALUATOR_OWNER_MISMATCH` | A `code` rule's `ref` is not a declared evaluator id, or its `owner` differs from the evaluator's `owner` |
 | `MISSING_REFERENCE`, `UNDECLARED_DEPENDENCY` | A rule or expression names a rule that does not exist or is not in `dependsOn` |
 | `EVALUATION_SHAPE`, `DOMAIN`, `SCOPE_MISMATCH`, `CYCLE` | The block does not match the kind; a scope, role, owner or trigger is outside the vocabulary; a scope or dependency is wrong |
 | other, with a rule id | A rule-pack error from the rule core; `valid:` lists the allowed values |

@@ -211,6 +211,9 @@ importers:
       '@durable-jev/agent-transport':
         specifier: workspace:*
         version: link:../../packages/agent-transport
+      '@durable-jev/domain-insurance':
+        specifier: workspace:*
+        version: link:../../domains/insurance
       '@durable-jev/domain-logistics':
         specifier: workspace:*
         version: link:../../domains/logistics
@@ -248,6 +251,9 @@ importers:
       '@durable-jev/domain-contract':
         specifier: workspace:*
         version: link:../../packages/domain-contract
+      '@durable-jev/domain-insurance':
+        specifier: workspace:*
+        version: link:../../domains/insurance
       '@durable-jev/domain-logistics':
         specifier: workspace:*
         version: link:../../domains/logistics
@@ -660,6 +666,9 @@ importers:
       '@durable-jev/domain-contract':
         specifier: workspace:*
         version: link:../../packages/domain-contract
+      '@durable-jev/domain-insurance':
+        specifier: workspace:*
+        version: link:../../domains/insurance
       '@durable-jev/domain-logistics':
         specifier: workspace:*
         version: link:../../domains/logistics

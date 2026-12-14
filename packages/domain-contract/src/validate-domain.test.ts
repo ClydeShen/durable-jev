@@ -151,6 +151,20 @@ describe('validateDomain on seeded unknown references', () => {
     ])
   })
 
+  it('reports a code rule whose owner differs from its evaluator owner', () => {
+    const changed = { ...minimal, evaluators: [{ ...minimal.evaluators[0], owner: 'review' }] }
+    expect(issuesOf(changed as DomainDefinition)).toEqual([
+      {
+        code: 'EVALUATOR_OWNER_MISMATCH',
+        contractType: 'RuleDefinition',
+        path: 'rulePack.rules[R02]',
+        ruleId: 'R02',
+        message: 'code rule R02 is owned by intake, but evaluator ledger-lookup is owned by review',
+        validValues: ['review'],
+      },
+    ])
+  })
+
   it('reports a rule that depends on an unknown rule', () => {
     const changed = editRules((rules) => {
       rules[1] = { ...rules[1], dependsOn: ['R99'] }

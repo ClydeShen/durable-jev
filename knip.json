@@ -17,11 +17,12 @@
     "apps/agent": {
       "entry": ["src/main.ts"],
       "project": ["src/**/*.ts"],
-      "ignoreDependencies": ["@durable-jev/domain-logistics"]
+      "ignoreDependencies": ["@durable-jev/domain-insurance", "@durable-jev/domain-logistics"]
     },
     "apps/coordinator": {
       "entry": ["src/main.ts"],
-      "project": ["src/**/*.ts"]
+      "project": ["src/**/*.ts"],
+      "ignoreDependencies": ["@durable-jev/domain-insurance"]
     },
     "apps/web": {
       "entry": ["src/main.tsx"],
@@ -34,7 +35,8 @@
     },
     "tools/launcher": {
       "entry": ["src/main.ts", "src/demo-reset.ts"],
-      "project": ["src/**/*.ts"]
+      "project": ["src/**/*.ts"],
+      "ignoreDependencies": ["@durable-jev/domain-insurance"]
     },
     "tools/domain-check": {
       "entry": ["src/main.ts"],

@@ -67,6 +67,43 @@ export function ruleConstraintsOf(definition: DomainDefinition): RuleConstraints
   }
 }
 
+function codeEvaluatorRef(rule: JsonObject): string | undefined {
+  const evaluation = rule.evaluation
+  return isObject(evaluation) && evaluation.kind === 'code' && typeof evaluation.ref === 'string'
+    ? evaluation.ref
+    : undefined
+}
+
+function evaluatorOwnerIssues(definition: DomainDefinition, input: unknown): DomainIssue[] {
+  if (!isObject(input) || !Array.isArray(input.rules)) return []
+  const agentIds = new Set(definition.agents.map((agent) => agent.id))
+  const evaluatorByRef = new Map(
+    definition.evaluators.flatMap((evaluator) =>
+      evaluatorRefs(evaluator).map((ref) => [ref, evaluator] as const),
+    ),
+  )
+  return input.rules.flatMap((rule): DomainIssue[] => {
+    if (!isObject(rule) || typeof rule.ruleId !== 'string' || typeof rule.owner !== 'string') {
+      return []
+    }
+    const ref = codeEvaluatorRef(rule)
+    const evaluator = ref ? evaluatorByRef.get(ref) : undefined
+    if (!evaluator || !agentIds.has(evaluator.owner) || rule.owner === evaluator.owner) return []
+    return [
+      {
+        ...issueAt(
+          'RuleDefinition',
+          `rulePack.rules[${rule.ruleId}]`,
+          'EVALUATOR_OWNER_MISMATCH',
+          `code rule ${rule.ruleId} is owned by ${rule.owner}, but evaluator ${evaluator.id} is owned by ${evaluator.owner}`,
+          [evaluator.owner],
+        ),
+        ruleId: rule.ruleId,
+      },
+    ]
+  })
+}
+
 /**
  * Validates the domain's rule pack with the rule engine, against the domain's vocabulary, its
  * agent ids, its evaluator ids and the parameter names in its parameters file. Every rule engine
@@ -90,19 +127,23 @@ export function rulePackIssues(definition: DomainDefinition): DomainIssue[] {
   const parameterNames =
     isObject(parameters) && isObject(parameters.parameters) ? parameters.parameters : {}
   const constraints = ruleConstraintsOf(definition)
-  const validation = validateRuleSet(ruleSetInput(rules, constraints), {
+  const translated = ruleSetInput(rules, constraints)
+  const validation = validateRuleSet(translated, {
     policyParameters: new Set(Object.keys(parameterNames)),
     evaluatorRefs: new Set(definition.evaluators.flatMap(evaluatorRefs)),
     constraints,
   })
-  return validation.issues.map((issue) => ({
-    ...issueAt(
-      'RuleDefinition',
-      issue.ruleId ? `rulePack.rules[${issue.ruleId}]` : 'rulePack',
-      issue.code,
-      issue.message,
-      issue.validValues,
-    ),
-    ...(issue.ruleId ? { ruleId: issue.ruleId } : {}),
-  }))
+  return [
+    ...validation.issues.map((issue) => ({
+      ...issueAt(
+        'RuleDefinition',
+        issue.ruleId ? `rulePack.rules[${issue.ruleId}]` : 'rulePack',
+        issue.code,
+        issue.message,
+        issue.validValues,
+      ),
+      ...(issue.ruleId ? { ruleId: issue.ruleId } : {}),
+    })),
+    ...evaluatorOwnerIssues(definition, translated),
+  ]
 }
