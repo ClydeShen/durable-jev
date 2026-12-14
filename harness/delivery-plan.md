@@ -33,9 +33,9 @@
 
 | Issue | 标题 | 类型 | 状态 |
 |---|---|---|---|
-| DP-01 | 共享客户端包 | 结构 | 🔵 ready |
-| DP-02 | 物流 UI 并行契约 | 契约 | ⚫ blocked by DP-01 |
-| DP-03 | 域 UI 的服务地址和启动器 | 功能 | 🔵 ready |
+| DP-01 | 共享客户端包 | 结构 | 🟢 done |
+| DP-02 | 物流 UI 并行契约 | 契约 | 🔵 ready |
+| DP-03 | 域 UI 的服务地址和启动器 | 功能 | 🟢 done |
 | DP-04 | 物流 UI：录入订单 | 功能 | ⚫ blocked by DP-02 |
 | DP-05 | 物流 UI：角色工作台和人工任务 | 功能 | ⚫ blocked by DP-02 |
 | DP-06 | 物流 UI：方案、完成订单和业务事件 | 功能 | ⚫ blocked by DP-02 |
@@ -103,14 +103,15 @@ flowchart TD
     classDef done fill:#2f9e44,stroke:#2f9e44,color:#fff
     classDef ready fill:#1971c2,stroke:#1971c2,color:#fff
     classDef blocked fill:#495057,stroke:#495057,color:#fff
-    class DP01,DP03,DP07,DP09 ready
-    class DP02,DP04,DP05,DP06,DP08,DP10 blocked
+    class DP01,DP03 done
+    class DP02,DP07,DP09 ready
+    class DP04,DP05,DP06,DP08,DP10 blocked
 ```
 <!-- separation-progress:end -->
 
 **图例：** 绿 = 已关闭，蓝 = 就绪，灰 = 阻塞；虚线 = 建议顺序，粗线 = 硬依赖。
 
-**当前状态（2026-12-14）：** 已关闭 0 个，未关闭 10 个。下一个是 DP-01；DP-03 可以同时开始。
+**当前状态（2026-12-14）：** 已关闭 2 个（DP-01、DP-03），未关闭 8 个。下一个是 DP-02。
 
 ## Epic: 契约：第二个领域只靠领域契约就能写成
 
