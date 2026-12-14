@@ -59,7 +59,21 @@ describe('decideHumanTask', () => {
 
   it('refuses an unauthorized approver (F11)', () => {
     const decision = decideHumanTask(task(), { type: 'approve', actor: quality }, morning)
-    expect(decision).toMatchObject({ ok: false, reason: 'UNAUTHORIZED' })
+    expect(decision).toMatchObject({
+      ok: false,
+      reason: 'UNAUTHORIZED',
+      message: 'You need the complianceReviewer role to work on this task.',
+    })
+    const labelled = decideHumanTask(
+      task(),
+      { type: 'approve', actor: quality },
+      at(morning.now, { roleLabels: { complianceReviewer: 'Compliance reviewer' } }),
+    )
+    expect(labelled).toMatchObject({
+      ok: false,
+      reason: 'UNAUTHORIZED',
+      message: 'You need the Compliance reviewer role to work on this task.',
+    })
   })
 
   it('refuses decisions after expiry and lets the task expire (F12)', () => {

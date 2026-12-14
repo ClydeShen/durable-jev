@@ -1,13 +1,7 @@
 import type { CheckScope, HumanTask, RuleOutcome } from '@durable-jev/agent-api'
+import { kindLabels, mostSevere } from '@durable-jev/agent-client'
 import type { AgentNames, RuleInfo } from '../api'
-import {
-  domainWords,
-  kindExplanations,
-  kindLabels,
-  mostSevere,
-  scopeName,
-  scopeRuleText,
-} from '../labels'
+import { domainWords, kindExplanations, scopeName, scopeRuleText } from '../labels'
 import { Chip, RoleChip, StatusBadge, Tag, Tags } from './chips'
 import { ExpressionLine, RuleCheckView } from './RuleCheckView'
 import { Drawer, Field, Fields, Section } from './ui'

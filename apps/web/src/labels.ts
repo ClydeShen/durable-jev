@@ -1,4 +1,5 @@
-import type { CheckStatus, DomainView, EvaluationKind, Role } from '@durable-jev/agent-api'
+import type { DomainView, EvaluationKind, Role } from '@durable-jev/agent-api'
+import { evidenceLabelOf, toastOf as sharedToastOf } from '@durable-jev/agent-client'
 
 /** The domain's role words; filled once when the console loads the domain. */
 export const roleLabels: Record<Role, string> = {}
@@ -32,10 +33,6 @@ export function loadDomainWords(view: DomainView) {
   Object.assign(roleLabels, view.roleLabels)
   Object.assign(domainWords, { ...view, caseName: view.caseName.singular })
 }
-
-/** The domain's roles, in the order it declares them. */
-export const rolesOf = (view: Pick<DomainView, 'roleLabels'>): Role[] =>
-  Object.keys(view.roleLabels)
 
 /** A role's hue index in the console's palette: its place among the domain's roles. */
 export const hueOf = (role: Role): number => Object.keys(roleLabels).indexOf(role)
@@ -87,42 +84,7 @@ export function eventSentence(
 
 /** The message after an action: the domain's toast for the event, else the console's own. */
 export const toastOf = (type: string, fallback: string): string =>
-  domainWords.eventTexts[type]?.toast ?? fallback
-
-export const checkStatusLabels: Record<CheckStatus, string> = {
-  PASS: 'Passed',
-  FAIL: 'Failed',
-  UNKNOWN: 'Unknown',
-  NOT_APPLICABLE: 'Not applicable',
-  ERROR: 'Error',
-  BLOCKED_DEPENDENCY: 'Blocked',
-  WAITING_HUMAN: 'Pending action',
-  INVALIDATED: 'Invalidated',
-}
-
-export const kindLabels: Record<EvaluationKind, string> = {
-  expression: 'Expression',
-  code: 'Code',
-  lookupTable: 'Lookup table',
-  judgement: 'Judgement',
-  humanGate: 'Human',
-  combinator: 'Combined',
-}
-
-const severity: CheckStatus[] = [
-  'ERROR',
-  'FAIL',
-  'WAITING_HUMAN',
-  'BLOCKED_DEPENDENCY',
-  'UNKNOWN',
-  'INVALIDATED',
-  'PASS',
-  'NOT_APPLICABLE',
-]
-
-export function mostSevere(statuses: readonly CheckStatus[]): CheckStatus | undefined {
-  return severity.find((status) => statuses.includes(status))
-}
+  sharedToastOf(domainWords.eventTexts, type, fallback)
 
 /** What a rule of each kind does, in words for the audience. */
 export const kindExplanations: Record<EvaluationKind, string> = {
@@ -135,43 +97,5 @@ export const kindExplanations: Record<EvaluationKind, string> = {
 }
 
 /** A field a human task asks for, as the person filling it in reads it: the domain's label, else its name. */
-export const evidenceLabel = (field: string): string => domainWords.evidenceLabels[field] ?? field
-
-/** Why an action was refused, said so the presenter knows what to do next. */
-const refusalMessages: Record<string, string> = {
-  STALE_TARGET:
-    'The case changed, so this task no longer applies. Your tasks are refreshed; work on the new one.',
-  MISSING_EVIDENCE: 'Some required evidence is missing. Fill in every field, then submit.',
-  UNAUTHORIZED: 'This role cannot work on this task. Switch to the role the task asks for.',
-  EXPIRED: 'This task has expired. The agent will open a new one.',
-  NOT_OPEN: 'This task has already been handled.',
-  NOT_FOUND: 'This task no longer exists; a newer task may have replaced it.',
-  STEP_NOT_ACTIVE: 'Approvals go in order, and an earlier step is not approved yet.',
-  SAME_ACTOR: 'One person cannot approve two steps of the same chain. Ask another approver.',
-  WRONG_TASK_TYPE:
-    'This task is not handled that way: approve or reject an approval; complete a field operation with its evidence.',
-  AGENT_UNAVAILABLE: 'The agent that owns this rule is unavailable. Try again shortly.',
-  CHANGED: 'The case changed before you confirmed. Check the latest results, then confirm again.',
-  NOT_READY:
-    'Some rules have not passed or still wait for a person, so it cannot be completed yet.',
-}
-
-/** A count with its noun, singular or plural: "1 item", "2 items". */
-export const countOf = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`
-
-/**
- * An amount in hundredths of its currency, written as a New Zealander reads it: "$1,850" for NZD,
- * "US$1,850" for USD. Policy thresholds and prices are in NZD, the base currency;
- * a quote is in its customer's invoice currency.
- */
-export const moneyOf = (cents: number, currency = 'NZD') =>
-  new Intl.NumberFormat('en-NZ', {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(cents / 100)
-
-/** Why an action was refused: the domain's own text first, else the console's. */
-export const refusalText = (reason: string): string | undefined =>
-  domainWords.refusalTexts[reason] ?? refusalMessages[reason]
+export const evidenceLabel = (field: string): string =>
+  evidenceLabelOf(domainWords.evidenceLabels, field)

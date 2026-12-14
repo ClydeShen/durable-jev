@@ -1,8 +1,9 @@
 import type { Role } from '@durable-jev/agent-api'
+import { rolesOf } from '@durable-jev/agent-client'
 import { useId, useRef, useState } from 'react'
 import type { Actor } from '../api'
 import { useDomain } from '../domain-context'
-import { demoOperator, hueOf, rolesOf } from '../labels'
+import { demoOperator, hueOf } from '../labels'
 import { useDismiss } from '../use-dismiss'
 import { PolicyDialog } from './PolicyDialog'
 

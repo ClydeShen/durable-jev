@@ -1,7 +1,8 @@
 import type { CheckStatus, Role } from '@durable-jev/agent-api'
+import { checkStatusLabels, moneyOf } from '@durable-jev/agent-client'
 import { Fragment, type ReactNode, useState } from 'react'
 import type { TimelineEntry } from '../api'
-import { checkStatusLabels, moneyOf, roleLabels } from '../labels'
+import { roleLabels } from '../labels'
 import {
   fieldLabel,
   jevAnswer,

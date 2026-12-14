@@ -259,6 +259,23 @@ describe('published API contract', () => {
       role: 'transportPlanner',
     })
     expect(refusal.body).toMatchObject({ message: 'only the Dispatcher completes a case' })
+    const tasks = (await call('GET', '/tasks')).body as OpenTask[]
+    const operation = tasks.find((task) => task.taskType === 'OPERATION')
+    if (!operation) throw new Error('an open operation task')
+    const wrongRole = operation.requiredRole === 'dispatcher' ? 'warehouseOperator' : 'dispatcher'
+    const taskRefusal = await call(
+      'POST',
+      `/tasks/${encodeURIComponent(operation.humanTaskId)}/decision`,
+      {
+        role: wrongRole,
+        body: { type: 'complete', fields: {}, evidenceRefs: [] },
+      },
+    )
+    expect(taskRefusal.status).toBe(422)
+    expect(taskRefusal.body).toMatchObject({
+      reason: 'UNAUTHORIZED',
+      message: `You need the ${domain.presentation.roleLabels[operation.requiredRole]} role to work on this task.`,
+    })
   })
 
   it('loads the case, refuses the dispatch until then and completes it', async () => {

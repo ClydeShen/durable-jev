@@ -28,6 +28,7 @@ export interface ActionContext {
   now: string
   currentTarget: HumanTaskTarget
   chainTasks?: readonly HumanTask[]
+  roleLabels?: Readonly<Record<string, string>>
 }
 
 type RefusalReason =
@@ -91,7 +92,8 @@ function missingEvidence(task: HumanTask, fields: Record<string, unknown>): stri
 
 function actorRefusal(task: HumanTask, actor: Actor, context: ActionContext): Decision | undefined {
   if (actor.role !== task.requiredRole) {
-    return refuse('UNAUTHORIZED', `${actor.role} cannot act on a ${task.requiredRole} task`)
+    const roleLabel = context.roleLabels?.[task.requiredRole] ?? task.requiredRole
+    return refuse('UNAUTHORIZED', `You need the ${roleLabel} role to work on this task.`)
   }
   if (context.now >= task.expiresAt) return refuse('EXPIRED', `task expired at ${task.expiresAt}`)
   if (!targetMatches(task, context.currentTarget)) {

@@ -1,6 +1,6 @@
 import type { ViewEntryForm } from '@durable-jev/agent-api'
+import { changedSections, summaryText } from '@durable-jev/agent-client'
 import { capitalised, useDomain } from '../domain-context'
-import { changedSections, summaryText } from '../entry-form'
 import { Chip, Tags } from './chips'
 import { Field, Fields } from './ui'
 

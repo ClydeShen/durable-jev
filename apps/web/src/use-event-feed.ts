@@ -1,7 +1,7 @@
+import { checkStatusLabels } from '@durable-jev/agent-client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TimelineEntry } from './api'
 import { useDomain } from './domain-context'
-import { checkStatusLabels } from './labels'
 import { type PlaybackSpeed, type PlaybackStep, playbackSteps } from './playback'
 
 export interface FeedItem {

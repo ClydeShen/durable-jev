@@ -1,6 +1,7 @@
 import type { CheckStatus, HumanTask, Role, RuleOutcome } from '@durable-jev/agent-api'
+import { checkStatusLabels } from '@durable-jev/agent-client'
 import type { TimelineEntry } from './api'
-import { checkStatusLabels, domainWords, eventSentence, roleLabels, scopeName } from './labels'
+import { domainWords, eventSentence, roleLabels, scopeName } from './labels'
 import { toolCallText } from './timeline-text'
 
 export type PlaybackSpeed = 'realtime' | 'fast' | 'medium' | 'slow'

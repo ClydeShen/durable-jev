@@ -33,6 +33,7 @@ export interface CaseRuntimeOptions<T extends BusinessCase> {
   codeEvaluators: ReadonlyMap<string, LeafEvaluator>
   factsOf(data: T): CaseFacts
   now(): string
+  roleLabels?: Readonly<Record<string, string>>
 }
 
 export interface CaseView<T extends BusinessCase = BusinessCase> {
@@ -169,6 +170,7 @@ export class CaseRuntime<T extends BusinessCase = BusinessCase> {
         now: this.options.now(),
         currentTarget: this.currentTarget(view, current),
         chainTasks: view.tasks.filter((other) => chainIdOf(other) === chainIdOf(current)),
+        roleLabels: this.options.roleLabels,
       })
       if (!decision.ok) return decision
       const { store } = this.options

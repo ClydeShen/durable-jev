@@ -7,7 +7,7 @@ import {
   gridCells,
   sampleTagsOf,
   summaryText,
-} from './entry-form'
+} from './entry-form.js'
 
 const fields: ViewEntryInput[] = [
   {

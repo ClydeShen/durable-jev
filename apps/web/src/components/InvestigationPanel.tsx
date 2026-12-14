@@ -1,8 +1,7 @@
 import type { CheckStatus, DomainView } from '@durable-jev/agent-api'
+import { checkStatusLabels, moneyOf, valueAt } from '@durable-jev/agent-client'
 import type { Actor, Investigation } from '../api'
 import { useDomain } from '../domain-context'
-import { valueAt } from '../entry-paths'
-import { checkStatusLabels, moneyOf } from '../labels'
 import { Badge, Chip, InvestigationBadge, RoleChip, Tag } from './chips'
 import { Field, Fields } from './ui'
 

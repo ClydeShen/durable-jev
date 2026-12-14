@@ -1,6 +1,7 @@
+import { moneyOf } from '@durable-jev/agent-client'
 import type { ReactNode } from 'react'
 import type { RuleCheck } from '../api'
-import { domainWords, evidenceLabel, moneyOf, roleLabels, scopeNoun } from '../labels'
+import { domainWords, evidenceLabel, roleLabels, scopeNoun } from '../labels'
 import { Chip, Tags } from './chips'
 import { Field, Fields } from './ui'
 

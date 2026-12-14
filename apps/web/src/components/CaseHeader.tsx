@@ -1,7 +1,6 @@
+import { countOf, valueAt } from '@durable-jev/agent-client'
 import type { Actor, CaseDetail } from '../api'
 import { useDomain } from '../domain-context'
-import { valueAt } from '../entry-paths'
-import { countOf } from '../labels'
 import { CaseStatusBadge, RoleChip } from './chips'
 import { DemoActions } from './DemoActions'
 import { IconButton } from './ui'

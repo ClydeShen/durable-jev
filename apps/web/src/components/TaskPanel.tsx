@@ -1,7 +1,8 @@
 import type { HumanTask } from '@durable-jev/agent-api'
+import { countOf } from '@durable-jev/agent-client'
 import { useState } from 'react'
 import type { RuleInfo, TaskDecision } from '../api'
-import { countOf, evidenceLabel } from '../labels'
+import { evidenceLabel } from '../labels'
 import { Chip, Tag } from './chips'
 import { Field, Fields } from './ui'
 

@@ -1,4 +1,5 @@
 import type { CheckStatus, HumanTask, Role, RuleOutcome } from '@durable-jev/agent-api'
+import { checkStatusLabels, kindLabels, mostSevere } from '@durable-jev/agent-client'
 import {
   Background,
   Controls,
@@ -15,7 +16,6 @@ import {
 import { useEffect, useMemo, useState } from 'react'
 import type { AgentNames, RuleInfo } from '../api'
 import { layoutGraph, nodeSize, type Positions } from '../graph-layout'
-import { checkStatusLabels, kindLabels, mostSevere } from '../labels'
 import type { PlaybackStep } from '../playback'
 import { useSavedLayout } from '../saved-layout'
 import { RoleChip, RoleLabel, StatusBadge, Tag } from './chips'

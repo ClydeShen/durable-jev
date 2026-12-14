@@ -63,7 +63,7 @@ module.exports = {
       from: { path: '^apps/web/src/' },
       to: {
         path: ['^packages/', '^@durable-jev/', '^domains/'],
-        pathNot: ['^packages/agent-api/', '^@durable-jev/agent-api$'],
+        pathNot: ['^packages/(agent-api|agent-client)/', '^@durable-jev/(agent-api|agent-client)$'],
       },
     },
     {
@@ -74,7 +74,22 @@ module.exports = {
       from: { path: '^domains/([^/]+)/ui/src/' },
       to: {
         path: ['^packages/', '^@durable-jev/', '^domains/'],
-        pathNot: ['^packages/agent-api/', '^@durable-jev/agent-api$', '^domains/$1/ui/'],
+        pathNot: [
+          '^packages/(agent-api|agent-client)/',
+          '^@durable-jev/(agent-api|agent-client)$',
+          '^domains/$1/ui/',
+        ],
+      },
+    },
+    {
+      name: 'agent-client-imports-only-agent-api',
+      severity: 'error',
+      comment:
+        'The shared HTTP client package depends only on the published API contract, never on rule-core or domain packages.',
+      from: { path: '^packages/agent-client/src/' },
+      to: {
+        path: ['^packages/', '^@durable-jev/', '^domains/'],
+        pathNot: ['^packages/(agent-api|agent-client)/', '^@durable-jev/(agent-api|agent-client)$'],
       },
     },
     {

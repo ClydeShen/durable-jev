@@ -1,6 +1,7 @@
 import type { DomainView } from '@durable-jev/agent-api'
+import { rolesOf } from '@durable-jev/agent-client'
 import { describe, expect, it } from 'vitest'
-import { hueOf, loadDomainWords, rolesOf, toastOf } from './labels'
+import { hueOf, loadDomainWords, toastOf } from './labels'
 
 const view = {
   caseName: { singular: 'order', plural: 'orders' },

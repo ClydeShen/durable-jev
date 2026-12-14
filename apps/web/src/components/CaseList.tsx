@@ -1,6 +1,7 @@
+import { countOf } from '@durable-jev/agent-client'
 import type { CaseSummary } from '../api'
 import { useDomain } from '../domain-context'
-import { countOf, hueOf } from '../labels'
+import { hueOf } from '../labels'
 import { CaseStatusBadge } from './chips'
 import { IconButton } from './ui'
 

@@ -17,7 +17,6 @@ export function withValue<T extends object>(source: T, path: string, value: unkn
   return { ...source, [key]: next }
 }
 
-/** Every value at `path`, collecting through arrays met on the way. */
 export function valuesAt(source: unknown, path: string): unknown[] {
   const found = path.split('.').reduce<unknown[]>(
     (values, key) =>

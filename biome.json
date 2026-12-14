@@ -189,7 +189,6 @@
         "apps/coordinator/src/routes.ts",
         "apps/web/src/components/AgentCard.tsx",
         "apps/web/src/components/RuleGraph.tsx",
-        "apps/web/src/entry-form.ts",
         "apps/web/src/playback.ts",
         "apps/web/src/saved-layout.ts",
         "eval/runner/src/investigation-main.ts",

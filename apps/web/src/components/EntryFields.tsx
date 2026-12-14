@@ -7,8 +7,9 @@ import {
   shownNumber,
   storedNumber,
   toTimeInput,
-} from '../entry-form'
-import { valueAt, withValue } from '../entry-paths'
+  valueAt,
+  withValue,
+} from '@durable-jev/agent-client'
 import { Chip } from './chips'
 
 type Section = ViewEntryForm['sections'][number]

@@ -1,5 +1,5 @@
 import type { EntryForm, ViewEntryForm } from '@durable-jev/agent-api'
-import { sampleTagsOf } from '../entry-form'
+import { sampleTagsOf } from '@durable-jev/agent-client'
 import { Tag } from './chips'
 
 export type Sample = EntryForm['samples'][number]

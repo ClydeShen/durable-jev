@@ -1,4 +1,5 @@
 import type { CheckStatus, RuleOutcome } from '@durable-jev/agent-api'
+import { kindLabels, mostSevere } from '@durable-jev/agent-client'
 import {
   Background,
   type Edge,
@@ -14,7 +15,6 @@ import { agentRelations } from '../agent-relations'
 import type { AgentStatus, RuleInfo } from '../api'
 import { useDomain } from '../domain-context'
 import { layoutGraph, type Positions } from '../graph-layout'
-import { kindLabels, mostSevere } from '../labels'
 import { useSavedLayout } from '../saved-layout'
 import { StatusBadge, Tag } from './chips'
 import { GraphBar, LayoutReset } from './ui'

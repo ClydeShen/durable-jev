@@ -79,7 +79,10 @@ const factsOf = (case_: TestCase): CaseFacts => ({
   },
 })
 
-function runtime(now = () => '2026-11-02T08:00:00.000Z') {
+function runtime(
+  now = () => '2026-11-02T08:00:00.000Z',
+  roleLabels?: Readonly<Record<string, string>>,
+) {
   const store = CaseStore.open(':memory:', testCaseSchema.parse)
   return {
     store,
@@ -96,6 +99,7 @@ function runtime(now = () => '2026-11-02T08:00:00.000Z') {
       codeEvaluators: new Map(),
       factsOf,
       now,
+      roleLabels,
     }),
   }
 }
@@ -146,7 +150,7 @@ describe('CaseRuntime', () => {
   })
 
   it('refuses the wrong role and does not duplicate tasks on re-evaluation', async () => {
-    const { runtime: agent } = runtime()
+    const { runtime: agent } = runtime(undefined, { warehouseOperator: 'Warehouse operator' })
     const [task] = (await agent.submit(shipment)).tasks
     const decision = await agent.decide(task?.humanTaskId ?? '', {
       type: 'complete',
@@ -154,7 +158,11 @@ describe('CaseRuntime', () => {
       fields: { loadScanId: 'SCAN-1' },
       evidenceRefs: [],
     })
-    expect(decision).toMatchObject({ ok: false, reason: 'UNAUTHORIZED' })
+    expect(decision).toMatchObject({
+      ok: false,
+      reason: 'UNAUTHORIZED',
+      message: 'You need the Warehouse operator role to work on this task.',
+    })
     expect((await agent.evaluate('LOG-T')).tasks).toHaveLength(1)
   })
 

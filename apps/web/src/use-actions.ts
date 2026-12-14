@@ -1,4 +1,5 @@
 import type { HumanTask } from '@durable-jev/agent-api'
+import { AgentApiError } from '@durable-jev/agent-client'
 import { type Actor, api, type Investigation, type TaskDecision } from './api'
 import { toastOf } from './labels'
 
@@ -16,7 +17,11 @@ export function useActions(
       await work()
       onMessage(success)
     } catch (failure) {
-      onMessage(failure instanceof Error ? failure.message : String(failure))
+      onMessage(
+        failure instanceof AgentApiError || failure instanceof Error
+          ? failure.message
+          : String(failure),
+      )
     }
     await refresh()
   }

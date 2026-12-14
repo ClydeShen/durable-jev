@@ -1,6 +1,7 @@
 import type { CheckStatus } from '@durable-jev/agent-api'
+import { checkStatusLabels } from '@durable-jev/agent-client'
 import type { TimelineEntry } from './api'
-import { checkStatusLabels, domainWords, eventSentence, scopeName } from './labels'
+import { domainWords, eventSentence, scopeName } from './labels'
 
 const eventLabels: Record<string, string> = {
   'case.submitted': 'Order received',
