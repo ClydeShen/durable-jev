@@ -163,7 +163,7 @@ describe('read-only console rendering', () => {
     },
   ]
 
-  it('renders TopBar without any role switcher', () => {
+  it('renders TopBar without any role menu', () => {
     const html = renderWithDomain(createElement(TopBar, { onReset: () => undefined }))
     expect(html).toContain('Policy')
     expect(html).toContain('Reset demo')
