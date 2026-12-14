@@ -55,21 +55,9 @@ const testDomain: DomainView = {
     lead: 'Carrier of {legId} cancelled; planner decides.',
     confirmLabel: 'Confirm reroute',
     nextStep: 'confirms the reroute',
-    proposalFields: [
-      { path: 'offerId', label: 'Reroute to', format: 'chip' },
-      { path: 'carrierId', label: 'Carrier' },
-      { path: 'plannedDeparture', label: 'Planned departure', format: 'time' },
-      { path: 'extraCostCents', label: 'Extra cost', format: 'money' },
-      { path: 'checks', label: 'Rule pre-checks', format: 'checks' },
-      { path: 'rationale', label: 'Reasoning', format: 'reasoning' },
-    ],
+    proposalFields: [],
     statusLabels: {
-      RUNNING: 'Investigating',
       PROPOSED: 'Awaiting the planner',
-      ESCALATED: 'Handed to a person',
-      CONFIRMED: 'Reroute confirmed',
-      REJECTED: 'Rejected',
-      STALE: 'Out of date',
     },
   },
   scopes: {},
@@ -175,11 +163,11 @@ function createMockClient(overrides: Partial<AgentClient> = {}): AgentClient {
 }
 
 describe('CaseActions', () => {
-  it('renders order summary, caseFacts, revision, waiting roles, and completion states', () => {
+  it('renders order summary strictly read-only without completion or proposal action buttons', () => {
     const readyHtml = renderToStaticMarkup(
       createElement(CaseActions, {
         detail: makeDetail({ status: 'READY', waitingOn: [] }),
-        actor: { id: 'wen', role: 'warehouseOperator' },
+        actor: { id: 'dee', role: 'dispatcher' },
         domain: testDomain,
         executor: createMockExecutor(),
       }),
@@ -191,7 +179,7 @@ describe('CaseActions', () => {
     expect(readyHtml).toContain('Cold-chain order with one leg.')
     expect(readyHtml).toContain('2 items')
     expect(readyHtml).toContain('1')
-    expect(readyHtml).toContain('Confirm release')
+    expect(readyHtml).not.toContain('Confirm release')
 
     const completedHtml = renderToStaticMarkup(
       createElement(CaseActions, {
@@ -203,35 +191,38 @@ describe('CaseActions', () => {
     )
 
     expect(completedHtml).toContain('Dispatched')
-    expect(completedHtml).toContain('Done')
     expect(completedHtml).not.toContain('Confirm release')
     expect(completedHtml).not.toContain('Change the order')
     expect(completedHtml).not.toContain('Report an incident')
 
-    const prefixedDoneHtml = renderToStaticMarkup(
+    const proposed: Investigation = {
+      investigationId: 'inv-1',
+      caseId: 'LOG-004',
+      caseRevision: 1,
+      conversationId: 1,
+      startedAt: '2026-11-02T20:00:00Z',
+      incident: { type: 'carrierCancelled', legId: 'LEG-1' },
+      status: 'PROPOSED',
+      proposal: { offerId: 'OFF-FROST-0630' },
+    }
+    const readOnlyProposalHtml = renderToStaticMarkup(
       createElement(CaseActions, {
-        detail: makeDetail({ status: 'COMPLETED', waitingOn: [] }),
-        actor: { id: 'dee', role: 'dispatcher' },
-        domain: {
-          ...testDomain,
-          completion: {
-            role: 'dispatcher',
-            label: 'Confirm release',
-            nextStep: 'confirms release',
-            doneLabel: '✓ Dispatched',
-          },
-        },
+        detail: makeDetail({ investigations: [proposed] }),
+        actor: { id: 'pat', role: 'transportPlanner' },
+        domain: testDomain,
         executor: createMockExecutor(),
       }),
     )
-    expect(prefixedDoneHtml.match(/✓/g) ?? []).toHaveLength(1)
-    expect(prefixedDoneHtml).toContain('✓ Dispatched')
-    expect(prefixedDoneHtml).not.toContain('path d="M20 6 9 17l-5-5"')
+    expect(readOnlyProposalHtml).toContain('Investigation')
+    expect(readOnlyProposalHtml).toContain('Awaiting the planner')
+    expect(readOnlyProposalHtml).not.toContain('Confirm reroute')
+    expect(readOnlyProposalHtml).not.toContain('>Reject<')
   })
 
-  it('calls client.complete through executor and preserves server refusals verbatim', async () => {
+  it('calls client.complete and client.decideProposal through executor and preserves refusals', async () => {
     const complete = vi.fn().mockResolvedValue({ caseId: 'LOG-004' })
-    const client = createMockClient({ complete })
+    const decideProposal = vi.fn().mockResolvedValue({ caseId: 'LOG-004' })
+    const client = createMockClient({ complete, decideProposal })
     const executor = createMockExecutor()
     const runSpy = vi.spyOn(executor, 'run')
     const actor: Actor = { id: 'dee', role: 'dispatcher' }
@@ -266,107 +257,6 @@ describe('CaseActions', () => {
       message: 'Only the dispatcher can confirm release.',
       reason: 'ROLE_NOT_ALLOWED',
     })
-  })
-
-  it('renders investigation proposal fields, escalation, decidedBy, and decision controls', async () => {
-    const proposed: Investigation = {
-      investigationId: 'inv-1',
-      caseId: 'LOG-004',
-      caseRevision: 1,
-      conversationId: 1,
-      startedAt: '2026-11-02T20:00:00Z',
-      incident: { type: 'carrierCancelled', legId: 'LEG-1' },
-      status: 'PROPOSED',
-      proposal: {
-        offerId: 'OFF-FROST-0630',
-        carrierId: 'CAR-FROST',
-        plannedDeparture: '2026-11-03T06:30:00Z',
-        extraCostCents: 80000,
-        checks: [{ ruleId: 'R29', title: 'Carrier qualification', scope: 'LEG-1', status: 'PASS' }],
-        rationale: 'Meets cold-chain and controlled criteria.',
-      },
-    }
-
-    const proposedHtml = renderToStaticMarkup(
-      createElement(CaseActions, {
-        detail: makeDetail({ investigations: [proposed] }),
-        actor: { id: 'wen', role: 'warehouseOperator' },
-        domain: testDomain,
-        executor: createMockExecutor(),
-      }),
-    )
-
-    expect(proposedHtml).toContain('Transport planning agent')
-    expect(proposedHtml).toContain('Awaiting the planner')
-    expect(proposedHtml).toContain('Carrier of LEG-1 cancelled; planner decides.')
-    expect(proposedHtml).toContain('OFF-FROST-0630')
-    expect(proposedHtml).toContain('CAR-FROST')
-    expect(proposedHtml).toContain('11-03 06:30 UTC')
-    expect(proposedHtml).toContain('$800')
-    expect(proposedHtml).toContain('R29')
-    expect(proposedHtml).toContain('Meets cold-chain and controlled criteria.')
-    expect(proposedHtml).toContain('Confirm reroute')
-    expect(proposedHtml).toContain('Reject')
-
-    const escalatedHtml = renderToStaticMarkup(
-      createElement(CaseActions, {
-        detail: makeDetail({
-          investigations: [
-            {
-              ...proposed,
-              status: 'ESCALATED',
-              proposal: undefined,
-              escalation: 'No qualified replacement carrier available.',
-            },
-          ],
-        }),
-        actor: { id: 'pat', role: 'transportPlanner' },
-        domain: testDomain,
-        executor: createMockExecutor(),
-      }),
-    )
-
-    expect(escalatedHtml).toContain('Handed to a person')
-    expect(escalatedHtml).toContain('No qualified replacement carrier available.')
-
-    const confirmedHtml = renderToStaticMarkup(
-      createElement(CaseActions, {
-        detail: makeDetail({
-          investigations: [
-            {
-              ...proposed,
-              status: 'CONFIRMED',
-              decidedBy: { id: 'pat', role: 'transportPlanner', at: '2026-11-02T20:10:00Z' },
-            },
-          ],
-        }),
-        actor: { id: 'pat', role: 'transportPlanner' },
-        domain: testDomain,
-        executor: createMockExecutor(),
-      }),
-    )
-
-    expect(confirmedHtml).toContain('Reroute confirmed')
-    expect(confirmedHtml).toContain('Decided by')
-    expect(confirmedHtml).toContain('Transport planner')
-
-    const decideProposal = vi.fn().mockResolvedValue({ caseId: 'LOG-004' })
-    const client = createMockClient({ decideProposal })
-    const executor = createMockExecutor()
-    const runSpy = vi.spyOn(executor, 'run')
-
-    await submitProposalDecision('inv-1', 'confirm', {
-      actor: { id: 'pat', role: 'transportPlanner' },
-      domain: testDomain,
-      executor,
-      client,
-    })
-
-    expect(runSpy).toHaveBeenCalledWith(expect.any(Function), 'Reroute confirmed')
-    expect(decideProposal).toHaveBeenCalledWith('inv-1', 'confirm', {
-      id: 'pat',
-      role: 'transportPlanner',
-    })
 
     await submitProposalDecision('inv-1', 'reject', {
       actor: { id: 'pat', role: 'transportPlanner' },
@@ -374,7 +264,6 @@ describe('CaseActions', () => {
       executor,
       client,
     })
-
     expect(runSpy).toHaveBeenCalledWith(expect.any(Function), 'Reroute rejected')
     expect(decideProposal).toHaveBeenCalledWith('inv-1', 'reject', {
       id: 'pat',

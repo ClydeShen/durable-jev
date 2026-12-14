@@ -1,8 +1,16 @@
-import type { CheckScope, DomainView, HumanTask, RuleInfo } from '@durable-jev/agent-api'
+import type {
+  CaseDetail,
+  CheckScope,
+  DomainView,
+  HumanTask,
+  RuleInfo,
+} from '@durable-jev/agent-api'
 import type { ReactNode } from 'react'
 import { Badge } from '../../components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card'
 import { InfoTooltip } from '../../components/ui/tooltip'
+import { buildTaskDecisionContext } from './decision-context'
+import { DecisionContextPanel } from './decision-context-view'
 
 function formatDeadline(timestamp: string): string {
   const parsed = new Date(timestamp)
@@ -51,11 +59,15 @@ function guidanceTextOf(
 export function TaskCardFrame({
   task,
   rule,
+  rules,
+  detail,
   domain,
   children,
 }: {
   task: HumanTask
   rule?: RuleInfo
+  rules?: readonly RuleInfo[]
+  detail?: CaseDetail
   domain: DomainView
   children: ReactNode
 }) {
@@ -63,6 +75,7 @@ export function TaskCardFrame({
   const dueText = formatDeadline(task.expiresAt)
   const guidance = guidanceTextOf(task, rule, roleLabel, dueText)
   const isOperation = task.taskType === 'OPERATION'
+  const context = detail ? buildTaskDecisionContext({ task, detail, domain, rules }) : undefined
 
   return (
     <Card data-task-id={task.humanTaskId} data-rule-id={task.ruleId} data-case-id={task.caseId}>
@@ -100,6 +113,7 @@ export function TaskCardFrame({
             <dd className="font-medium text-foreground">{dueText}</dd>
           </div>
         </dl>
+        {context && <DecisionContextPanel context={context} />}
         {children}
       </CardContent>
     </Card>

@@ -24,6 +24,7 @@ import { useCaseDetail, useCases, useRoleTasks, useRules } from './data'
 import { OrderEntry } from './entry/index'
 import { SessionProvider, useSession } from './session'
 import { DefaultTaskForm } from './tasks/default'
+import { TaskClientProvider } from './tasks/shared/task-client'
 
 interface TaskFormModule {
   TaskForm?: ComponentType<TaskFormProps>
@@ -97,23 +98,31 @@ export function RoleSignInScreen({
       <main className="mx-auto max-w-4xl px-6 py-10">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {roles.map((item) => (
-            <Card key={item.role} className="flex flex-col justify-between">
-              <CardHeader>
-                <CardTitle>{item.label}</CardTitle>
-                <Badge variant="neutral">{item.operatorId}</Badge>
-              </CardHeader>
-              <CardContent className="flex justify-end pt-4">
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  onClick={() => onSignIn(item.role)}
-                >
-                  <span>Sign in</span>
-                  <Icon name="arrow-right" className="size-3.5" />
-                </Button>
-              </CardContent>
-            </Card>
+            <div key={item.role} data-role={toKebabRole(item.role)}>
+              <Card className="flex h-full flex-col justify-between border-t-[3px] border-t-primary bg-card transition-colors duration-200">
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="size-2.5 shrink-0 rounded-full bg-primary"
+                      aria-hidden="true"
+                    />
+                    <CardTitle>{item.label}</CardTitle>
+                  </div>
+                  <Badge variant="primary">{item.operatorId}</Badge>
+                </CardHeader>
+                <CardContent className="flex justify-end pt-4">
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={() => onSignIn(item.role)}
+                  >
+                    <span>Sign in</span>
+                    <Icon name="arrow-right" className="size-3.5" />
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
           ))}
         </div>
       </main>
@@ -147,7 +156,7 @@ function WorkspaceHeader({
   onToggleTheme(): void
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-card">
+    <header className="sticky top-0 z-30 border-b border-border border-t-[3px] border-t-primary bg-card transition-colors duration-200">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3">
         <div className="flex items-center gap-3">
           <Icon name="package" className="size-5 text-primary" />
@@ -172,8 +181,13 @@ function WorkspaceHeader({
           <Menu>
             <MenuTrigger
               render={
-                <Button type="button" variant="outline" size="sm">
-                  <Icon name="user" className="size-3.5 text-primary" />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="border-role-border bg-role-surface/60 hover:bg-role-surface"
+                >
+                  <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
                   <span>{roleLabel}</span>
                   <Badge variant="primary">{actor.id}</Badge>
                   <Icon name="chevron-down" className="size-3.5 text-muted-foreground" />
@@ -188,7 +202,10 @@ function WorkspaceHeader({
                   label={item.label}
                   onSelect={() => onSwitchRole(item.role)}
                 >
-                  <span>{item.label}</span>
+                  <span data-role={toKebabRole(item.role)} className="flex items-center gap-2">
+                    <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </span>
                   <span className="text-xs text-muted-foreground">{item.operatorId}</span>
                 </MenuItem>
               ))}
@@ -287,10 +304,10 @@ function WorkspaceTabs({
                 tasks={tasks.data ?? []}
                 cases={cases.data ?? []}
                 selectedCaseId={activeCaseId}
+                detail={detail.data}
                 rules={rules.data}
                 domain={domain}
                 executor={executor}
-                onSelectCase={onSelectCase}
                 renderTaskForm={renderTaskForm}
               />
             ) : (
@@ -388,7 +405,10 @@ function SignedInWorkspace({
   )
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div
+      data-role={toKebabRole(actor.role)}
+      className="min-h-screen bg-background text-foreground transition-colors duration-200"
+    >
       <WorkspaceHeader
         actor={actor}
         roleLabel={roleLabel}
@@ -405,41 +425,43 @@ function SignedInWorkspace({
         dark={dark}
         onToggleTheme={onToggleTheme}
       />
-      <main className="mx-auto max-w-6xl space-y-5 px-6 py-6">
-        <StatusBanner
-          error={executor.lastError ?? cases.error ?? detail.error ?? tasks.error}
-          success={executor.lastSuccess}
-          onDismiss={executor.clearFeedback}
-        />
-        {creatingOrder ? (
-          <OrderEntry
-            executor={executor}
-            onCancel={() => setCreatingOrder(false)}
-            onCreated={(caseId) => {
-              setSelectedCaseId(caseId)
-              setCreatingOrder(false)
-              setActiveTab('workspace')
-            }}
+      <TaskClientProvider client={client}>
+        <main className="mx-auto max-w-6xl space-y-5 px-6 py-6">
+          <StatusBanner
+            error={executor.lastError ?? cases.error ?? detail.error ?? tasks.error}
+            success={executor.lastSuccess}
+            onDismiss={executor.clearFeedback}
           />
-        ) : (
-          <WorkspaceTabs
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-            actor={actor}
-            roleLabel={roleLabel}
-            RoleWorkspace={RoleWorkspace}
-            tasks={tasks}
-            cases={cases}
-            activeCaseId={activeCaseId}
-            detail={detail}
-            rules={rules}
-            domain={domain}
-            executor={executor}
-            onSelectCase={setSelectedCaseId}
-            renderTaskForm={renderTaskForm}
-          />
-        )}
-      </main>
+          {creatingOrder ? (
+            <OrderEntry
+              executor={executor}
+              onCancel={() => setCreatingOrder(false)}
+              onCreated={(caseId) => {
+                setSelectedCaseId(caseId)
+                setCreatingOrder(false)
+                setActiveTab('workspace')
+              }}
+            />
+          ) : (
+            <WorkspaceTabs
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+              actor={actor}
+              roleLabel={roleLabel}
+              RoleWorkspace={RoleWorkspace}
+              tasks={tasks}
+              cases={cases}
+              activeCaseId={activeCaseId}
+              detail={detail}
+              rules={rules}
+              domain={domain}
+              executor={executor}
+              onSelectCase={setSelectedCaseId}
+              renderTaskForm={renderTaskForm}
+            />
+          )}
+        </main>
+      </TaskClientProvider>
     </div>
   )
 }

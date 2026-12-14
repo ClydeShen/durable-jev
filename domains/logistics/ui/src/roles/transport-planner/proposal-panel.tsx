@@ -1,11 +1,11 @@
 import type { CheckStatus, DomainView, Investigation } from '@durable-jev/agent-api'
 import { checkStatusLabels, moneyOf, valueAt } from '@durable-jev/agent-client'
-import { Badge, type BadgeVariant } from '../components/ui/badge'
-import { Button } from '../components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
-import { Icon } from '../components/ui/icon'
-import { InfoTooltip } from '../components/ui/tooltip'
-import { type CaseActionContext, submitProposalDecision } from './action-helpers'
+import { type CaseActionContext, submitProposalDecision } from '../../case-actions/action-helpers'
+import { Badge, type BadgeVariant } from '../../components/ui/badge'
+import { Button } from '../../components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card'
+import { Icon } from '../../components/ui/icon'
+import { InfoTooltip } from '../../components/ui/tooltip'
 
 type InvestigationConfig = NonNullable<DomainView['investigation']>
 type ProposalField = InvestigationConfig['proposalFields'][number]
@@ -136,7 +136,7 @@ function InvestigationCard({
     <Card>
       <CardHeader className="flex-wrap">
         <div className="flex flex-wrap items-center gap-2">
-          <Icon name="shield" className="text-accent" />
+          <Icon name="shield" className="text-primary" />
           <CardTitle>Investigation</CardTitle>
           <Badge variant="neutral">{config.agentLabel}</Badge>
           <InfoTooltip

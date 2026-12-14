@@ -12,7 +12,7 @@ export type BadgeVariant =
 
 const variantClasses: Record<BadgeVariant, string> = {
   neutral: 'border-border bg-secondary text-secondary-foreground',
-  primary: 'border-primary/30 bg-info-surface text-info-text',
+  primary: 'border-role-border bg-role-surface text-role-text',
   accent: 'border-accent/30 bg-accent text-accent-foreground',
   success: 'border-success/30 bg-success-surface text-success-text',
   warning: 'border-warning/30 bg-warning-surface text-warning-text',

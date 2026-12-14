@@ -68,12 +68,20 @@ function ApprovalControls({
   )
 }
 
-export function DefaultTaskForm({ task, rule, domain, executor, actor }: TaskFormProps) {
+export function DefaultTaskForm({
+  task,
+  rule,
+  rules,
+  detail,
+  domain,
+  executor,
+  actor,
+}: TaskFormProps) {
   const client = useTaskClient(domain)
   const resolvedActor = resolveActor(actor, task, domain)
 
   return (
-    <TaskCardFrame task={task} rule={rule} domain={domain}>
+    <TaskCardFrame task={task} rule={rule} rules={rules} detail={detail} domain={domain}>
       {task.taskType === 'OPERATION' ? (
         <OperationEvidenceForm
           task={task}

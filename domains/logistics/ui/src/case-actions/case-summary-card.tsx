@@ -1,11 +1,9 @@
-import type { CaseDetail } from '@durable-jev/agent-api'
+import type { CaseDetail, DomainView, Investigation } from '@durable-jev/agent-api'
 import { countOf, valueAt } from '@durable-jev/agent-client'
 import { Badge, type BadgeVariant } from '../components/ui/badge'
-import { Button } from '../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Icon } from '../components/ui/icon'
 import { InfoTooltip } from '../components/ui/tooltip'
-import { type CaseActionContext, submitCompletion } from './action-helpers'
 
 const caseBadgeVariants: Record<string, BadgeVariant> = {
   READY: 'success',
@@ -13,6 +11,15 @@ const caseBadgeVariants: Record<string, BadgeVariant> = {
   AWAITING_HUMAN: 'warning',
   ON_HOLD: 'warning',
   TECHNICAL_FAILURE: 'destructive',
+}
+
+const investigationVariants: Record<Investigation['status'], BadgeVariant> = {
+  RUNNING: 'info',
+  PROPOSED: 'warning',
+  ESCALATED: 'warning',
+  CONFIRMED: 'success',
+  REJECTED: 'destructive',
+  STALE: 'neutral',
 }
 
 function formatFactValue(caseData: object, path: string, unit?: string): string {
@@ -26,39 +33,20 @@ function formatFactValue(caseData: object, path: string, unit?: string): string 
   return raw === undefined || raw === null ? '—' : String(raw)
 }
 
-function CompletionControl({ detail, ctx }: { detail: CaseDetail; ctx: CaseActionContext }) {
-  const completion = ctx.domain.completion
-  if (detail.status === 'COMPLETED') {
-    const doneLabel = completion?.doneLabel ?? 'Completed'
-    return (
-      <Badge variant="success">
-        {!doneLabel.startsWith('✓') && <Icon name="check" className="size-3.5" />}
-        <span>{doneLabel}</span>
-      </Badge>
-    )
-  }
-  if (detail.status !== 'READY') return null
-
-  const label = completion?.label ?? 'Confirm'
-  return (
-    <Button
-      type="button"
-      variant="primary"
-      size="sm"
-      disabled={ctx.executor.pending}
-      onClick={() => {
-        void submitCompletion(detail.caseId, ctx)
-      }}
-    >
-      <Icon name="check" className="size-3.5" />
-      <span>{label}</span>
-    </Button>
-  )
+function latestInvestigationStatus(
+  detail: CaseDetail,
+  domain: DomainView,
+): { label: string; variant: BadgeVariant } | undefined {
+  const latest = detail.investigations[detail.investigations.length - 1]
+  if (!latest) return undefined
+  const label = domain.investigation?.statusLabels[latest.status] ?? latest.status
+  return { label, variant: investigationVariants[latest.status] }
 }
 
-export function CaseSummaryCard({ detail, ctx }: { detail: CaseDetail; ctx: CaseActionContext }) {
-  const statusLabel = ctx.domain.statusLabels[detail.status] ?? detail.status
+export function CaseSummaryCard({ detail, domain }: { detail: CaseDetail; domain: DomainView }) {
+  const statusLabel = domain.statusLabels[detail.status] ?? detail.status
   const statusVariant = caseBadgeVariants[detail.status] ?? 'info'
+  const investigation = latestInvestigationStatus(detail, domain)
 
   return (
     <Card>
@@ -70,15 +58,14 @@ export function CaseSummaryCard({ detail, ctx }: { detail: CaseDetail; ctx: Case
           <Badge variant="neutral">Revision r{detail.caseRevision}</Badge>
           <InfoTooltip
             label="Order summary"
-            description="Current status, revision, declared counts, awaiting roles, and completion action."
+            description="Current status, revision, declared counts, and awaiting roles."
           />
         </div>
-        <CompletionControl detail={detail} ctx={ctx} />
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm leading-relaxed text-muted-foreground">{detail.story}</p>
         <dl className="grid grid-cols-2 gap-3 border-t border-border pt-3 text-sm">
-          {ctx.domain.caseFacts.map((fact) => (
+          {domain.caseFacts.map((fact) => (
             <div key={fact.path} className="space-y-0.5">
               <dt className="text-xs font-medium text-muted-foreground">{fact.label}</dt>
               <dd className="font-medium text-foreground">
@@ -94,12 +81,20 @@ export function CaseSummaryCard({ detail, ctx }: { detail: CaseDetail; ctx: Case
               ) : (
                 detail.waitingOn.map((role) => (
                   <Badge key={role} variant="warning">
-                    {ctx.domain.roleLabels[role] ?? role}
+                    {domain.roleLabels[role] ?? role}
                   </Badge>
                 ))
               )}
             </dd>
           </div>
+          {investigation && (
+            <div className="col-span-2 space-y-1">
+              <dt className="text-xs font-medium text-muted-foreground">Investigation</dt>
+              <dd>
+                <Badge variant={investigation.variant}>{investigation.label}</Badge>
+              </dd>
+            </div>
+          )}
         </dl>
       </CardContent>
     </Card>

@@ -1,7 +1,7 @@
-import type { DomainView } from '@durable-jev/agent-api'
+import type { Actor, DomainView } from '@durable-jev/agent-api'
 import { createAgentClient } from '@durable-jev/agent-client'
 import { createContext, type ReactNode, useContext, useMemo } from 'react'
-import type { AgentClient } from '../../contracts'
+import type { ActionExecutor, AgentClient } from '../../contracts'
 
 const TaskClientContext = createContext<AgentClient | undefined>(undefined)
 
@@ -22,4 +22,13 @@ export function useTaskClient(domain: DomainView): AgentClient {
     [domain.refusalTexts],
   )
   return provided ?? fallback
+}
+
+export function useActionContext(
+  actor: Actor,
+  domain: DomainView,
+  executor: ActionExecutor,
+): { actor: Actor; domain: DomainView; executor: ActionExecutor; client: AgentClient } {
+  const client = useTaskClient(domain)
+  return { actor, domain, executor, client }
 }

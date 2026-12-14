@@ -19,7 +19,7 @@ import { Workspace as TransportPlannerWorkspace } from '../roles/transport-plann
 import { Workspace as WarehouseOperatorWorkspace } from '../roles/warehouse-operator/workspace'
 import { DefaultTaskForm } from './default'
 import { TaskForm as R22TaskForm } from './r22'
-import { groupTasksByCase, partitionTasks } from './shared/role-workspace-view'
+import { tasksForCase } from './shared/role-workspace-view'
 import { formatScope } from './shared/task-card-frame'
 import { TaskClientProvider } from './shared/task-client'
 import {
@@ -344,7 +344,7 @@ describe('logistics task forms and role workspaces', () => {
     expect(successes).toEqual(['R13 approved', 'R13 rejected', 'R22 completed'])
   })
 
-  it('partitions tasks across current and other orders and renders all six role workspaces', () => {
+  it('scopes tasks strictly to the selected order without Other orders and renders all six role workspaces', () => {
     const { executor } = makeExecutor()
     const client = makeMockClient(async () => ({ ok: true }))
     const tasks = [
@@ -357,10 +357,8 @@ describe('logistics task forms and role workspaces', () => {
       }),
     ]
 
-    const { currentTasks, otherTasks } = partitionTasks(tasks, 'LOG-001')
-    expect(currentTasks.map((entry) => entry.humanTaskId)).toEqual(['ht-1'])
-    expect(otherTasks.map((entry) => entry.humanTaskId)).toEqual(['ht-2'])
-    expect(groupTasksByCase(otherTasks).map(([id]) => id)).toEqual(['LOG-002'])
+    expect(tasksForCase(tasks, 'LOG-001').map((entry) => entry.humanTaskId)).toEqual(['ht-1'])
+    expect(tasksForCase(tasks, undefined)).toEqual([])
 
     const html = renderToStaticMarkup(
       createElement(
@@ -376,7 +374,6 @@ describe('logistics task forms and role workspaces', () => {
           rules: sampleRules,
           domain: sampleDomain,
           executor,
-          onSelectCase: () => undefined,
           renderTaskForm: (props) =>
             props.task.ruleId === 'R22'
               ? createElement(R22TaskForm, { key: props.task.humanTaskId, ...props })
@@ -386,12 +383,11 @@ describe('logistics task forms and role workspaces', () => {
     )
 
     expect(html).toContain('Current order · LOG-001')
-    expect(html).toContain('Other orders')
-    expect(html).toContain('LOG-002')
-    expect(html).toContain('On hold')
-    expect(html).toContain('Open order')
     expect(html).toContain('Loaded')
-    expect(html).toContain('Retest passed')
+    expect(html).not.toContain('Other orders')
+    expect(html).not.toContain('Orders with open tasks')
+    expect(html).not.toContain('LOG-002')
+    expect(html).not.toContain('Retest passed')
 
     const roles = [
       ['transportPlanner', 'Transport planner', TransportPlannerWorkspace],
@@ -412,7 +408,6 @@ describe('logistics task forms and role workspaces', () => {
           rules: sampleRules,
           domain: sampleDomain,
           executor,
-          onSelectCase: () => undefined,
           renderTaskForm: (props) => createElement(DefaultTaskForm, props),
         }),
       )

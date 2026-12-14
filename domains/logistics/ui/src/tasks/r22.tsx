@@ -45,11 +45,11 @@ function RetestTemperatureField({
   )
 }
 
-export function TaskForm({ task, rule, domain, executor, actor }: TaskFormProps) {
+export function TaskForm({ task, rule, rules, detail, domain, executor, actor }: TaskFormProps) {
   const resolvedActor = resolveActor(actor, task, domain)
 
   return (
-    <TaskCardFrame task={task} rule={rule} domain={domain}>
+    <TaskCardFrame task={task} rule={rule} rules={rules} detail={detail} domain={domain}>
       <OperationEvidenceForm
         task={task}
         domain={domain}

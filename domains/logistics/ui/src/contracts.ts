@@ -50,6 +50,8 @@ export interface EntrySlotProps {
 export interface TaskFormProps {
   task: HumanTask
   rule?: RuleInfo
+  rules?: readonly RuleInfo[]
+  detail?: CaseDetail
   domain: DomainView
   executor: ActionExecutor
   actor?: Actor
@@ -62,10 +64,10 @@ export interface RoleWorkspaceProps {
   tasks: readonly HumanTask[]
   cases: readonly CaseSummary[]
   selectedCaseId?: string
+  detail?: CaseDetail
   rules: readonly RuleInfo[]
   domain: DomainView
   executor: ActionExecutor
-  onSelectCase(caseId: string): void
   renderTaskForm(props: TaskFormProps): ReactNode
 }
 

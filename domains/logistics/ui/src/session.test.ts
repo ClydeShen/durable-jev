@@ -65,6 +65,8 @@ describe('logistics UI contract components', () => {
       }),
     )
     expect(html).toContain('Logistics Operations')
+    expect(html).toContain('data-role="transport-planner"')
+    expect(html).toContain('data-role="warehouse-operator"')
     expect(html).toContain('Transport planner')
     expect(html).toContain('pat')
     expect(html).toContain('Warehouse operator')
@@ -160,7 +162,6 @@ describe('logistics UI contract components', () => {
         rules: [],
         domain: sampleDomain,
         executor: noopExecutor,
-        onSelectCase: () => undefined,
         renderTaskForm: (props) => createElement(DefaultTaskForm, props),
       }),
     )
