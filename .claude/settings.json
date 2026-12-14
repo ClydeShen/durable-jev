@@ -3,9 +3,9 @@
   "permissions": {
     "deny": [
       "Edit(/harness/prd.md)",
-      "Edit(/domains/*/materials/*.md)",
-      "Edit(/domains/*/materials/policy-parameters.json)",
-      "Edit(/domains/*/materials/*/**)",
+      "Edit(/domains/logistics/materials/*.md)",
+      "Edit(/domains/logistics/materials/policy-parameters.json)",
+      "Edit(/domains/logistics/materials/*/**)",
       "Edit(/eval/materials.lock.json)",
       "Edit(/.claude/settings.json)",
       "Edit(/.github/CODEOWNERS)",
