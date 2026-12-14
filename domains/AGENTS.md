@@ -14,3 +14,5 @@ A domain is one industry's contribution to the rule core. Each folder here is `d
 Import only `@durable-jev/domain-contract`; never another domain or a rule-core package. Do not
 edit `materials/` unless you own it. If you need a rule-core change, record it as a domain-contract
 defect instead of working around it. Use the words of [GLOSSARY.md](../GLOSSARY.md).
+
+For the logistics domain UI, read [logistics/ui/AGENTS.md](logistics/ui/AGENTS.md).
