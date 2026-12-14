@@ -1,26 +1,14 @@
 import type { RoleWorkspaceProps } from '../../contracts'
+import { type RoleWorkspaceFocus, RoleWorkspaceView } from '../../tasks/shared/role-workspace-view'
 
-export function Workspace({
-  roleLabel,
-  tasks,
-  rules,
-  domain,
-  executor,
-  renderTaskForm,
-}: RoleWorkspaceProps) {
-  return (
-    <div className="grid gap-4" data-role="commercial-manager">
-      <h2 className="text-base font-semibold text-foreground">
-        {roleLabel} [{tasks.length}]
-      </h2>
-      {tasks.map((task) =>
-        renderTaskForm({
-          task,
-          rule: rules.find((candidate) => candidate.ruleId === task.ruleId),
-          domain,
-          executor,
-        }),
-      )}
-    </div>
-  )
+const focus: RoleWorkspaceFocus = {
+  dataRole: 'commercial-manager',
+  icon: 'clipboard',
+  focusLabel: 'Credit & extra cost',
+  focusDescription: 'Approves credit exceptions (R34) and extra-cost thresholds (R35).',
+  emptyHint: 'No open commercial approval tasks.',
+}
+
+export function Workspace(props: RoleWorkspaceProps) {
+  return <RoleWorkspaceView {...props} focus={focus} />
 }

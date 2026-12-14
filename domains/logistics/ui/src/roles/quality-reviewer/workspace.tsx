@@ -1,26 +1,14 @@
 import type { RoleWorkspaceProps } from '../../contracts'
+import { type RoleWorkspaceFocus, RoleWorkspaceView } from '../../tasks/shared/role-workspace-view'
 
-export function Workspace({
-  roleLabel,
-  tasks,
-  rules,
-  domain,
-  executor,
-  renderTaskForm,
-}: RoleWorkspaceProps) {
-  return (
-    <article className="space-y-4" data-role="quality-reviewer">
-      <h2 className="text-base font-semibold text-foreground">
-        {roleLabel} · {tasks.length}
-      </h2>
-      {tasks.map((task) =>
-        renderTaskForm({
-          task,
-          rule: rules.find((r) => r.ruleId === task.ruleId),
-          domain,
-          executor,
-        }),
-      )}
-    </article>
-  )
+const focus: RoleWorkspaceFocus = {
+  dataRole: 'quality-reviewer',
+  icon: 'alert',
+  focusLabel: 'Cold-chain quality',
+  focusDescription: 'Approves quality dispositions (R20) and cold-chain compliance steps (R13).',
+  emptyHint: 'No open quality disposition tasks.',
+}
+
+export function Workspace(props: RoleWorkspaceProps) {
+  return <RoleWorkspaceView {...props} focus={focus} />
 }

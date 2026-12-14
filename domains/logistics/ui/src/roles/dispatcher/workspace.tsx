@@ -1,26 +1,15 @@
 import type { RoleWorkspaceProps } from '../../contracts'
+import { type RoleWorkspaceFocus, RoleWorkspaceView } from '../../tasks/shared/role-workspace-view'
 
-export function Workspace({
-  roleLabel,
-  tasks,
-  rules,
-  domain,
-  executor,
-  renderTaskForm,
-}: RoleWorkspaceProps) {
-  return (
-    <div className="flex flex-col gap-3" data-role="dispatcher">
-      <h2 className="text-base font-semibold text-foreground">
-        {roleLabel} — {tasks.length}
-      </h2>
-      {tasks.map((task) =>
-        renderTaskForm({
-          task,
-          rule: rules.find((rule) => rule.ruleId === task.ruleId),
-          domain,
-          executor,
-        }),
-      )}
-    </div>
-  )
+const focus: RoleWorkspaceFocus = {
+  dataRole: 'dispatcher',
+  icon: 'check',
+  focusLabel: 'Final release',
+  focusDescription:
+    'Releases orders once R40 passes; uses the order actions panel when an order can be released.',
+  emptyHint: 'No open human tasks; use the order actions panel when an order can be released.',
+}
+
+export function Workspace(props: RoleWorkspaceProps) {
+  return <RoleWorkspaceView {...props} focus={focus} />
 }
