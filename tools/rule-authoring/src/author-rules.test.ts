@@ -39,7 +39,7 @@ const ruleSet: RuleSet = {
   ruleSetVersion: 'test',
   rootScope: 'order',
   rules: [existing],
-  mixingMatrix: [],
+  lookupTable: [],
 }
 
 function scripted(...attempts: RuleDefinition[][]): AuthoringModel {

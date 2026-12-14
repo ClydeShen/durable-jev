@@ -24,7 +24,7 @@ const domain: DomainView = {
   summaryFields: ['customerId'],
   statusLabels: {
     AWAITING_HUMAN: 'Action required',
-    READY: 'Ready to dispatch',
+    READY: 'Releasable',
   },
   roleLabels: {
     transportPlanner: 'Transport planner',
@@ -52,7 +52,6 @@ const domain: DomainView = {
       warehouseOperator: 'wen',
       dispatcher: 'dee',
     },
-    initialRole: 'warehouseOperator',
   },
   evidenceLabels: {
     retestDeciCelsius: 'Retest temperature (0.1 °C)',

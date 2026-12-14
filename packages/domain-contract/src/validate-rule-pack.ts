@@ -59,7 +59,7 @@ export function ruleConstraintsOf(definition: DomainDefinition): RuleConstraints
       ? { applicabilityDimensions: vocabulary.applicabilityDimensions }
       : {}),
     ...(vocabulary.lookupTableCategories
-      ? { mixingCategories: vocabulary.lookupTableCategories }
+      ? { lookupTableCategories: vocabulary.lookupTableCategories }
       : {}),
     ...(vocabulary.requiresApplicability
       ? { requiresApplicability: vocabulary.requiresApplicability }

@@ -79,7 +79,6 @@ const testDomain: DomainView = {
       warehouseOperator: 'wen',
       dispatcher: 'dee',
     },
-    initialRole: 'warehouseOperator',
   },
   evidenceLabels: {},
 }

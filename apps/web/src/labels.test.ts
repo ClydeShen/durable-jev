@@ -11,7 +11,7 @@ const view = {
   refusalTexts: {},
   eventTexts: {},
   checkNotes: {},
-  operators: { byRole: {}, initialRole: 'planner' },
+  operators: { byRole: {} },
   fieldLabels: {},
   evidenceLabels: {},
 } as unknown as DomainView

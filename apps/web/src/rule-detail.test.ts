@@ -113,7 +113,7 @@ const judgementDomain = {
   refusalTexts: {},
   eventTexts: {},
   checkNotes: {},
-  operators: { byRole: {}, initialRole: 'reviewer' },
+  operators: { byRole: {} },
   evidenceLabels: {},
 } as unknown as DomainView
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { allOf, and, ref } from './expression.js'
-import type { MixingRule, RuleDefinition, RuleSet } from './rule-definition.js'
+import type { LookupTableEntry, RuleDefinition, RuleSet } from './rule-definition.js'
 import { type ValidationEnvironment, validateRuleSet } from './validate-rule-set.js'
 
 function rule(ruleId: string, overrides: Partial<RuleDefinition> = {}): RuleDefinition {
@@ -20,7 +20,7 @@ function rule(ruleId: string, overrides: Partial<RuleDefinition> = {}): RuleDefi
   }
 }
 
-const completeMixingMatrix: MixingRule[] = [
+const completeLookupTable: LookupTableEntry[] = [
   { categories: ['general', 'general'], outcome: 'allowed' },
   { categories: ['general', 'coldChain'], outcome: 'allowed' },
   { categories: ['controlled', 'general'], outcome: 'forbidden' },
@@ -83,13 +83,13 @@ const ruleSet: RuleSet = {
   ruleSetVersion: 'v1',
   rootScope: 'order',
   rules: baseRules,
-  mixingMatrix: completeMixingMatrix,
+  lookupTable: completeLookupTable,
 }
 
 const environment: ValidationEnvironment = {
   constraints: {
     applicabilityDimensions: ['destinations', 'commodityGroups', 'customers'],
-    mixingCategories: ['general', 'coldChain', 'controlled'],
+    lookupTableCategories: ['general', 'coldChain', 'controlled'],
     requiresApplicability: (ruleId) => !/^R\d{2}$/.test(ruleId),
   },
   policyParameters: new Set(['maxItemWeightGrams']),
@@ -151,7 +151,7 @@ describe('validateRuleSet', () => {
     const document = {
       ...ruleSet,
       rules: [rule('POLICY-1', { scope: 'order', evaluation: { kind: 'code', ref: 'R01' } })],
-      mixingMatrix: [],
+      lookupTable: [],
     }
     const generic = validateRuleSet(document, {
       policyParameters: new Set(),
@@ -164,15 +164,15 @@ describe('validateRuleSet', () => {
     const document = {
       ...ruleSet,
       rules: [baseRules[0]],
-      mixingMatrix: [{ categories: ['standard', 'standard'], outcome: 'allowed' }],
+      lookupTable: [{ categories: ['standard', 'standard'], outcome: 'allowed' }],
     }
     const generic = validateRuleSet(document, {
       ...environment,
-      constraints: { mixingCategories: ['standard'] },
+      constraints: { lookupTableCategories: ['standard'] },
     })
     expect(generic.valid).toBe(true)
     expect(validateRuleSet(document, environment).issues.map((issue) => issue.code)).toContain(
-      'MIXING_CATEGORY',
+      'LOOKUP_TABLE_CATEGORY',
     )
   })
 
@@ -409,20 +409,22 @@ describe('validateRuleSet', () => {
     expect(codesOf(withRules(fourSteps))).toEqual(['SCHEMA'])
   })
 
-  it('rejects a contradictory or incomplete mixing matrix', () => {
+  it('rejects a contradictory or incomplete lookup table', () => {
     const contradictory = [
-      ...completeMixingMatrix,
-      { categories: ['general', 'controlled'], outcome: 'allowed' } as MixingRule,
+      ...completeLookupTable,
+      { categories: ['general', 'controlled'], outcome: 'allowed' } as LookupTableEntry,
     ]
-    expect(codesOf({ ...ruleSet, mixingMatrix: contradictory })).toEqual(['MIXING_CONFLICT'])
-    expect(codesOf({ ...ruleSet, mixingMatrix: completeMixingMatrix.slice(1) })).toEqual([
-      'MIXING_INCOMPLETE',
+    expect(codesOf({ ...ruleSet, lookupTable: contradictory })).toEqual(['LOOKUP_TABLE_CONFLICT'])
+    expect(codesOf({ ...ruleSet, lookupTable: completeLookupTable.slice(1) })).toEqual([
+      'LOOKUP_TABLE_INCOMPLETE',
     ])
-    const unqualified = completeMixingMatrix.map((entry) =>
+    const unqualified = completeLookupTable.map((entry) =>
       entry.outcome === 'requiresQualification'
         ? { categories: entry.categories, outcome: entry.outcome }
         : entry,
     )
-    expect(codesOf({ ...ruleSet, mixingMatrix: unqualified })).toEqual(['MIXING_QUALIFICATION'])
+    expect(codesOf({ ...ruleSet, lookupTable: unqualified })).toEqual([
+      'LOOKUP_TABLE_QUALIFICATION',
+    ])
   })
 })

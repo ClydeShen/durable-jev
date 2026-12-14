@@ -25,7 +25,7 @@ function rule(ruleId: string, overrides: Partial<RuleDefinition>): RuleDefinitio
 const ruleSet: RuleSet = {
   ruleSetVersion: 'test',
   rootScope: 'order',
-  mixingMatrix: [],
+  lookupTable: [],
   rules: [
     rule('R02', {
       scope: 'cargoItem',
@@ -134,7 +134,7 @@ describe('incremental evaluation', () => {
       ruleSetVersion: 'context',
       rootScope: 'order',
       rules: [definition],
-      mixingMatrix: [],
+      lookupTable: [],
     }
     const facts = (amount: number): CaseFacts => ({
       entityVersions: {},

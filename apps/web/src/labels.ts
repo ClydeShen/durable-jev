@@ -24,7 +24,7 @@ export const domainWords: DomainWords = {
   refusalTexts: {},
   eventTexts: {},
   checkNotes: {},
-  operators: { byRole: {}, initialRole: '' },
+  operators: { byRole: {} },
   fieldLabels: {},
   evidenceLabels: {},
 }

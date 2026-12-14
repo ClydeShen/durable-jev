@@ -88,28 +88,16 @@ function wordsIssues(definition: DomainDefinition): DomainIssue[] {
   const operators = presentation.operators
   const roleIssues = !operators
     ? []
-    : [
-        ...vocabulary.roles
-          .filter((role) => !operators.byRole[role])
-          .map((role) =>
-            issue(
-              'presentation.operators.byRole',
-              'MISSING_LABEL',
-              `role ${role} has no demo operator`,
-              [role],
-            ),
+    : vocabulary.roles
+        .filter((role) => !operators.byRole[role])
+        .map((role) =>
+          issue(
+            'presentation.operators.byRole',
+            'MISSING_LABEL',
+            `role ${role} has no demo operator`,
+            [role],
           ),
-        ...(vocabulary.roles.includes(operators.initialRole)
-          ? []
-          : [
-              issue(
-                'presentation.operators.initialRole',
-                'UNKNOWN_REFERENCE',
-                `initial role ${operators.initialRole} is not a role of the vocabulary`,
-                vocabulary.roles,
-              ),
-            ]),
-      ]
+        )
   const events = Object.keys(presentation.eventTexts ?? {})
     .filter((type) => !eventTypes.includes(type))
     .map((type) =>

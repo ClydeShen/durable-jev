@@ -35,7 +35,7 @@ const combinator = (ruleId: string, overrides: Partial<RuleDefinition>) =>
 const ruleSet: RuleSet = {
   ruleSetVersion: 'test',
   rootScope: 'order',
-  mixingMatrix: [
+  lookupTable: [
     { categories: ['general', 'general'], outcome: 'allowed' },
     { categories: ['general', 'coldChain'], outcome: 'allowed' },
     { categories: ['general', 'controlled'], outcome: 'forbidden' },
@@ -273,7 +273,7 @@ describe('evaluateRuleGraph with an earlier outcome', () => {
   const judged: RuleSet = {
     ruleSetVersion: 'previous',
     rootScope: 'order',
-    mixingMatrix: [],
+    lookupTable: [],
     rules: [rule('R18', { scope: 'order', evaluation: { kind: 'judgement', ref: 'R18' } })],
   }
 

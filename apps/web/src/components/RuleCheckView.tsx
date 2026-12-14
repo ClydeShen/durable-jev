@@ -175,7 +175,9 @@ export function RuleCheckView({ check, parameters, onOpenRule }: Props) {
       {check.judgement && <JudgementCheck judgement={check.judgement} parameters={parameters} />}
       {check.humanGate && <HumanCheck gate={check.humanGate} onOpenRule={onOpenRule} />}
       {check.combiner && <ExpressionLine expression={check.combiner} onOpenRule={onOpenRule} />}
-      {check.mixing && domainWords.checkNotes.mixing && <p>{domainWords.checkNotes.mixing}</p>}
+      {check.lookupTable && domainWords.checkNotes.lookupTable && (
+        <p>{domainWords.checkNotes.lookupTable}</p>
+      )}
       {Object.keys(parameters).length > 0 && (
         <Fields>
           {Object.entries(parameters).map(([name, value]) => (

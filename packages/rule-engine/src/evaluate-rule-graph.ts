@@ -30,8 +30,8 @@ import {
   statusOfPredicate,
 } from './feel.js'
 import { ruleInputFingerprint } from './fingerprint.js'
-import { evaluateMixing } from './mixing.js'
-import type { MixingRule, RuleDefinition, RuleScope, RuleSet } from './rule-definition.js'
+import { evaluateLookupTable } from './lookup-table.js'
+import type { LookupTableEntry, RuleDefinition, RuleScope, RuleSet } from './rule-definition.js'
 import { RuleIndex, type SelectionDecision, type SelectionProfile } from './rule-selection.js'
 
 export interface LeafEvaluation {
@@ -133,7 +133,7 @@ class GraphState implements ExpressionContext {
     rules: readonly RuleDefinition[],
     readonly facts: CaseFacts,
     private readonly parameters: PolicyParameters,
-    readonly mixingMatrix: readonly MixingRule[],
+    readonly lookupTable: readonly LookupTableEntry[],
   ) {
     this.scopeOfRule = new Map(rules.map((rule) => [rule.ruleId, rule.scope]))
   }
@@ -191,8 +191,8 @@ class GraphState implements ExpressionContext {
     const feelSources = [
       rule.expression?.passWhen,
       rule.expression?.observe,
-      rule.mixing?.categories,
-      rule.mixing?.qualifications,
+      rule.lookupTable?.categories,
+      rule.lookupTable?.qualifications,
     ].filter((source): source is string => source !== undefined)
     if (feelSources.length > 0) {
       return feelInputs(feelSources, feelContext(this.facts, scope, this.parameters))
@@ -281,11 +281,11 @@ function runLeaf(
     return evaluateExpressionRule(rule, scope, state, environment.parameters)
   }
   if (rule.evaluation.kind === 'lookupTable') {
-    if (!rule.mixing) throw new Error(`${rule.ruleId} has no mixing table`)
-    return evaluateMixing(
-      state.mixingMatrix,
-      state.feel(rule.mixing.categories, scope),
-      state.feel(rule.mixing.qualifications, scope),
+    if (!rule.lookupTable) throw new Error(`${rule.ruleId} has no lookup table`)
+    return evaluateLookupTable(
+      state.lookupTable,
+      state.feel(rule.lookupTable.categories, scope),
+      state.feel(rule.lookupTable.qualifications, scope),
     )
   }
   const evaluator = environment.evaluators.get(rule.evaluation.ref)
@@ -433,7 +433,7 @@ export async function evaluateRuleGraph(
   options: EvaluationOptions = {},
 ): Promise<RuleGraphEvaluation> {
   assertFactScopes(facts, ruleSet.rootScope)
-  const state = new GraphState(ruleSet.rules, facts, environment.parameters, ruleSet.mixingMatrix)
+  const state = new GraphState(ruleSet.rules, facts, environment.parameters, ruleSet.lookupTable)
   const escalations: RuleGraphEvaluation['escalations'] = []
   const previous = new Map((options.previous ?? []).map((result) => [outcomeKey(result), result]))
   const provided = new Map((options.provided ?? []).map((result) => [outcomeKey(result), result]))

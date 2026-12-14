@@ -34,7 +34,7 @@ const expressionRuleSchema = z.object({
 
 const probabilityThresholdSchema = z.union([z.number().min(0).max(1), z.string().min(1)])
 
-const mixingTableSchema = z.object({
+const lookupTableSchema = z.object({
   categories: z.string().min(1),
   qualifications: z.string().min(1),
 })
@@ -80,7 +80,7 @@ export const ruleDefinitionSchema = z.object({
   evaluation: z.object({ kind: evaluationKindSchema, ref: z.string().min(1) }),
   combiner: expressionSchema.optional(),
   expression: expressionRuleSchema.optional(),
-  mixing: mixingTableSchema.optional(),
+  lookupTable: lookupTableSchema.optional(),
   judgement: judgementRuleSchema.optional(),
   unknownPolicy: z.enum(['block', 'escalateToHuman']),
   inputPaths: z.array(z.string().min(1)),
@@ -90,18 +90,18 @@ export const ruleDefinitionSchema = z.object({
 })
 export type RuleDefinition = z.infer<typeof ruleDefinitionSchema>
 
-const mixingRuleSchema = z.object({
+const lookupTableEntrySchema = z.object({
   categories: z.tuple([z.string().min(1), z.string().min(1)]),
   outcome: z.enum(['allowed', 'forbidden', 'requiresQualification']),
   qualification: z.string().min(1).optional(),
 })
-export type MixingRule = z.infer<typeof mixingRuleSchema>
+export type LookupTableEntry = z.infer<typeof lookupTableEntrySchema>
 
 export const ruleSetSchema = z.object({
   ruleSetVersion: z.string().min(1),
   rootScope: ruleScopeSchema,
   rules: z.array(ruleDefinitionSchema).min(1),
-  mixingMatrix: z.array(mixingRuleSchema).default([]),
+  lookupTable: z.array(lookupTableEntrySchema).default([]),
   selection: z
     .object({
       classifierRuleId: ruleIdSchema,

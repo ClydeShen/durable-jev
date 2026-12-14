@@ -38,7 +38,6 @@ const sampleDomain: DomainView = {
       transportPlanner: 'pat',
       warehouseOperator: 'wen',
     },
-    initialRole: 'warehouseOperator',
   },
   evidenceLabels: {},
 }

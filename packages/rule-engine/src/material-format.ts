@@ -37,9 +37,10 @@ function translate(
  * Translates a rule read from a domain's materials into the rule contract's shape.
  *
  * The materials use the old format (`evaluator`, kinds `decisionTable` and `semantic`, and the
- * `semantic` block). The owner decided to keep the materials unedited, while the rule contract
- * uses the new names (`evaluation`, kinds `lookupTable` and `judgement`, and the `judgement`
- * block). Every place that reads material rules goes through this function before validation.
+ * `semantic` and `mixing` blocks plus top-level `mixingMatrix`). The owner decided to keep the
+ * materials unedited, while the rule contract uses the new names (`evaluation`, kinds
+ * `lookupTable` and `judgement`, and the `judgement` and `lookupTable` blocks). Every place that
+ * reads material rules goes through this function before validation.
  *
  * A rule already in contract shape passes through unchanged, so a model's proposal in contract
  * shape and a recording in material shape are both accepted.
@@ -50,9 +51,20 @@ export function fromMaterialRule(rule: unknown): unknown {
     [
       { from: 'evaluator', to: 'evaluation', kindField: true },
       { from: 'semantic', to: 'judgement', kindField: false },
+      { from: 'mixing', to: 'lookupTable', kindField: false },
     ],
     kindsToContract,
   )
+}
+
+export function fromMaterialRuleSet(document: unknown): unknown {
+  if (!isObject(document)) return document
+  const entries = Object.entries(document).flatMap(([key, value]): [string, unknown][] => {
+    if (key === 'rules' && Array.isArray(value)) return [['rules', value.map(fromMaterialRule)]]
+    if (key === 'mixingMatrix' && !('lookupTable' in document)) return [['lookupTable', value]]
+    return [[key, value]]
+  })
+  return Object.fromEntries(entries)
 }
 
 /**
@@ -65,6 +77,7 @@ export function toMaterialRule(rule: unknown): unknown {
     [
       { from: 'evaluation', to: 'evaluator', kindField: true },
       { from: 'judgement', to: 'semantic', kindField: false },
+      { from: 'lookupTable', to: 'mixing', kindField: false },
     ],
     kindsToMaterial,
   )

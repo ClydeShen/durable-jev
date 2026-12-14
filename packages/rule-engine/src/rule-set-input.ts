@@ -1,4 +1,4 @@
-import { fromMaterialRule } from './material-format.js'
+import { fromMaterialRuleSet } from './material-format.js'
 import type { RuleConstraints } from './validate-rule-set.js'
 
 type JsonObject = Record<string, unknown>
@@ -14,13 +14,13 @@ const isObject = (value: unknown): value is JsonObject =>
  * unchanged so the validator reports it.
  */
 export function ruleSetInput(document: unknown, constraints: RuleConstraints): unknown {
-  if (!isObject(document)) return document
+  const translated = fromMaterialRuleSet(document)
+  if (!isObject(translated)) return translated
   return {
     rootScope: constraints.rootScope,
-    ...document,
-    ...(Array.isArray(document.rules) ? { rules: document.rules.map(fromMaterialRule) } : {}),
-    ...(isObject(document.selection)
-      ? { selection: { ...constraints.classification, ...document.selection } }
+    ...translated,
+    ...(isObject(translated.selection)
+      ? { selection: { ...constraints.classification, ...translated.selection } }
       : {}),
   }
 }

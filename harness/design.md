@@ -163,7 +163,7 @@ Leaf evaluation:
 | `humanGate` | `humanGate`: steps, mode, four eyes, `evidenceRequirements`, `expiresAfterHours` | The agent layer, with the human task state machine | The authoring agent |
 | `combinator` | A `combiner` expression tree | Built into rule-engine | The authoring agent |
 | `code` | `evaluation.ref` names a registered function | Domain code registered in the agent layer | A person; counts towards hand-written implementation |
-| `lookupTable` | `mixing.categories`, `mixing.qualifications` and the pack's `mixingMatrix` | Built-in deterministic mixing evaluator; vocabulary supplied by the domain | Reviewed rule data plus the shared evaluator implementation |
+| `lookupTable` | `lookupTable.categories`, `lookupTable.qualifications` and the pack's `lookupTable` | Built-in deterministic lookup-table evaluator; vocabulary supplied by the domain | Reviewed rule data plus the shared evaluator implementation |
 
 FEEL (Friendly Enough Expression Language) evaluates deterministic business expressions. Context
 aliases are supplied by the domain: logistics supplies `order`, `cargoItems`, `legs` and current
@@ -173,8 +173,8 @@ list in these cases, which makes `every` vacuously true); write
 `every i in list satisfies (not(applies) or condition)` instead. Condition trees can use a `feel`
 leaf for a numeric or factual condition; `allOf`/`anyOf` work in any scope as long as they are not
 nested within the same scope (a leg rule may read "any item is controlled"). `lookupTable` is
-currently the mixing matrix: two FEEL values `mixing.categories` / `mixing.qualifications` decided
-by the rule pack's `mixingMatrix`, with the offending mixes as the observed value. Any `params.X`
+currently the cargo-compatibility table: two FEEL values `lookupTable.categories` / `lookupTable.qualifications` decided
+by the rule pack's `lookupTable`, with the offending entries as the observed value. Any `params.X`
 in an expression must be declared in the rule's `parameters` and exist among the policy
 parameters; FEEL syntax is checked at start-up validation.
 

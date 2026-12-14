@@ -49,7 +49,7 @@ const base: Pick<
 const ruleSet: RuleSet = {
   rootScope: 'record',
   ruleSetVersion: 'contract',
-  mixingMatrix: [],
+  lookupTable: [],
   rules: [
     {
       ...base,

@@ -38,7 +38,7 @@ function rule(
 const ruleSet: RuleSet = {
   ruleSetVersion: 'test',
   rootScope: 'order',
-  mixingMatrix: [],
+  lookupTable: [],
   rules: [
     rule('R05', 'transport-planning', { expression: { passWhen: 'count(cargoItems) <= 2' } }),
     rule('R40', 'order-coordination', {

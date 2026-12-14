@@ -182,7 +182,7 @@ const sampleDomain: DomainView = {
   refusalTexts: {},
   eventTexts: {},
   checkNotes: {},
-  operators: { byRole: { warehouseOperator: 'wen' }, initialRole: 'warehouseOperator' },
+  operators: { byRole: { warehouseOperator: 'wen' } },
   evidenceLabels: {},
 }
 

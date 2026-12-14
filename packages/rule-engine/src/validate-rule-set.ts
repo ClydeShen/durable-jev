@@ -7,7 +7,7 @@ import {
 import { type CollectionScope, type Expression, referencedRules } from './expression.js'
 import { feelSyntaxError, parametersReferencedBy } from './feel.js'
 import {
-  type MixingRule,
+  type LookupTableEntry,
   type RuleDefinition,
   type RuleScope,
   type RuleSet,
@@ -30,10 +30,10 @@ type ValidationIssueCode =
   | 'MISSING_APPLICABILITY'
   | 'UNKNOWN_APPLICABILITY'
   | 'SELECTION'
-  | 'MIXING_CONFLICT'
-  | 'MIXING_INCOMPLETE'
-  | 'MIXING_QUALIFICATION'
-  | 'MIXING_CATEGORY'
+  | 'LOOKUP_TABLE_CONFLICT'
+  | 'LOOKUP_TABLE_INCOMPLETE'
+  | 'LOOKUP_TABLE_QUALIFICATION'
+  | 'LOOKUP_TABLE_CATEGORY'
 
 export interface ValidationIssue {
   code: ValidationIssueCode
@@ -64,7 +64,7 @@ export interface RuleConstraints {
   invalidationTriggers?: readonly string[]
   classification?: { scope: string; dimension: string }
   applicabilityDimensions?: readonly string[]
-  mixingCategories?: readonly string[]
+  lookupTableCategories?: readonly string[]
   requiresApplicability?(ruleId: string): boolean
 }
 
@@ -153,7 +153,7 @@ function referenceIssues(
 }
 
 const configByKind = {
-  lookupTable: 'mixing',
+  lookupTable: 'lookupTable',
   combinator: 'combiner',
   humanGate: 'humanGate',
   expression: 'expression',
@@ -220,8 +220,8 @@ function feelExpressionsOf(rule: RuleDefinition): string[] {
   return [
     rule.expression?.passWhen,
     rule.expression?.observe,
-    rule.mixing?.categories,
-    rule.mixing?.qualifications,
+    rule.lookupTable?.categories,
+    rule.lookupTable?.qualifications,
     ...Object.values(rule.judgement?.state ?? {}),
     ...expressionsOf(rule).flatMap(feelConditionsIn),
   ].filter((expression): expression is string => expression !== undefined)
@@ -446,16 +446,16 @@ function pairKey(categories: readonly [string, string]): string {
   return JSON.stringify([...categories].sort())
 }
 
-function mixingMatrixIssues(
-  matrix: readonly MixingRule[],
+function lookupTableIssues(
+  table: readonly LookupTableEntry[],
   categories?: readonly string[],
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = []
-  const outcomes = new Map<string, MixingRule>()
-  for (const entry of matrix) {
+  const outcomes = new Map<string, LookupTableEntry>()
+  for (const entry of table) {
     if (categories && entry.categories.some((category) => !categories.includes(category))) {
       issues.push({
-        code: 'MIXING_CATEGORY',
+        code: 'LOOKUP_TABLE_CATEGORY',
         message: `${entry.categories.join('+')} contains an unknown category`,
       })
     }
@@ -466,23 +466,23 @@ function mixingMatrixIssues(
       (existing.outcome !== entry.outcome || existing.qualification !== entry.qualification)
     ) {
       issues.push({
-        code: 'MIXING_CONFLICT',
+        code: 'LOOKUP_TABLE_CONFLICT',
         message: `${entry.categories.join('+')} has conflicting outcomes`,
       })
     }
     outcomes.set(key, entry)
     if ((entry.outcome === 'requiresQualification') !== Boolean(entry.qualification)) {
       issues.push({
-        code: 'MIXING_QUALIFICATION',
+        code: 'LOOKUP_TABLE_QUALIFICATION',
         message: `${entry.categories.join('+')}: a qualification is required exactly when the outcome is requiresQualification`,
       })
     }
   }
-  return [...issues, ...missingMixingPairs(outcomes, categories ?? [])]
+  return [...issues, ...missingLookupTablePairs(outcomes, categories ?? [])]
 }
 
-function missingMixingPairs(
-  outcomes: ReadonlyMap<string, MixingRule>,
+function missingLookupTablePairs(
+  outcomes: ReadonlyMap<string, LookupTableEntry>,
   categories: readonly string[],
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = []
@@ -491,8 +491,8 @@ function missingMixingPairs(
       const key = pairKey([first, second])
       if (!outcomes.has(key)) {
         issues.push({
-          code: 'MIXING_INCOMPLETE',
-          message: `${first}+${second} has no mixing outcome`,
+          code: 'LOOKUP_TABLE_INCOMPLETE',
+          message: `${first}+${second} has no lookup-table outcome`,
         })
       }
     }
@@ -545,7 +545,7 @@ export function validateRuleSet(
     ]),
     ...cycles,
     ...selectionIssues(ruleSet, environment.constraints),
-    ...mixingMatrixIssues(ruleSet.mixingMatrix, environment.constraints?.mixingCategories),
+    ...lookupTableIssues(ruleSet.lookupTable, environment.constraints?.lookupTableCategories),
   ]
   return { valid: issues.length === 0, issues, ...(issues.length === 0 ? { ruleSet } : {}) }
 }

@@ -65,7 +65,7 @@ const handover: RuleDefinition = {
 const ruleSet: RuleSet = {
   ruleSetVersion: 'test',
   rootScope: 'order',
-  mixingMatrix: [
+  lookupTable: [
     { categories: ['general', 'general'], outcome: 'allowed' },
     { categories: ['general', 'coldChain'], outcome: 'allowed' },
     { categories: ['general', 'controlled'], outcome: 'allowed' },
@@ -134,7 +134,7 @@ describe('rule selection', () => {
     const rules: RuleSet = {
       rootScope: 'record',
       ruleSetVersion: 'classifier-contract',
-      mixingMatrix: [],
+      lookupTable: [],
       selection: { classifierRuleId: 'CLASS-01', scope: 'entry', dimension: 'riskBands' },
       rules: [classifyRule, selectedRule],
     }

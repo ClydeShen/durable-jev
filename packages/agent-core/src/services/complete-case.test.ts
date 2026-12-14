@@ -32,7 +32,7 @@ const rule = (ruleId: string, overrides: Partial<RuleDefinition>): RuleDefinitio
 const ruleSet: RuleSet = {
   ruleSetVersion: 'test',
   rootScope: 'order',
-  mixingMatrix: [],
+  lookupTable: [],
   rules: [
     rule('R05', { expression: { passWhen: 'count(cargoItems) <= 2' } }),
     rule('R40', {

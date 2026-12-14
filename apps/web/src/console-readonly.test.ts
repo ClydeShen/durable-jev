@@ -56,7 +56,7 @@ const sampleDomain = {
   refusalTexts: {},
   eventTexts: {},
   checkNotes: {},
-  operators: { byRole: {}, initialRole: 'reviewer' },
+  operators: { byRole: {} },
   evidenceLabels: {},
   completion: {
     role: 'clerk',

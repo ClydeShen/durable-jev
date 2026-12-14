@@ -187,7 +187,7 @@ const ruleCheckSchema = z
     expression: z.object({ passWhen: z.string(), observe: z.string().optional() }).optional(),
     humanGate: humanGateSchema.optional(),
     combiner: ruleExpressionSchema.optional(),
-    mixing: z.object({ categories: z.string(), qualifications: z.string() }).optional(),
+    lookupTable: z.object({ categories: z.string(), qualifications: z.string() }).optional(),
     unknownPolicy: z.enum(['block', 'escalateToHuman']),
     invalidationTriggers: z.array(z.string()),
     judgement: judgementCheckSchema.optional(),
@@ -623,7 +623,7 @@ export const domainViewSchema = z
       }),
     ),
     checkNotes: z.record(z.string(), z.string()),
-    operators: z.object({ byRole: z.record(roleSchema, z.string()), initialRole: roleSchema }),
+    operators: z.object({ byRole: z.record(roleSchema, z.string()) }),
     evidenceLabels: z.record(z.string(), z.string()),
   })
   .meta({

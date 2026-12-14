@@ -26,7 +26,7 @@ export interface DomainVocabulary {
   classification?: { scope: string; dimension: string }
   /** Index keys an extension rule may declare in `applicability`. Unrestricted when omitted. */
   applicabilityDimensions?: string[]
-  /** Categories a lookup-table rule's matrix may name. Unchecked when omitted. */
+  /** Categories a lookup-table rule's table may name. Unchecked when omitted. */
   lookupTableCategories?: string[]
   /** Which rules must declare applicability so they can be selected. None when omitted. */
   requiresApplicability?(ruleId: string): boolean
@@ -205,8 +205,8 @@ export interface DomainPresentation {
   eventTexts?: Record<string, EventText>
   /** Explanations of domain-specific rule checks, by check name. */
   checkNotes?: Record<string, string>
-  /** The person who acts in each role in the demo, and the role the console starts as. */
-  operators?: { byRole: Record<string, string>; initialRole: string }
+  /** The person who acts in each role in the demo. */
+  operators?: { byRole: Record<string, string> }
   /** The words for the evidence fields a human task asks for, by field name. */
   evidenceLabels?: Record<string, string>
 }

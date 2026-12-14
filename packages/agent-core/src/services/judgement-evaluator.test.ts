@@ -66,7 +66,7 @@ async function evaluateWith(rule: RuleDefinition, judge: Judge) {
     {
       ruleSetVersion: 'provider-contract',
       rootScope: 'order',
-      mixingMatrix: [],
+      lookupTable: [],
       rules: [rule],
     },
     facts,

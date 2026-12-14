@@ -57,8 +57,8 @@ export const consoleWords: Pick<
     },
   },
   checkNotes: {
-    mixing:
-      "Compares the mix of every item's categories in the order with the policy's mixing table: a forbidden mix fails, and a mix that needs a qualification checks each leg's carrier for it.",
+    lookupTable:
+      "Compares the mix of every item's categories in the order with the policy's lookup table: a forbidden mix fails, and a mix that needs a qualification checks each leg's carrier for it.",
   },
   evidenceLabels: {
     loadScanId: 'Load scan ID',
@@ -78,6 +78,5 @@ export const consoleWords: Pick<
       warehouseOperator: 'wen',
       dispatcher: 'dee',
     },
-    initialRole: 'warehouseOperator',
   },
 }

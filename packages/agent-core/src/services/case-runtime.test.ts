@@ -90,7 +90,7 @@ function runtime(
       store,
       rulePack: {
         policyVersion: 'test',
-        ruleSet: { ruleSetVersion: 't', rootScope: 'order', rules, mixingMatrix: [] },
+        ruleSet: { ruleSetVersion: 't', rootScope: 'order', rules, lookupTable: [] },
         parameters: {},
         policy: { title: '', preamble: [], sections: [] },
         clauses: new Map(),

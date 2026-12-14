@@ -756,18 +756,13 @@ describe('validateDomain on console declarations', () => {
     ])
   })
 
-  it('reports roles without an operator, an unknown initial role and unknown events', () => {
+  it('reports roles without an operator and unknown events', () => {
     const changed = withPresentation({
-      operators: { byRole: {}, initialRole: 'nobody' },
+      operators: { byRole: {} },
       eventTexts: { 'case.exploded': { short: 'x' } },
       scopes: { part: { rule: '', name: 'part', idPath: 'partId' } },
     })
-    expect(codesOf(changed)).toEqual([
-      'MISSING_LABEL',
-      'UNKNOWN_REFERENCE',
-      'UNKNOWN_EVENT',
-      'INCOMPLETE_SCOPE',
-    ])
+    expect(codesOf(changed)).toEqual(['MISSING_LABEL', 'UNKNOWN_EVENT', 'INCOMPLETE_SCOPE'])
   })
 
   it('reports an empty evidence label', () => {

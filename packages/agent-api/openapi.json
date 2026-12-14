@@ -1434,13 +1434,9 @@
                 "additionalProperties": {
                   "type": "string"
                 }
-              },
-              "initialRole": {
-                "type": "string",
-                "description": "A role a person acts in; the domain defines the names."
               }
             },
-            "required": ["byRole", "initialRole"]
+            "required": ["byRole"]
           },
           "evidenceLabels": {
             "type": "object",
@@ -2053,7 +2049,7 @@
           "combiner": {
             "$ref": "#/components/schemas/RuleExpression"
           },
-          "mixing": {
+          "lookupTable": {
             "type": "object",
             "properties": {
               "categories": {

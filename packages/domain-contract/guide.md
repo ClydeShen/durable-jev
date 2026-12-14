@@ -261,8 +261,8 @@ a sibling whose value picks the group, `noteLabel` shows the selected choice's `
 
 The console's other words: `scopes` (per scope kind: `rule`, `name`, `idPath`), `changeLabels`,
 `refusalTexts` (by refusal code), `eventTexts` (by event type: `short`, `narration`, `label`,
-`toast`, with `{payload.path}` placeholders), `checkNotes`, `operators` (`byRole` for every role
-and the `initialRole`) and `evidenceLabels` (a label per evidence field a human task asks for).
+`toast`, with `{payload.path}` placeholders), `checkNotes`, `operators` (`byRole` for every role)
+and `evidenceLabels` (a label per evidence field a human task asks for).
 `validateDomain` checks these.
 
 ## Evaluation kinds
@@ -297,11 +297,11 @@ No other block. The evaluator returns `{ status, observed? }`.
 
 ### `lookupTable`
 
-Reads the result from a fixed table: the rule's `mixing` block names two FEEL expressions,
-`categories` and `qualifications`, and `rules.json` holds a top-level `mixingMatrix` of
+Reads the result from a fixed table: the rule's `lookupTable` block names two FEEL expressions,
+`categories` and `qualifications`, and `rules.json` holds a top-level `lookupTable` of
 `{ categories: [a, b], outcome: 'allowed' | 'forbidden' | 'requiresQualification', qualification? }`.
-The categories a matrix may name come from `vocabulary.lookupTableCategories`. Logistics uses it for
-cargo categories that may travel together; see its `rules.json` once it is a domain.
+The categories the table may name come from `vocabulary.lookupTableCategories`. Logistics uses it for
+cargo categories that may travel together.
 
 ### `judgement`
 

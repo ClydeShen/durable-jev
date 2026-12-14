@@ -112,7 +112,7 @@ function runtimeWith(setup: Setup) {
     store,
     rulePack: {
       policyVersion: 'test',
-      ruleSet: { ruleSetVersion: 't', rootScope: 'order', rules: setup.rules, mixingMatrix: [] },
+      ruleSet: { ruleSetVersion: 't', rootScope: 'order', rules: setup.rules, lookupTable: [] },
       parameters: {},
       policy: { title: '', preamble: [], sections: [] },
       clauses: new Map(),

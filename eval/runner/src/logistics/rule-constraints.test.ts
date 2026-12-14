@@ -1,7 +1,7 @@
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { RuleSet } from '@durable-jev/rule-engine'
+import { type RuleSet, ruleSetInput } from '@durable-jev/rule-engine'
 import { afterEach, describe, expect, it } from 'vitest'
 import { loadLogisticsRulePack, materials } from './domain.js'
 
@@ -16,7 +16,7 @@ function candidate(change: (rules: RuleSet) => void): string {
   copies.push(directory)
   cpSync(materials, directory, { recursive: true })
   const rulesPath = join(directory, 'rules.json')
-  const document = JSON.parse(readFileSync(rulesPath, 'utf8')) as RuleSet
+  const document = ruleSetInput(JSON.parse(readFileSync(rulesPath, 'utf8')), {}) as RuleSet
   change(document)
   writeFileSync(rulesPath, JSON.stringify(document))
   return directory
@@ -71,17 +71,17 @@ describe('logistics rule constraints', () => {
     expect(() => loadLogisticsRulePack(directory)).toThrow('MISSING_APPLICABILITY')
   })
 
-  it('continues to require a complete matrix for the logistics categories', () => {
+  it('continues to require a complete lookup table for the logistics categories', () => {
     const directory = candidate((document) => {
-      document.mixingMatrix.pop()
+      document.lookupTable.pop()
     })
-    expect(() => loadLogisticsRulePack(directory)).toThrow('MIXING_INCOMPLETE')
+    expect(() => loadLogisticsRulePack(directory)).toThrow('LOOKUP_TABLE_INCOMPLETE')
   })
 
   it('rejects a category outside the logistics vocabulary', () => {
     const directory = candidate((document) => {
-      document.mixingMatrix.push({ categories: ['motor', 'motor'], outcome: 'allowed' })
+      document.lookupTable.push({ categories: ['motor', 'motor'], outcome: 'allowed' })
     })
-    expect(() => loadLogisticsRulePack(directory)).toThrow('MIXING_CATEGORY')
+    expect(() => loadLogisticsRulePack(directory)).toThrow('LOOKUP_TABLE_CATEGORY')
   })
 })

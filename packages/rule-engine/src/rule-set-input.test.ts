@@ -22,6 +22,15 @@ describe('ruleSetInput', () => {
     })
   })
 
+  it('translates material rules and mixingMatrix to lookupTable when lookupTable is absent', () => {
+    const table = [{ categories: ['a', 'a'], outcome: 'allowed' }]
+    expect(ruleSetInput({ rootScope: 'order', rules: [], mixingMatrix: table }, {})).toEqual({
+      rootScope: 'order',
+      rules: [],
+      lookupTable: table,
+    })
+  })
+
   it('returns a document that is not an object unchanged', () => {
     expect(ruleSetInput('nope', {})).toBe('nope')
   })

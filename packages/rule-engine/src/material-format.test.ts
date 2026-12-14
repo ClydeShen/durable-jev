@@ -19,10 +19,18 @@ describe('material rule translation', () => {
     expect(fromMaterialRule(materialJudgement)).toEqual(contractJudgement)
   })
 
-  it('translates the decisionTable kind to lookupTable and leaves other kinds alone', () => {
+  it('translates the decisionTable kind and mixing block to lookupTable and leaves other kinds alone', () => {
     expect(
-      fromMaterialRule({ ruleId: 'R30', evaluator: { kind: 'decisionTable', ref: 'R30' } }),
-    ).toEqual({ ruleId: 'R30', evaluation: { kind: 'lookupTable', ref: 'R30' } })
+      fromMaterialRule({
+        ruleId: 'R12',
+        evaluator: { kind: 'decisionTable', ref: 'R12' },
+        mixing: { categories: 'items', qualifications: 'quals' },
+      }),
+    ).toEqual({
+      ruleId: 'R12',
+      evaluation: { kind: 'lookupTable', ref: 'R12' },
+      lookupTable: { categories: 'items', qualifications: 'quals' },
+    })
     expect(
       fromMaterialRule({ ruleId: 'R01', evaluator: { kind: 'expression', ref: 'R01' } }),
     ).toEqual({ ruleId: 'R01', evaluation: { kind: 'expression', ref: 'R01' } })
@@ -46,5 +54,11 @@ describe('material rule translation', () => {
   it('round-trips back to the material shape', () => {
     expect(toMaterialRule(contractJudgement)).toEqual(materialJudgement)
     expect(toMaterialRule(fromMaterialRule(materialJudgement))).toEqual(materialJudgement)
+    const materialLookup = {
+      ruleId: 'R12',
+      evaluator: { kind: 'decisionTable', ref: 'R12' },
+      mixing: { categories: 'items', qualifications: 'quals' },
+    }
+    expect(toMaterialRule(fromMaterialRule(materialLookup))).toEqual(materialLookup)
   })
 })

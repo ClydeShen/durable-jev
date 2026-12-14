@@ -67,7 +67,6 @@ const sampleDomain: DomainView = {
       warehouseOperator: 'wen',
       dispatcher: 'dee',
     },
-    initialRole: 'warehouseOperator',
   },
   evidenceLabels: {
     loadScanId: 'Load scan ID',
