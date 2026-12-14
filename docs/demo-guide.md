@@ -273,7 +273,7 @@ Console UI（`4100`）每个案例头部右上都有一个 ↻ 图标（**Reset 
 | 5 | 打开 `packages/agent-client/src/client.ts`（`domain` 方法请求 `/domain`）和 `apps/web/src/api.ts`，再打开 `domains/logistics/src/presentation.ts` 和 `entry-form.ts` | Console UI 和 Logistics UI 启动时都通过 `@durable-jev/agent-client` 请求 `GET /api/domain`；状态名（如 `COMPLETED` 对应 Dispatched）、角色名、确认按钮文字 **Confirm dispatch**、下单表单的分组标题 **Customer and delivery** 和字段都在领域文件里 | "Console UI 只读后台、Logistics UI 负责业务，但两边看到的词和下单表单的字段都由领域声明经 `GET /api/domain` 下发，Console UI 和共享客户端里没有物流词汇。场景 2–4 里的按钮名就出自这里。" |
 | 6 | 打开 `packages/agent-api/openapi.json`，再运行 `pnpm exec vitest run packages/agent-api apps/coordinator/src/api-contract.test.ts` | OpenAPI 3.1 文档，18 条路径（含 `/domain`）；2 个测试文件、11 个测试通过 | "对外 API 由一份 zod 声明生成类型和 OpenAPI 文档；文档过期测试就失败。协调器的真实响应也逐条按声明解析，对不上就报错。" |
 | 7 | 打开 `packages/agent-core/src/ports/index.ts` | 四个接口：`CaseRepository`、`DurableExecution`、`Judge`、`AgentClient`（身份接口在 `service-kit`） | "这是宿主要实现的东西：存储、持久执行、模型判断、传输。换一个实现，规则结果不变；`adapters/` 里是我们自带的 SQLite 实现。" |
-| 8 | 运行 `pnpm boundaries` | `✔ no dependency violations found`（当前 530 个模块、1930 条依赖） | "依赖方向由工具检查：规则核心不引用任何领域，端口不依赖服务，控制台与共享客户端只依赖公开 API。" |
+| 8 | 运行 `pnpm boundaries` | `✔ no dependency violations found`（当前 531 个模块、1936 条依赖） | "依赖方向由工具检查：规则核心不引用任何领域，端口不依赖服务，控制台与共享客户端只依赖公开 API。" |
 
 这里全是脚本化检查和源码阅读，不是真实模型证据，也不是第二个行业能否低成本接入的证据：保险领域属于 M4。回放、故障和浏览器行为是否与迁移前一致，看 `docs/workflow-progress.md` 记录的验收证据，不在这一场景里现场重跑。
 

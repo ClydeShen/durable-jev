@@ -40,9 +40,9 @@
 | DP-05 | 物流 UI：角色工作台和人工任务 | 功能 | 🟢 done |
 | DP-06 | 物流 UI：方案、完成订单和业务事件 | 功能 | 🟢 done |
 | DP-07 | 控制台移除业务操作 | 重构 | 🟢 done |
-| DP-08 | 两个 UI 的浏览器验收和文档 | 验收 | 🔵 ready |
+| DP-08 | 两个 UI 的浏览器验收和文档 | 验收 | 🟢 done |
 | DP-09 | 控制台显示判断理由和引用 | 功能 | 🟢 done |
-| DP-10 | M3 验收材料 | 验收 | ⚫ blocked by DP-08、DP-09 |
+| DP-10 | M3 验收材料 | 验收 | 🟢 done |
 
 ### 建议顺序（2026-12-14）
 
@@ -103,15 +103,13 @@ flowchart TD
     classDef done fill:#2f9e44,stroke:#2f9e44,color:#fff
     classDef ready fill:#1971c2,stroke:#1971c2,color:#fff
     classDef blocked fill:#495057,stroke:#495057,color:#fff
-    class DP01,DP02,DP03,DP04,DP05,DP06,DP07,DP09 done
-    class DP08 ready
-    class DP10 blocked
+    class DP01,DP02,DP03,DP04,DP05,DP06,DP07,DP08,DP09,DP10 done
 ```
 <!-- separation-progress:end -->
 
 **图例：** 绿 = 已关闭，蓝 = 就绪，灰 = 阻塞；虚线 = 建议顺序，粗线 = 硬依赖。
 
-**当前状态（2026-12-14）：** 已关闭 8 个（DP-01 至 DP-07、DP-09），未关闭 2 个。下一个是 DP-08。
+**当前状态（2026-12-14）：** Epic 1（DP-01 至 DP-10）已全部完成（已关闭 10 个，未关闭 0 个），停在 DP-10 等待用户审阅代码结构、现场界面行为并验收归档 `milestone/03-llm-judgement`。
 
 ## Epic: 契约：第二个领域只靠领域契约就能写成
 

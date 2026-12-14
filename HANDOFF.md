@@ -9,23 +9,13 @@ task status in [roadmap.md](harness/roadmap.md), the issues in the
 
 1. Read the [delivery plan](harness/delivery-plan.md): its conventions, then the first epic and the
    issue you take. Then read [spec 18.8](harness/spec.md#188-console-ui-and-domain-ui-owner-decision-2026-12-11).
-2. State: branch `feat/durable-policy-workflow`; the parent of the handoff commit is `10a7775`; the
-   working tree is clean after it; there is one worktree. The commits after `b6899ac` are not pushed.
-3. M1 and M2 are accepted and archived. M3 (T9.3) is in progress: work packages 1-4 are done, with
-   fault scenarios F19-F22. Of T9.6, fault injection without a role is done, and
-   `domains/logistics/ui` is a buildable shell with the approved UI dependencies installed.
+2. State: branch `feat/durable-policy-workflow` at `d1ab4ad` (code `f0480c1`); working tree was clean prior to DP-10 documentation updates. Commits after `b6899ac` are not pushed.
+3. M1 and M2 are accepted and archived. Epic 1 (`DP-01` through `DP-10`) is complete and stopped at DP-10 for owner inspection and acceptance (code structure and live running Console UI on `http://localhost:4100` plus Logistics UI on `http://localhost:4180`) before creating `milestone/03-llm-judgement` or starting `DP-11`–`DP-20`.
 
 ## Next steps
 
-1. DP-01 (shared client package) and DP-03 (domain UI address and launcher), in parallel.
-2. DP-02 (the contract for parallel work). It decides slots, types and file ownership, so review it
-   closely: DP-04, DP-05 and DP-06 start from it.
-3. DP-04, DP-05 and DP-06 in parallel; DP-09 may run beside them.
-4. DP-07, merged only after the logistics UI can complete LOG-001; then DP-08 and DP-10.
-5. Stop at DP-10: the owner accepts and archives M3.
-
-DP-11, DP-12 and DP-16 have no hard dependency and can fill a free executor. DP-11 changes
-`labels.ts` and `App.tsx`, so run it after DP-01.
+1. **STOP GATE (DP-10):** Present M3 code structure, diff summary, and DP-08/DP-10 verification evidence ([workflow-progress.md](docs/workflow-progress.md)) to the owner for inspection and acceptance of `milestone/03-llm-judgement`.
+2. After owner acceptance and archiving `milestone/03-llm-judgement`: proceed to `DP-11` and `DP-12` (before `DP-14`), and resolve the open owner decisions below before starting `DP-13` (M4 insurance domain), `DP-17`/`DP-18` (M5 cloud mapping), or `DP-20` (`ws` upgrade).
 
 ## Working mode
 
@@ -65,7 +55,7 @@ model request, software install or spending; a scope or design choice the plan d
 - `LlmJudge` is used only by the owner-run `live-check.ts` and is not exported. Export it again when
   an agent wires it in live mode, which needs separate authorization.
 - `@ui-sdk/core/web.css` is left out on purpose: its own tokens compete with the shadcn variables.
-- `@durable-jev/agent-api` is not yet a dependency of the logistics UI; knip rejects it until used.
+- `@durable-jev/agent-api` and `@durable-jev/agent-client` are devDependencies of `domains/logistics/ui` (matching `apps/web`).
 - A commit scope is a workspace folder name or a cross-cutting area in `commitlint.config.mjs`;
   the logistics UI uses `logistics`.
 - R29 keeps its material reference through `materialRefs` (spec 18.4).
