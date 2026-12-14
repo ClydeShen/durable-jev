@@ -18,23 +18,24 @@ whole-agent Pi Durable scheduling are integrated into the business runtime.
 | Logs | pino, JSON |
 | Lint and format | Biome |
 | Tracing | `@opentelemetry/api` + W3C traceparent verified in a P0 spike; cross-service/restart trace integration remains T6.2 |
-| Front end | Vite + React, one page holding the console and the demo controls |
+| Front end | Console UI (`apps/web`: Vite + React, read-only observability and demo controls) and Domain UIs (e.g. `domains/logistics/ui`: Vite + React, `@ui-sdk/react`, Tailwind CSS and shadcn tokens) |
 | External dependencies | `@earendil-works/pi-durable` 1.4.0, `@a2a-js/sdk` 1.3.0, `@typesafe-ai/sdk` 0.7.0 (model `jev-1.14.0`), OpenTelemetry API 1.10.0; see `docs/archive/m0-findings.md` |
 
 ## 2. Folders
 
 ```
 apps/
-  coordinator/            Hosts the agent that owns the completion gate rule + orchestrator + gateway (API, static pages); imports the configured domain by package name
+  coordinator/            Hosts the agent that owns the completion gate rule + orchestrator + gateway (API, Console UI static pages on 4100 and optional Domain UI static pages on 4180); imports the configured domain by package name
   agent/                  Shared service entry point: imports the configured domains (`DOMAINS`), validates them and runs the agent `AGENT_ID` selects. The logistics domain declares:
                             order-coordination  R01, R02, R08, R37–R40 (the gate rule R40); dispatcher confirmation
                             cargo-assurance     R03, R04, R09–R15, R17–R23; compliance, quality and warehouse tasks
                             transport-planning  R05–R07, R16, R24–R26, R29, R30; investigation, planner confirmation
                             commercial-control  R27, R31–R36 + CUST-* extension rules; commercial approvals
                             destination-compliance (extension demo) R41 + DEST-* extension rules
-  web/                    Console and demo controls; depends only on `agent-api`
+  web/                    Console UI (`@durable-jev/web`): read-only back-end observability and demo controls (reset, playback, fault injection); depends only on `agent-api` and `agent-client`
 packages/
-  agent-api/              The published HTTP API of the agents and the coordinator, declared once as zod schemas and endpoint data: the wire types are inferred from them, `openapi.json` is generated from them (`pnpm agent-api:openapi`, drift-tested), and the coordinator test parses its real responses against them; depends on `zod` only, no rule-core package or domain
+  agent-api/              The published HTTP API of the agents and the coordinator, declared once as zod schemas and endpoint data: the wire types are inferred from them, `openapi.json` is generated from them (`pnpm agent-api:openapi`, drift-tested), and the coordinator test parses its real responses against them; depends on `zod` only, with no rule-core or domain dependency
+  agent-client/           Shared HTTP client (`@durable-jev/agent-client`), framework-agnostic polling, pure entry-form logic, formatting and refusal resolution; depends only on `agent-api`
   contracts/              Zod contracts: generic BusinessCase, identities, scopes, statuses and human tasks; no domain types
   domain-contract/        The only rule-core package a domain imports: defineDomain, defineTool, defineInvestigation, validateDomain, the guide and the API snapshot
   rule-engine/            Pure functions: validation, combinators, evaluation, invalidation, the extension rule index
@@ -52,6 +53,7 @@ spikes/                   One-off P0 checks, not depended on by the product code
 domains/
   logistics/              `@durable-jev/domain-logistics`: `defineDomain` in `src/index.ts`, `src/evaluators/`, `src/tools/`, `src/investigations/`, order schema, facts, reference data, presentation; README and GLOSSARY
     materials/            policy-v1.md, rules.json, cases/, mock-data/, screening/, authoring/ (authoring recordings)
+    ui/                   Logistics UI (`@durable-jev/domain-logistics-ui`): domain-owned business front end using `@ui-sdk/react`, Tailwind CSS, shadcn tokens, `agent-api` and `agent-client`
 eval/
   runner/                 Replay, screening, faults, policy continuity and investigation controls
 docs/                     User documents
@@ -95,7 +97,7 @@ Automated gates and review conventions are distinguished in
 | Command | What it does |
 |---|---|
 | `pnpm bootstrap` | install + build everything |
-| `pnpm start` / `pnpm start:a2a` | Build, start five services (the coordinator serves the web), announce the address and open the browser; the latter selects A2A |
+| `pnpm start` / `pnpm start:a2a` | Build, start five services (the coordinator serves Console UI at `http://localhost:4100` and any built Domain UI such as Logistics UI at `http://localhost:4180`), announce both addresses and open the browser; the latter selects A2A |
 | `pnpm demo:reset` | Clear the stores and load LOG-001 to LOG-008 |
 | `pnpm check` | Lint, workspace, full types, boundaries, architecture graph, materials lock, knip, zero production clones and tests |
 | `pnpm replay` / `pnpm screening` / `pnpm faults` | Replay, screening, fault scenarios; reports in `var/reports/` |
@@ -104,9 +106,10 @@ Automated gates and review conventions are distinguished in
 `.env.example` offers `MODEL_MODE=scripted|live`, `TYPESAFE_API_KEY`, `NVIDIA_API_KEY`. The
 default is `scripted`, so the demo runs fully without keys.
 
-Demo controls in the web (local demo mode only): pick a case, act as a role, approve or do field
-work, place a new order, change an order to trigger invalidation, reset one case, kill and restart
-services.
+Browser separation (local demo mode only):
+
+- **Console UI** (`http://localhost:4100`): read-only back-end observability and demo controls — pick a case to inspect its agent graph, rule graph, timeline and open tasks across all roles, control playback speed, reset one case or the whole demo, and trigger fault injection (stop and restart agent services).
+- **Logistics UI** (`http://localhost:4180`): domain business operations — sign in as a role, submit a new order, complete or approve human tasks, confirm or reject investigation proposals, confirm completion, and trigger scripted order revisions or business incidents.
 
 ## 5. Rule engine semantics
 
@@ -403,7 +406,7 @@ optional; a provider without distributions is not equivalent for multi-label cla
 
 ## 9. Observability
 
-### 9.1 Two-level graph views (console)
+### 9.1 Two-level graph views (Console UI)
 
 AgentOverview and RuleGraph use `@xyflow/react` 12 and `elkjs` 0.12 layered layouts. Both support
 clicking a node for its summary or card and moving from an agent to its rules. Double-clicking
@@ -425,7 +428,7 @@ The total rule graph retains its existing layout without agent-region background
   events).
 
 - Events go to each service's outbox table; the coordinator's collector gathers them into
-  `var/data/observability.sqlite`; the console reads them through the query API by polling
+  `var/data/observability.sqlite`; Console UI reads them through the query API by polling
   snapshots.
 - Identifiers provide case/revision correlation. Cross-service `traceparent` propagation and
   restart span linking remain T6.2; do not infer them from the separate M0 trace spike.
@@ -433,11 +436,20 @@ The total rule graph retains its existing layout without agent-region background
 
 ### 9.2 The console knows no domain
 
-The console renders `GET /api/domain`, a view of the domain's `presentation`: case name, labels,
-`entryForm` (sections of inputs, repeated cards, read-only lists, summary rows, sample tags), case
-facts, completion and investigation words, scope names, event sentences, refusal texts, check notes
-and demo operators. No console source file names a domain word; `entry-form.ts` holds the pure form
-logic (number scales, grouped choices, summary, changed sections, sample tags) and is unit-tested.
-Role colours follow a role's place among `roleLabels`. Repeated items are edited, not added or
-removed (the logistics form never did). `validateDomain` checks every declaration.
+Console UI (`apps/web`, port `4100`) is a read-only back-end view over `@durable-jev/agent-api` and
+`@durable-jev/agent-client`, keeping only playback, reset and fault injection controls. It has no
+role selection, no order entry, no business mutation calls and no domain words: it renders
+`GET /api/domain` (`caseName`, `statusLabels`, `roleLabels`, `caseFacts`, `completion`,
+`investigation`, `scopes`, `changeLabels`, `eventTexts`, `checkNotes`). Role colours follow a
+role's place among `roleLabels`. `validateDomain` checks every declaration, and
+`console-guard.test.ts` plus `console-readonly.test.ts` verify that Console UI stays domain-free
+and read-only.
+
+Business operations live in each Domain UI (for logistics, `domains/logistics/ui`, port `4180`),
+built with `@ui-sdk/react`, Tailwind CSS, shadcn tokens, `@durable-jev/agent-api` and
+`@durable-jev/agent-client`. Pure client logic (HTTP client, polling, `entry-form.ts` number
+scales, grouped choices, summary, changed sections and sample tags, plus formatting and refusal
+text resolution) lives in `@durable-jev/agent-client` without React dependencies. Repeated items
+in order entry are edited rather than added or removed, and the Domain UI surfaces server refusals
+verbatim without evaluating rules client-side.
 

@@ -8,19 +8,21 @@
 
 ## 开场前 1 分钟
 
-1. 终端运行 `pnpm start`，等日志出现 "✔ Durable Jev demo is ready"，浏览器自动打开 <http://localhost:4100>。
-2. 右上角点 **Reset demo**，所有案例回到初始状态。
-3. 左上 **Playback speed** 选第二个图标 ▶▶（中速）。四个图标从左到右是慢、中、快、实时；选实时（⚡）不放动画。
+1. 终端运行 `pnpm start`，等日志出现 `"✔ Durable Jev demo is ready"`，终端会同时打印两个地址：**Console UI**（<http://localhost:4100>）和 **Logistics UI**（<http://localhost:4180>），并自动打开 Console UI。现场建议把两个页面并排打开（或分标签页切换）。
+2. 在 **Console UI（`4100`）** 右上角点 **Reset demo**，所有案例回到初始状态。
+3. 在 **Console UI（`4100`）** 左上 **Playback speed** 选第二个图标 ▶▶（中速）。四个图标从左到右是慢、中、快、实时；选实时（⚡）不放动画。
 
 默认是 scripted：Jev 答案按记录回放，调查下一步由可复现的手写策略选择。开场说清楚；只有实际以 live 模式运行时，才能说本次由真实模型判断。
 
 如展示后期证据段，先运行 `pnpm check`。再运行 `pnpm eval:policy-change`、`pnpm eval:investigation`、`pnpm eval:gate-change`，按各命令末尾 **Report:** 路径打开同目录的 `report.md` 并预览。展示草稿恢复时另运行 `pnpm eval:evidence-draft`，打开其输出的 `report.json`。现场直接切到报告，不等待实验重跑；这些实验使用独立数据，不会修改正在演示的订单。
 
-界面四块：左边是案例列表和 agent 列表；中间是当前案例，上面是案例头部，下面是 **Agents / Rule graph / Timeline** 三个视图；右边是当前角色的待办；右上角的角色标签是当前角色和操作人，点它弹出角色菜单，选一个就切换。
+两个界面的分工：
+- **Console UI（<http://localhost:4100>）** 是只读后台观测台与演示控制台（无角色切换、无业务操作按钮）：顶部是 **Policy** 和 **Reset demo**；左边是 **Playback speed**、**Cases** 和 **Agents**（含 **Stop** / **Restart** 故障注入）；中间是当前案例头部（含 ↻ **Reset this case**、**Next**、只读 **Investigation** 卡片）和 **Agents / Rule graph / Timeline** 三个视图；右边是只读的 **Open tasks**（跨所有角色）。
+- **Logistics UI（<http://localhost:4180>）** 是物流业务前端：先在角色登录页点 **Sign in** 选一个角色进入；顶部有 **New order**、订单下拉框和右上角角色菜单（可直接切换角色或 **Sign out**）；主体分 **Workspace** 和 **Orders (8)** 两个标签页，左侧按当前角色显示待办表单，右侧显示当前订单卡片（标题为订单号如 **LOG-001**，含 **Confirm dispatch**）、调查提案（**Reject** / **Confirm reroute**）和 **Order events**（**Change the order** / **Report an incident**）。
 
-**Demo actions** 的按钮会先弹出一个小场景：上半部分 **What happened** 讲发生了什么、谁要怎么办、难点在哪；下半部分 **When you apply it** 讲引擎会怎么处理。照着念就是一段口播："有时候会遇到这种情况……这时引擎会……"，然后点确认，看引擎重新计算。关掉弹窗就不执行。
+**Order events** 里的 **Change the order** 和 **Report an incident** 按钮会先弹出一个小场景框：上半部分 **What happened** 讲发生了什么、谁要怎么办、难点在哪；下半部分 **When you apply it** 讲引擎会怎么处理。照着念就是一段口播："有时候会遇到这种情况……这时引擎会……"，然后点确认（**Apply change** 或 **Report incident**），切回 Console UI 看引擎重新计算。点 **Cancel** 就不执行。
 
-每个案例头部右上都有一个 ↻ 图标（Reset this case）：只把这个案例恢复到刚收到订单时，从第一条规则重新回放，其他案例不受影响。演砸了就点它。
+Console UI（`4100`）每个案例头部右上都有一个 ↻ 图标（**Reset this case**）：只把这个案例恢复到刚收到订单时，从第一条规则重新回放，其他案例不受影响。演砸了就点它。
 
 ---
 
@@ -43,11 +45,11 @@
 
 ## 场景 1｜一眼看全局（2 分钟）
 
-**这一段展示：** 5 个 Durable Jev Agent，每个对应一块业务；它们各有数据库，通过消息接收案例资料、交换检查结论。
+**这一段展示：** 5 个 Durable Jev Agent，每个对应一块业务；它们各有数据库，通过消息接收案例资料、交换检查结论。（本场景全程在 **Console UI** `4100` 操作。）
 
 | # | 点什么 | 屏幕上会看到 | 你说 |
 |---|---|---|---|
-| 1 | 左侧选 **LOG-004**，中间点 **Agents** | 5 张 agent 卡片和它们之间的箭头 | "每张卡片是一个 agent，负责一块业务：接单协调、货物合规、运输计划、商务、目的地合规。" |
+| 1 | Console UI（`4100`）左侧选 **LOG-004**，中间点 **Agents** | 5 张 agent 卡片和它们之间的箭头 | "每张卡片是一个 agent，负责一块业务：接单协调、货物合规、运输计划、商务、目的地合规。" |
 | 2 | 指着卡片上的小标签（Expression / Judgement / Lookup table / Human / Code / Combined） | 每个 agent 的规则构成，即每条规则的 evaluation kind | "多数规则是配置：公式、判断问题、查表和人工审批步骤。这里只显示一条专用代码规则，不代表整个系统只写了一条代码，也不代表生成和审核成本已经测完。" |
 | 3 | 指着箭头上的数字 | 例如商务 → 订单协调 "4" | "箭头表示一个 agent 用到另一个 agent 的结论，数字是用到几条；各自的数据库仍然独立。" |
 | 4 | 点 **Cargo assurance** 卡片 | 右侧打开 agent 名片，**Domain** 一行显示 logistics 和版本 | "名片上写着它负责什么、要哪些人参与、属于哪个领域。Agent Card 和 `/agent/summary` 也报告同样的领域、规则包和 evaluation kind。" |
@@ -55,7 +57,7 @@
 | 6 | 点名片 **Its rules** 标题旁的右箭头图标（提示 **Show its rule graph**）；也可回到 **Agents** 双击 **Cargo assurance** 节点 | 只显示货物合规的规则，虚线框是别的 agent 的规则 | "这是它内部的规则流程，虚线是它依赖的外部结论。" |
 | 7 | 点视图标签旁的开关 **Only Cargo assurance** | 关掉显示全部规则，再打开又只看这个 agent | "随时可以在单个 agent 和整张规则图之间切换。" |
 
-看不懂颜色时，鼠标移到视图标签右侧的 **Legend** 上，会展开每种颜色和标记的说明，可以直接念。
+看不懂颜色时，点击视图标签右侧的 **Legend**，会展开每种颜色和标记的说明，可以直接念。
 
 ---
 
@@ -65,11 +67,11 @@
 
 | # | 点什么 | 屏幕上会看到 | 你说 |
 |---|---|---|---|
-| 1 | 左侧选 **LOG-001**，点 **Rule graph** | 几乎全绿，只有 R39（装车）和 R40（放行）在等 | "规则都自动判完了，现在只等仓库装车。" |
-| 2 | 右上角角色标签切到 **Dispatcher**；头部没有发运按钮 | 下一步栏写着谁还没做完 | "调度员现在还不能发运，系统知道卡在哪。" |
-| 3 | 右上角角色标签切到 **Warehouse operator**；右侧待办 R39 只填 **Load scan ID**，点 **Complete and submit** | 提示缺少证据，被拒 | "少填一项都不行，证据要求写在规则里，不是靠人记。" |
-| 4 | 补上 **Seal number**，再点 **Complete and submit** | 规则图按顺序回放：wen 完成 R39 → R39 通过 → R40 通过 | "装车一完成，放行规则自动通过。" |
-| 5 | 右上角角色标签切到 **Dispatcher**，点头部 **Confirm dispatch** | 状态变成 **Dispatched** | "发运那一刻系统再核一遍放行条件和资料版本，通过才算数。" |
+| 1 | Console UI（`4100`）左侧选 **LOG-001**，点 **Rule graph** | 几乎全绿，只有 R39（装车）和 R40（放行）在等；头部 **Next** 栏显示 `Warehouse operator` | "规则都自动判完了，现在只等仓库装车。" |
+| 2 | 切到 Logistics UI（`4180`），在角色卡片上点 **Warehouse operator** 下的 **Sign in**（或右上角色菜单切到 **Dispatcher**），选中 **LOG-001** | **Dispatcher** 视角下右侧 **LOG-001** 订单卡片没有 **Confirm dispatch** 按钮，**Waiting for** 显示 `Warehouse operator` | "调度员现在还不能发运，系统知道卡在哪。" |
+| 3 | Logistics UI（`4180`）右上角色菜单切到 **Warehouse operator**（`wen`）；**Workspace** 里 `R39` 只填 **Load scan ID**，留空 **Seal number**，点 **Complete and submit** | 顶部状态条与提示框原样显示缺少证据，被拒 | "少填一项都不行，证据要求写在规则里，不是靠人记。" |
+| 4 | 补上 **Seal number**，再点 **Complete and submit**，然后看 Console UI（`4100`） | 规则图按顺序回放：wen 完成 R39 → R39 通过 → R40 通过 | "装车一完成，放行规则自动通过。" |
+| 5 | 回到 Logistics UI（`4180`）右上角色菜单切到 **Dispatcher**（`dee`），在右侧 **LOG-001** 订单卡片点 **Confirm dispatch** | 状态变成 **✓ Dispatched**（Console UI `4100` 同步变成 **Dispatched**） | "发运那一刻系统再核一遍放行条件和资料版本，通过才算数。" |
 
 ---
 
@@ -79,34 +81,34 @@
 
 | # | 点什么 | 屏幕上会看到 | 你说 |
 |---|---|---|---|
-| 1 | 左侧 **Cases** 旁点 **＋** 图标（New order） | 下单表单，右边是订单摘要 | "现在我扮演客户下一张单。表单已经按样例填好。" |
-| 2 | **① Pick a sample** 选 **LOG-002**（冷链疫苗） | 表单按 LOG-002 重新填好 | "这是一单冷链疫苗，送到一家诊所。" |
-| 3 | **② Customer and delivery** 里 **Handover** 改成 **Curbside** | 摘要 **Changed** 一栏出现 "Customer and delivery" | "我改一个地方：路边交接。诊所的合同里写着不收路边交接。" |
-| 4 | 点摘要里的 **Submit order** | 自动打开新案例 LOG-002-N1 的规则图，字幕从 "Order coordination receives the new order" 开始，规则一条条亮起 | "订单进门了，每个 agent 只判断自己负责的规则，判完把结论交出去。" |
+| 1 | Logistics UI（`4180`）顶部点 **New order** | 左侧显示 **New order** 表单，右侧是 **Order summary** | "现在我扮演客户下一张单。表单已经按样例填好。" |
+| 2 | **1 Pick a sample** 选 **LOG-002**（冷链疫苗） | 表单按 LOG-002 重新填好 | "这是一单冷链疫苗，送到一家诊所。" |
+| 3 | **2 Customer and delivery** 里 **Handover** 改成 **Curbside** | 右侧 **Order summary** 的 **Changed** 一栏出现 **Customer and delivery** 徽章与 **Restore sample** 按钮 | "我改一个地方：路边交接。诊所的合同里写着不收路边交接。" |
+| 4 | 点右侧 **Submit order**，切回 Console UI（`4100`）左侧选新出现的 **LOG-002-N1** | Console UI 打开 **Rule graph**，字幕从 "Order coordination receives the new order" 开始，规则一条条亮起 | "订单进门了，每个 agent 只判断自己负责的规则，判完把结论交出去。" |
 | 5 | 等回放结束（或点字幕右侧的 ⏭ 图标跳到结尾） | 案例状态 **On hold**，CUST-MEDI-1 是红色 | "就因为改了交接方式，客户条款不通过，订单暂停。样例本身没有这个问题。" |
 
 ---
 
 ## 场景 4｜LOG-004 主线：承运商临时取消（6 分钟）
 
-**这一段展示：** 调查助手通过工具查资料、拿规则试算备选方案，但只能提议；人确认之后订单才变。默认 scripted 用手写策略选择下一步，live 才由模型选择。变更后只重算受影响的规则，旧的签核作废要重签。
+**这一段展示：** 调查通过工具查资料、拿规则试算备选方案，但只能提议；人确认之后订单才变。默认 scripted 用手写策略选择下一步，live 才由模型选择。变更后只重算受影响的规则，旧的签核作废要重签。
 
-要点三句话：**助手提议、人拍板；规则替它把关；变更只重算受影响的部分，每一步可追溯。**
+要点三句话：**模型提议、人拍板；规则替它把关；变更只重算受影响的部分，每一步可追溯。**
 
 | # | 点什么 | 屏幕上会看到 | 你说 |
 |---|---|---|---|
-| 1 | 左侧选 **LOG-004**，点 **Rule graph** | 下一步栏写着合规审核员、仓库操作员各有待办 | "这是一单冷链受控药品，要两个人签字。" |
-| 2 | 下一步栏里点 **Warehouse operator wen** 角色标签（直接切换角色）；右侧 CUST-MEDI-5 填 **Recipient's name** 和 **Delivery note number**，点 **Complete and submit** | 回放 CUST-MEDI-5 通过 | "诊所要求写明收货人，这是合同里计划看不出来的部分，交给人确认。" |
-| 3 | 切到 **Compliance reviewer**，右侧 R13 点 **Approve** | 字幕最后停在 "R13 waits for the quality reviewer" | "审批链第一步完成，第二步要另一个人。" |
-| 4 | 切到 **Quality reviewer**，R13 点 **Approve** | R13 通过，只剩装车 | "两步由不同的人签，规则里写着 Four eyes。" |
-| 5 | 头部 **Demo actions** 点 **Report an incident**，弹窗念给观众听（"Primary carrier Polar cancels…"，会发生什么），点 **Report incident** | 订单和规则都没变；字幕依次显示调查助手每一步：读订单 → 查 LEG-1 的备用运力 → 预检三个方案 → 提交建议 | "现在出意外：承运商取消了。调查助手开始工作，但注意，订单一个字都没变。" |
-| 6 | 看案例上方的调查卡片 | 建议改派到 OFF-FROST-0630，额外费用 $800，规则预检全绿；理由里写着另外两个为什么不行 | "它把每个备选方案拿去给规则试算，挑出全部通过里最便宜的那个，理由写得清清楚楚。" |
-| 7 | 切到 **Warehouse operator** | 卡片上没有确认按钮，写着只有运输计划员能确认 | "不是谁都能拍板。" |
-| 8 | 切到 **Transport planner**，点 **Confirm reroute** | 订单生成第 2 版 r2；字幕先说一批结果失效（紫色），再逐条重算 | "人确认了，订单才变。只有用到路线、承运商、报价的规则重算。" |
-| 9 | 回放结束后看规则图 | 重算过的方块带 **↻ r2**；R13 详情里 "Decided again after r2 (route, carrier, quote)"；新出现 R35 额外费用审批 | "带 ↻ r2 的是重算过的，没带的直接沿用。旧的签核作废，要重签；多出来的运费要商务批。" |
-| 10 | 切到 **Commercial manager**，R35 点 **Approve**；再按第 3、4 步让合规和质量各签一次 R13 | R13 重新通过 | "费用批了，签核重做。" |
-| 11 | 切到 **Warehouse operator** 装车（R39），再切 **Dispatcher** 点 **Confirm dispatch** | **Dispatched** | "整单放行。" |
-| 12 | 点 **Timeline** | 每一次查资料、试算、建议、确认都按时间排好，点一行看细节，再点 **Technical details** 看原始记录 | "谁、什么时候、因为什么做了什么，全部可追溯。" |
+| 1 | Console UI（`4100`）左侧选 **LOG-004**，点 **Rule graph** | 头部 **Next** 栏写着合规审核员、仓库操作员各有待办 | "这是一单冷链受控药品，要两个人签字。" |
+| 2 | 切到 Logistics UI（`4180`）选中 **LOG-004**，右上角色菜单切到 **Warehouse operator**；`CUST-MEDI-5` 填 **Recipient's name** 和 **Delivery note number**，点 **Complete and submit** | Console UI 回放 CUST-MEDI-5 通过 | "诊所要求写明收货人，这是合同里计划看不出来的部分，交给人确认。" |
+| 3 | Logistics UI（`4180`）切到 **Compliance reviewer**（`alice`），`R13` 点 **Approve** | Console UI 字幕最后停在 "R13 waits for the quality reviewer" | "审批链第一步完成，第二步要另一个人。" |
+| 4 | Logistics UI（`4180`）切到 **Quality reviewer**（`bob`），`R13` 点 **Approve** | Console UI 中 R13 通过，只剩装车 | "两步由不同的人签，规则里写着 Four eyes。" |
+| 5 | Logistics UI（`4180`）右侧 **Order events** 点 **Report an incident**，弹窗念给观众听（"Primary carrier Polar cancels…"，会发生什么），点 **Report incident**，切回 Console UI（`4100`） | 订单和规则都没变；Console UI 字幕依次显示调查每一步：读订单 → 查 LEG-1 的备用运力 → 预检三个方案 → 提交建议 | "现在出意外：承运商取消了。调查开始工作，但注意，订单一个字都没变。" |
+| 6 | 看 **Investigation** 卡片（Logistics UI 右侧或 Console UI 上方） | 建议改派到 OFF-FROST-0630，额外费用 $800，规则预检全绿；**The helper's reasoning** 里写着另外两个为什么不行 | "它把每个备选方案拿去给规则试算，挑出全部通过里最便宜的那个，理由写得清清楚楚。" |
+| 7 | 在 Logistics UI（`4180`）切到 **Warehouse operator**，在 **Investigation** 卡片点 **Confirm reroute** | 服务端拒绝并在顶部状态条报错（仅 **Transport planner** 可确认）；Console UI 上方的调查卡片则不带操作按钮，只写 `Awaiting Transport planner` | "不是谁都能拍板。" |
+| 8 | Logistics UI（`4180`）切到 **Transport planner**（`pat`），点 **Confirm reroute**，切回 Console UI（`4100`） | 订单生成第 2 版 r2；字幕先说一批结果失效（紫色），再逐条重算 | "人确认了，订单才变。只有用到路线、承运商、报价的规则重算。" |
+| 9 | Console UI（`4100`）回放结束后看 **Rule graph** | 重算过的方块带 **↻ r2**；R13 详情里 "Decided again after r2 (route, carrier, quote)"；新出现 R35 额外费用审批 | "带 ↻ r2 的是重算过的，没带的直接沿用。旧的签核作废，要重签；多出来的运费要商务批。" |
+| 10 | Logistics UI（`4180`）切到 **Commercial manager**（`carol`），`R35` 点 **Approve**；再按第 3、4 步分别切到 **Compliance reviewer** 和 **Quality reviewer** 各签一次 `R13` | R13 重新通过 | "费用批了，签核重做。" |
+| 11 | Logistics UI（`4180`）切到 **Warehouse operator** 完成 `R39`（填 **Load scan ID**、**Seal number**，点 **Complete and submit**），再切 **Dispatcher** 点 **Confirm dispatch** | **✓ Dispatched**（Console UI 同步显示 **Dispatched**） | "整单放行。" |
+| 12 | Console UI（`4100`）点 **Timeline** | 每一次查资料、试算、建议、确认都按时间排好，点一行看细节，再点 **Technical details** 看原始记录 | "谁、什么时候、因为什么做了什么，全部可追溯。" |
 
 ---
 
@@ -118,21 +120,21 @@
 
 | # | 点什么 | 屏幕上会看到 | 你说 |
 |---|---|---|---|
-| 1 | 选 **LOG-003** | 状态 **On hold**：安全说明和货物描述对不上 | "受控货的文件对不上，直接暂停。" |
-| 2 | 头部 **Demo actions** 点 **Change the order**，弹窗说明改了什么（"Customer supplies the correct safety data sheet"，documents，进入 r2），点 **Apply change** | 回放：一批结果失效后重算，出现合规签核 R13 | "客户补了文件，只重算跟文件有关的规则。" |
-| 3 | 切到 **Commercial manager** | 右侧没有 R13 这张待办 | "商务主管看不到这张任务，签不了。" |
-| 4 | 切到 **Compliance reviewer**，R13 点 **Approve** | R13 通过 | "必须合规审核员签。" |
+| 1 | Console UI（`4100`）选 **LOG-003** | 状态 **On hold**：安全说明和货物描述对不上 | "受控货的文件对不上，直接暂停。" |
+| 2 | Logistics UI（`4180`）选 **LOG-003**，右侧 **Order events** 点 **Change the order**，弹窗说明改了什么（"Customer supplies the correct safety data sheet"，documents，进入 r2），点 **Apply change** | Console UI 回放：一批结果失效后重算，出现合规签核 R13 | "客户补了文件，只重算跟文件有关的规则。" |
+| 3 | Logistics UI（`4180`）切到 **Commercial manager** | **Current order · LOG-003** 显示 `No open commercial approval tasks.`（而 Console UI 右侧 **Open tasks** 可看到 R13 属于 `Compliance reviewer`） | "商务主管看不到这张任务，签不了。" |
+| 4 | Logistics UI（`4180`）切到 **Compliance reviewer**，`R13` 点 **Approve** | R13 通过 | "必须合规审核员签。" |
 
 **LOG-005：两个审批缺一不可，同一个人不能签两步**
 
 | # | 点什么 | 屏幕上会看到 | 你说 |
 |---|---|---|---|
-| 1 | 选 **LOG-005**，点 **Change the order**（"Reroute via a detour, surcharge 13,000"；改 route 和 quote），点 **Apply change** | 出现两个审批：R34 超授信例外、R35 额外费用 | "改派后超出授信，又多了运费，这是两件独立的事。" |
-| 2 | 切到 **Commercial manager**，R35 点 **Approve** | 仍然等 R34 | "只批一个，照样放不了行。" |
-| 3 | R34 点 **Approve**（第 1 步） | R34 进入第 2 步 | "超过二级额度要两名商务主管。" |
-| 4 | 第 2 步再点 **Approve** | 提示同一个人不能批同一审批链的两步 | "同一个人签第二次，系统拒绝。这一步要换另一位主管来签。" |
+| 1 | Logistics UI（`4180`）选 **LOG-005**，**Order events** 点 **Change the order**（"Reroute via a detour, surcharge 13,000"；改 route 和 quote），点 **Apply change** | Console UI 出现两个审批：R34 超授信例外、R35 额外费用 | "改派后超出授信，又多了运费，这是两件独立的事。" |
+| 2 | Logistics UI（`4180`）切到 **Commercial manager**，`R35` 点 **Approve** | 仍然等 R34 | "只批一个，照样放不了行。" |
+| 3 | `R34` 点 **Approve**（Step 1 of 2） | R34 进入 Step 2 of 2 | "超过二级额度要两名商务主管。" |
+| 4 | Step 2 of 2 再点 **Approve** | 顶部状态条与提示框提示同一个人不能批同一审批链的两步 | "同一个人签第二次，系统拒绝。这一步要换另一位主管来签。" |
 
-（控制台每个角色只有一位演示操作人，所以 LOG-005 演到被拒为止；完整流程由 `pnpm replay` 验证。）
+（Logistics UI 每个角色只有一位演示操作人，所以 LOG-005 演到被拒为止；完整流程由 `pnpm replay` 验证。）
 
 ---
 
@@ -142,10 +144,10 @@
 
 | # | 点什么 | 屏幕上会看到 | 你说 |
 |---|---|---|---|
-| 1 | 选 **LOG-007**，点 **Rule graph** | 顶部栏：**Specific rules** · **8 apply to this order** · **100 do not apply, not shown** | "规则库有 150 条，其中 108 条只对特定国家、商品或客户生效。这单用得上 8 条，另外 100 条根本不算。" |
-| 2 | 鼠标停在 **Specific rules** 上 | 弹出说明：先按目的地、客户、商品类别挑规则，其余既不评估也不显示 | "商品类别由 Jev 从货物描述判断，拿不准就多选几类，宁多勿漏。" |
+| 1 | Console UI（`4100`）选 **LOG-007**，点 **Rule graph** | 顶部栏：**Specific rules** · **8 apply to this order** | "规则库有 150 条，其中 108 条只对特定国家、商品或客户生效。这单用得上 8 条，另外 100 条根本不算。" |
+| 2 | 鼠标停在 **Specific rules** 上 | 弹出提示 `Of 108 destination and customer-specific rules`（其余既不评估也不显示） | "商品类别由 Jev 从货物描述判断，拿不准就多选几类，宁多勿漏。" |
 | 3 | 指着状态 **On hold** | 中转站不支持冷链 | "第一段没问题，但中转站不能冷藏，整单不能走。" |
-| 4 | **Demo actions** 点 **Change the order**（"Reroute via Glacier Cold Hub"；改 route），点 **Apply change** | 只重算路线相关的规则，暂停解除 | "换一个能冷藏的中转站，只重算受影响的部分，就能继续了。" |
+| 4 | Logistics UI（`4180`）选 **LOG-007**，**Order events** 点 **Change the order**（"Reroute via Glacier Cold Hub"；改 route），点 **Apply change**，看 Console UI（`4100`） | 只重算路线相关的规则，暂停解除 | "换一个能冷藏的中转站，只重算受影响的部分，就能继续了。" |
 
 ---
 
@@ -155,21 +157,21 @@
 
 | # | 点什么 | 屏幕上会看到 | 你说 |
 |---|---|---|---|
-| 1 | 选 **LOG-008**，切到 **Quality reviewer**，R20 点 **Approve** | 质量处置通过，只剩装车和收货人确认 | "质量审核员按当前包装批了温控偏差。" |
-| 2 | **Demo actions** 点 **Change the order**（"Inspection finds a cracked shell…"；改 cargo），点 **Apply change** | 订单进入 r2：R20 作废重开，新增重新包装 R21 | "货物又坏了，刚才的批准是按旧状态做的，自动作废。" |
-| 3 | 切到 **Warehouse operator** | 右侧 CUST-MEDI-5 还在，可以照常提交；时间线里写着 "Task carried to new revision" | "收货人这张任务跟货物状态无关，所以直接转到新版本，不用重来。" |
-| 4 | 依次完成 R21（**New packaging ID**、**Photo reference**）、R22（**Retest temperature (0.1 °C)** 填 46，**Photo reference**），再切 **Quality reviewer** 批 R20 | R20 按新版本重新通过 | "重新包装、复测，再按新状态批一次。" |
+| 1 | Logistics UI（`4180`）选 **LOG-008**，切到 **Quality reviewer**，`R20` 点 **Approve** | 质量处置通过，只剩装车和收货人确认 | "质量审核员按当前包装批了温控偏差。" |
+| 2 | Logistics UI（`4180`）**Order events** 点 **Change the order**（"Inspection finds a cracked shell…"；改 cargo），点 **Apply change** | 订单进入 r2：R20 作废重开，新增重新包装 R21 | "货物又坏了，刚才的批准是按旧状态做的，自动作废。" |
+| 3 | Logistics UI（`4180`）切到 **Warehouse operator**；同时可在 Console UI（`4100`）**Timeline** 查看事件 | `CUST-MEDI-5` 仍在待办里可照常提交；Console UI 时间线里写着 "Task carried to new revision" | "收货人这张任务跟货物状态无关，所以直接转到新版本，不用重来。" |
+| 4 | Logistics UI（`4180`）依次完成 `R21`（**New packaging ID**、**Photo reference**，点 **Complete and submit**）、`R22`（**Retest temperature (0.1 °C)** 填 46，**Photo reference**，点 **Complete and submit**），再切 **Quality reviewer** 批 `R20` | R20 按新版本重新通过 | "重新包装、复测，再按新状态批一次。" |
 
 ---
 
 ## 场景 8｜LOG-006：进程挂了不丢任务（1 分钟）
 
-**这一段展示：** agent 进程崩溃再重启，等人的任务原样回来，接着办。
+**这一段展示：** agent 进程崩溃再重启，等人的任务原样回来，接着办。（本场景在 **Console UI** `4100` 操作。）
 
 | # | 点什么 | 屏幕上会看到 | 你说 |
 |---|---|---|---|
-| 1 | 选 **LOG-006**，不用切角色 | 左下 agent 列表每个 agent 旁都有 **Stop** | "停止和重启 agent 不属于任何角色，谁都可以直接杀进程。" |
-| 2 | **Cargo assurance** 旁点 **Stop** | 它变成 **Offline**；它负责的待办消失，这单也放不了行 | "货物合规 agent 挂了。" |
+| 1 | Console UI（`4100`）选 **LOG-006** | 左下 **Agents** 列表每个 agent 旁都有 **Stop** | "停止和重启 agent 不属于任何角色，谁都可以直接杀进程。" |
+| 2 | **Cargo assurance** 旁点 **Stop** | 它变成 **Offline**；右侧 **Open tasks** 中它负责的待办（R20、R21）消失，这单也放不了行 | "货物合规 agent 挂了。" |
 | 3 | 点 **Restart** | 恢复在线，质量处置 R20 和整改 R21 原样回来 | "重启后从断的地方接着跑，任务一个没丢。" |
 
 更多故障场景在终端跑 `pnpm faults`：22 个场景，包括调查到一半、预订已写入、等人审批时真实杀进程再恢复，以及 F19-F22 在合成领域上展示 LLM 判断，报告写在 `var/reports/faults.md`。
@@ -268,10 +270,10 @@
 | 2 | 依次打开 `src/tools/get-case.ts`、`src/investigations/reroute.ts` | 工具有 zod 输入输出模式和一句界面活动描述；改派调查只列三个工具（`get-case`、`search-capacity-offers`、`check-plan`），写明负责的 agent（transport-planning）和确认角色（transportPlanner） | "工具的参数和结果是类型，同时就是给模型看的说明；调查只能用声明里的工具，确认的人也写在声明里。" |
 | 3 | 运行 `pnpm domain:check logistics` | 每个案例一行：`CASE cases/LOG-001.json ok PASS=29 …`，共 8 行 LOG-001 至 LOG-008，最后 `exit code 0` | "校验命令按契约检查领域声明，再把 8 个样例各跑一遍；这是脚本回放，不是真实模型的结果。" |
 | 4 | 运行 `pnpm domain:check minimal-does-not-exist` | `no folder domains/minimal-does-not-exist with a package.json (domains: logistics)`，退出码 1 | "现在 `domains/` 里只有物流一个领域，名字写错会被明确指出。" |
-| 5 | 打开 `apps/web/src/api.ts`，找到 `domain: () => request<DomainView>('/domain')`；再打开 `domains/logistics/src/presentation.ts` 和 `entry-form.ts` | 控制台启动时请求 `GET /api/domain`；状态名（如 `COMPLETED` 对应 Dispatched）、角色名、确认按钮文字 **Confirm dispatch**、下单表单的分组标题 **Customer and delivery** 和字段都在领域文件里 | "控制台里看到的词、下单表单的字段，是领域声明经 `GET /api/domain` 发给它的，控制台代码里没有物流词汇。场景 2–4 里的按钮名就出自这里。" |
-| 6 | 打开 `packages/agent-api/openapi.json`，再运行 `pnpm exec vitest run packages/agent-api apps/coordinator/src/api-contract.test.ts` | OpenAPI 3.1 文档，19 条路径（含 `/domain`）；2 个测试文件、10 个测试通过 | "对外 API 由一份 zod 声明生成类型和 OpenAPI 文档；文档过期测试就失败。协调器的真实响应也逐条按声明解析，对不上就报错。" |
+| 5 | 打开 `packages/agent-client/src/client.ts`（`domain` 方法请求 `/domain`）和 `apps/web/src/api.ts`，再打开 `domains/logistics/src/presentation.ts` 和 `entry-form.ts` | Console UI 和 Logistics UI 启动时都通过 `@durable-jev/agent-client` 请求 `GET /api/domain`；状态名（如 `COMPLETED` 对应 Dispatched）、角色名、确认按钮文字 **Confirm dispatch**、下单表单的分组标题 **Customer and delivery** 和字段都在领域文件里 | "Console UI 只读后台、Logistics UI 负责业务，但两边看到的词和下单表单的字段都由领域声明经 `GET /api/domain` 下发，Console UI 和共享客户端里没有物流词汇。场景 2–4 里的按钮名就出自这里。" |
+| 6 | 打开 `packages/agent-api/openapi.json`，再运行 `pnpm exec vitest run packages/agent-api apps/coordinator/src/api-contract.test.ts` | OpenAPI 3.1 文档，18 条路径（含 `/domain`）；2 个测试文件、11 个测试通过 | "对外 API 由一份 zod 声明生成类型和 OpenAPI 文档；文档过期测试就失败。协调器的真实响应也逐条按声明解析，对不上就报错。" |
 | 7 | 打开 `packages/agent-core/src/ports/index.ts` | 四个接口：`CaseRepository`、`DurableExecution`、`Judge`、`AgentClient`（身份接口在 `service-kit`） | "这是宿主要实现的东西：存储、持久执行、模型判断、传输。换一个实现，规则结果不变；`adapters/` 里是我们自带的 SQLite 实现。" |
-| 8 | 运行 `pnpm boundaries` | `✔ no dependency violations found`（本次 432 个模块、1524 条依赖） | "依赖方向由工具检查：规则核心不引用任何领域，端口不依赖服务，控制台只依赖公开 API。" |
+| 8 | 运行 `pnpm boundaries` | `✔ no dependency violations found`（当前 530 个模块、1930 条依赖） | "依赖方向由工具检查：规则核心不引用任何领域，端口不依赖服务，控制台与共享客户端只依赖公开 API。" |
 
 这里全是脚本化检查和源码阅读，不是真实模型证据，也不是第二个行业能否低成本接入的证据：保险领域属于 M4。回放、故障和浏览器行为是否与迁移前一致，看 `docs/workflow-progress.md` 记录的验收证据，不在这一场景里现场重跑。
 
@@ -291,17 +293,21 @@
 
 ## 问答：agent 之间怎么协作？
 
+（以下在 **Console UI** `4100` 展示。）
+
 | # | 点什么 | 屏幕上会看到 | 你说 |
 |---|---|---|---|
-| 1 | 左侧 Agents 列表点任一 agent，例如 **Cargo assurance** | 右侧打开 agent 名片 | "每个 agent 都对外发布一张标准的 A2A 名片。" |
+| 1 | Console UI（`4100`）左侧 **Agents** 列表点任一 agent，例如 **Cargo assurance** | 右侧打开 agent 名片 | "每个 agent 都对外发布一张标准的 A2A 名片。" |
 | 2 | 名片 **Running** 一栏点 **Agent Card** 后面的 `…/.well-known/agent-card.json` | 弹出 **A2A Agent Card**：名称、版本、JSON-RPC 端点，以及 5 个 skill | "订单协调先读这张名片，知道它在哪、会什么，再通过 JSON-RPC 调用这些 skill：提交案例、重新评估、查询状态、记录人工决定、列出待办。" |
 | 3 | 展开 **Raw JSON** | 名片原文 | "这就是标准 A2A 协议的原样内容，任何 A2A 客户端都能读。" |
 
 ## 问答：规则原本是怎么写的？
 
+（以下在 **Console UI** `4100` 展示。）
+
 | # | 点什么 | 屏幕上会看到 | 你说 |
 |---|---|---|---|
-| 1 | 右上角点 **Policy** | 弹窗显示政策原文 Shipment Release Policy（受控文件格式），顶部是各部分的目录 | "这就是规则的原始来源：一份写给人看的政策文档，不是代码。" |
+| 1 | Console UI（`4100`）右上角点 **Policy** | 弹窗显示政策原文 Shipment Release Policy（受控文件格式），顶部是各部分的目录 | "这就是规则的原始来源：一份写给人看的政策文档，不是代码。" |
 | 2 | 点目录里的 **Schedule H. Customer contract terms** | 跳到客户合同条款，例如 CUST-MEDI-5 Named recipient | "规则编写 agent 从这些条文生成规则；改政策就是改这段文字，再重新生成、回放验证。" |
 | 3 | 关掉弹窗，在规则图里点任一规则 | 规则详情里 **What this rule checks** 引用的就是这段原文 | "每条规则都能追溯回原文。" |
 
@@ -309,9 +315,10 @@
 
 | 情况 | 怎么办 |
 |---|---|
-| 动画太慢 | 字幕右侧点 ⏭ 图标（Skip to the end） |
-| 点不了某个按钮 | 先看右上角的角色对不对；被拒时右侧会用一句话说明原因和下一步 |
-| 某个案例被点乱了 | 案例头部右上的 ↻ 图标（Reset this case） |
-| 全部要重来 | 右上 **Reset demo** |
+| 动画太慢 | Console UI（`4100`）字幕右侧点 ⏭ 图标（**Skip to the end**） |
+| Console UI 里找不到下单或审批按钮 | Console UI（`4100`）是只读后台与演示控制界面，没有角色菜单和业务按钮；请切到 Logistics UI（`4180`）做业务操作 |
+| Logistics UI 里点操作按钮被拒 | 先看 Logistics UI（`4180`）右上角的当前角色对不对；被拒时顶部状态条与提示框会原样显示服务端拒绝原因 |
+| 某个案例被点乱了 | Console UI（`4100`）案例头部右上的 ↻ 图标（**Reset this case**） |
+| 全部要重来 | Console UI（`4100`）右上角点 **Reset demo** |
 
 真实模型（Jev、调查助手、规则编写）默认关闭，用 `MODEL_MODE=live` 打开，见 [getting-started.md](getting-started.md)。

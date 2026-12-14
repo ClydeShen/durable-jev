@@ -17,26 +17,35 @@ pnpm bootstrap   # install dependencies and build
 pnpm start       # build and start every service
 ```
 
-Once the services are up, the end of the log shows "✔ Durable Jev demo is ready" with the address
-<http://localhost:4100>, and the default browser opens (set `OPEN_BROWSER=false` to keep it
-closed). The demo data loads on the first start; "Reset demo" at the top right of the page or
-`pnpm demo:reset` restores it at any time, and the reset icon in a case header ("Reset this case") restores only
-that case.
+Once the services are up, the end of the log shows "✔ Durable Jev demo is ready" with both
+Console UI (<http://localhost:4100>) and Logistics UI (<http://localhost:4180>), and the default
+browser opens Console UI (set `OPEN_BROWSER=false` to keep it closed). The demo data loads on the
+first start; **Reset demo** at the top right of Console UI or `pnpm demo:reset` restores it at any
+time, and the reset icon in a case header (**Reset this case**) restores only that case.
 
 ## Walk through LOG-001: general cargo from order to dispatch
 
-1. Pick **LOG-001** on the left. Its status is "Action required": it waits for the warehouse operator.
-2. The middle shows the rule graph: boxes are rules, lines are dependencies, colours are statuses.
+1. In Console UI (<http://localhost:4100>), pick **LOG-001** on the left. Its status is "Action
+   required": **Waiting for** shows `Warehouse operator`, and **Open tasks** on the right lists R39
+   read-only.
+2. In the middle, open **Rule graph**: boxes are rules, lines are dependencies, colours are statuses.
    Everything passes except R39 (loading) and R40 (release). Click any box to see each item's or
    leg's result, observed value and what blocks it.
-3. Choose **Warehouse operator** as the current role at the top right, fill in the load scan ID and
-   seal number in the task on the right, and click "Complete and submit". Leaving either out is
-   refused.
-4. Switch to **Dispatcher**: the case becomes "Ready to dispatch"; click "Confirm dispatch". In one
-   transaction the system checks R40 and the revision again, and only then marks it "Dispatched".
+3. Open Logistics UI (<http://localhost:4180>) and click **Sign in** on **Warehouse operator**
+   (`wen`).
+4. In the **Workspace** tab under **Current order · LOG-001**, fill in **Load scan ID** and leave
+   **Seal number** blank, then click **Complete and submit** to see the server refusal. Fill in
+   **Seal number** too and click **Complete and submit** again.
+5. In the top-right role menu of Logistics UI (<http://localhost:4180>), switch to **Dispatcher**
+   (`dee`): the order summary card on the right becomes "Ready to dispatch" and shows **Confirm
+   dispatch**. Click **Confirm dispatch**. In one transaction the system checks R40 and the revision
+   again, and only then marks it "Dispatched".
+6. Check Console UI (<http://localhost:4100>): **LOG-001** now shows "Dispatched", R39 and R40 are
+   green in **Rule graph**, and **Timeline** records every evaluation, human action and completion
+   event.
 
-Worth trying too: acting on a task in the wrong role, confirming dispatch too early (it says what
-blocks it), dispatching twice.
+Worth trying too in Logistics UI: signing in with a different role to see a wrong-role refusal, or
+replaying a completed action.
 
 ## Commands
 
@@ -75,13 +84,15 @@ of the two real models answer a sample question once.
 
 | Path | Contents |
 |---|---|
-| `apps/coordinator` | Order coordination service: API, release transaction, static pages |
-| `apps/web` | The console |
+| `apps/coordinator` | Order coordination service: API, completion transaction, Console UI (`4100`) and optional Domain UI (`4180`) static pages |
+| `apps/web` | Console UI: read-only back-end observability and demo controls |
+| `packages/agent-client` | Shared HTTP client, polling, pure entry-form logic and formatting helpers |
 | `packages/agent-core` | Durable Jev Agent runtime: rule pack loading, case evaluation, human gates |
 | `packages/rule-engine` | Rule graph evaluation, FEEL expressions, combinators, validation, fingerprints and invalidation |
 | `packages/human-tasks` | Human task state machine and approval chains |
 | `packages/model-providers` | Jev, structured output, scripted judgements |
 | `domains/logistics` | The logistics domain: rule pack materials, case files, reference data, facts, evaluators, tools and the reroute investigation |
+| `domains/logistics/ui` | Logistics UI: role sign-in, order entry, human tasks, proposals and order events |
 | `packages/store` | SQLite, migrations, idempotent operations, outbox |
 | `domains/logistics/materials` | Policy text, policy parameters, rule pack, mock data, cases |
 | `var/data` | Runtime databases (not committed) |
