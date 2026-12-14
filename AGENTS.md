@@ -64,5 +64,5 @@ agents (Codex and Claude), not project source code or runtime agents.
 `.claude/skills/carryon`, tracked here and not in the installation lock. Edit it with the project
 and keep both copies identical (`scripts/check-skill-mirrors.mjs`, in `pnpm check`).
 
-Follow `docs/engineering.md` for project source conventions. Skill guidance does not
+Follow [docs/engineering.md](docs/engineering.md) for project source, module-design (`codebase-design`) and UI/layout/UX (`ui-ux-pro-max`, `@ui-sdk/react`) conventions. Skill guidance does not
 override the user's instructions or authorize changes to installed skills.
