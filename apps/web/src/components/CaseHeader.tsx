@@ -1,16 +1,11 @@
 import { countOf, valueAt } from '@durable-jev/agent-client'
-import type { Actor, CaseDetail } from '../api'
+import type { CaseDetail } from '../api'
 import { useDomain } from '../domain-context'
 import { CaseStatusBadge, RoleChip } from './chips'
-import { DemoActions } from './DemoActions'
 import { IconButton } from './ui'
 
 interface Props {
   detail: CaseDetail
-  actor: Actor
-  onComplete(): void
-  onRevise(index: number): void
-  onReportIncident(index: number): void
   onReset(): void
 }
 
@@ -29,27 +24,14 @@ function factOf(caseData: object, fact: { path: string; unit?: string }) {
   return typeof shown === 'number' && fact.unit ? countOf(shown, fact.unit) : String(shown)
 }
 
-export function CaseHeader({
-  detail,
-  actor,
-  onComplete,
-  onRevise,
-  onReportIncident,
-  onReset,
-}: Props) {
-  const { completion, caseFacts } = useDomain()
-  const canComplete = actor.role === completion?.role && detail.status === 'READY'
+export function CaseHeader({ detail, onReset }: Props) {
+  const { caseFacts } = useDomain()
   return (
     <section className="case-header">
       <div className="case-title">
         <h2>{detail.caseId}</h2>
         <CaseStatusBadge status={detail.status} />
         <div className="case-title-actions">
-          {canComplete && (
-            <button type="button" className="primary-action" onClick={onComplete}>
-              {completion?.label}
-            </button>
-          )}
           <IconButton icon="reset" label="Reset this case" onClick={onReset} />
         </div>
       </div>
@@ -67,7 +49,6 @@ export function CaseHeader({
           </span>
           <span className="stat-label">Waiting for</span>
         </div>
-        <DemoActions detail={detail} onRevise={onRevise} onReportIncident={onReportIncident} />
       </div>
     </section>
   )

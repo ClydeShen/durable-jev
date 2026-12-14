@@ -114,7 +114,6 @@ export function LayoutReset({ moved, onReset }: { moved: boolean; onReset(): voi
 export function Modal({
   title,
   aside,
-  footer,
   wide,
   onClose,
   children,
@@ -122,7 +121,6 @@ export function Modal({
   title: string
   /** Shown beside the title, such as the address the content came from. */
   aside?: ReactNode
-  footer?: ReactNode
   /** For content read like a document, such as JSON. */
   wide?: boolean
   onClose(): void
@@ -150,7 +148,6 @@ export function Modal({
         <IconButton icon="close" label="Close" onClick={() => dialog.current?.close()} />
       </header>
       <div className="drawer-body">{children}</div>
-      {footer && <footer className="modal-footer">{footer}</footer>}
     </dialog>
   )
 }

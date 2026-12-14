@@ -8,5 +8,3 @@ export function useDomain(): DomainView {
   if (!domain) throw new Error('the domain is not loaded')
   return domain
 }
-
-export const capitalised = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)

@@ -3,22 +3,19 @@ import type { CaseSummary } from '../api'
 import { useDomain } from '../domain-context'
 import { hueOf } from '../labels'
 import { CaseStatusBadge } from './chips'
-import { IconButton } from './ui'
 
 interface Props {
   cases: CaseSummary[]
   selected?: string
   onSelect(caseId: string): void
-  onNewCase(): void
 }
 
-export function CaseList({ cases, selected, onSelect, onNewCase }: Props) {
-  const { caseName, roleLabels } = useDomain()
+export function CaseList({ cases, selected, onSelect }: Props) {
+  const { roleLabels } = useDomain()
   return (
     <nav className="case-list">
       <div className="case-list-heading">
         <h2>Cases</h2>
-        <IconButton icon="add" label={`New ${caseName.singular}`} onClick={onNewCase} />
       </div>
       {cases.map((summary) => (
         <button

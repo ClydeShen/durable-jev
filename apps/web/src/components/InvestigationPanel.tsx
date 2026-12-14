@@ -1,6 +1,6 @@
 import type { CheckStatus, DomainView } from '@durable-jev/agent-api'
 import { checkStatusLabels, moneyOf, valueAt } from '@durable-jev/agent-client'
-import type { Actor, Investigation } from '../api'
+import type { Investigation } from '../api'
 import { useDomain } from '../domain-context'
 import { Badge, Chip, InvestigationBadge, RoleChip, Tag } from './chips'
 import { Field, Fields } from './ui'
@@ -63,67 +63,48 @@ function Proposal({ proposal, fields }: { proposal: object; fields: ProposalFiel
 
 interface Props {
   investigations: Investigation[]
-  actor: Actor
-  onDecide(investigation: Investigation, type: 'confirm' | 'reject'): void
 }
 
 const filled = (template: string, incident: object) =>
   template.replace(/\{([^}]+)\}/g, (_match, path: string) => String(valueAt(incident, path) ?? ''))
 
-export function InvestigationPanel({ investigations, actor, onDecide }: Props) {
+export function InvestigationPanel({ investigations }: Props) {
   const { investigation: words } = useDomain()
   if (!words) return null
   return (
     <section className="investigations">
-      {investigations.map((investigation) => {
-        const canDecide = investigation.status === 'PROPOSED' && actor.role === words.deciderRole
-        return (
-          <article key={investigation.investigationId} className="investigation">
-            <header>
-              <strong>Investigation</strong>
-              <Tag>{words.agentLabel}</Tag>
-              <InvestigationBadge status={investigation.status} />
-            </header>
-            <p className="investigation-lead">{filled(words.lead, investigation.incident)}</p>
-            {investigation.status === 'RUNNING' && <p className="muted">Investigating…</p>}
-            {investigation.proposal && (
-              <Proposal proposal={investigation.proposal} fields={words.proposalFields} />
-            )}
-            {investigation.escalation && (
-              <blockquote>
-                <span className="quote-label">Handed to a person because</span>
-                {investigation.escalation}
-              </blockquote>
-            )}
-            {investigation.decidedBy && (
-              <Fields>
-                <Field label="Decided by">
-                  <RoleChip forRole={investigation.decidedBy.role} />
-                </Field>
-              </Fields>
-            )}
-            {canDecide && (
-              <div className="actions">
-                <button type="button" onClick={() => onDecide(investigation, 'confirm')}>
-                  {words.confirmLabel}
-                </button>
-                <button
-                  type="button"
-                  className="secondary"
-                  onClick={() => onDecide(investigation, 'reject')}
-                >
-                  Reject
-                </button>
-              </div>
-            )}
-            {investigation.status === 'PROPOSED' && !canDecide && (
-              <p className="muted">
-                Awaiting <RoleChip forRole={words.deciderRole} />
-              </p>
-            )}
-          </article>
-        )
-      })}
+      {investigations.map((investigation) => (
+        <article key={investigation.investigationId} className="investigation">
+          <header>
+            <strong>Investigation</strong>
+            <Tag>{words.agentLabel}</Tag>
+            <InvestigationBadge status={investigation.status} />
+          </header>
+          <p className="investigation-lead">{filled(words.lead, investigation.incident)}</p>
+          {investigation.status === 'RUNNING' && <p className="muted">Investigating…</p>}
+          {investigation.proposal && (
+            <Proposal proposal={investigation.proposal} fields={words.proposalFields} />
+          )}
+          {investigation.escalation && (
+            <blockquote>
+              <span className="quote-label">Handed to a person because</span>
+              {investigation.escalation}
+            </blockquote>
+          )}
+          {investigation.decidedBy && (
+            <Fields>
+              <Field label="Decided by">
+                <RoleChip forRole={investigation.decidedBy.role} />
+              </Field>
+            </Fields>
+          )}
+          {investigation.status === 'PROPOSED' && (
+            <p className="muted">
+              Awaiting <RoleChip forRole={words.deciderRole} />
+            </p>
+          )}
+        </article>
+      ))}
     </section>
   )
 }

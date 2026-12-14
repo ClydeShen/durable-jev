@@ -1,9 +1,7 @@
 import type { HumanTask } from '@durable-jev/agent-api'
 import { countOf } from '@durable-jev/agent-client'
-import { useState } from 'react'
-import type { RuleInfo, TaskDecision } from '../api'
-import { evidenceLabel } from '../labels'
-import { Chip, Tag } from './chips'
+import type { RuleInfo } from '../api'
+import { Chip, RoleChip, Tag } from './chips'
 import { Field, Fields } from './ui'
 
 const deadline = (timestamp: string) =>
@@ -18,12 +16,10 @@ const deadline = (timestamp: string) =>
 interface TaskCardProps {
   task: HumanTask
   ruleTitle?: string
-  onDecide(decision: TaskDecision): void
   onShowRule(): void
 }
 
-function TaskCard({ task, ruleTitle, onDecide, onShowRule }: TaskCardProps) {
-  const [fields, setFields] = useState<Record<string, string>>({})
+function TaskCard({ task, ruleTitle, onShowRule }: TaskCardProps) {
   const operation = task.taskType === 'OPERATION'
   return (
     <li className="task">
@@ -35,6 +31,9 @@ function TaskCard({ task, ruleTitle, onDecide, onShowRule }: TaskCardProps) {
       </header>
       {ruleTitle && <p className="task-title">{ruleTitle}</p>}
       <Fields>
+        <Field label="Role">
+          <RoleChip forRole={task.requiredRole} />
+        </Field>
         {task.approvalChain && (
           <Field label="Approval step">
             Step {task.approvalChain.stepIndex + 1} of {task.approvalChain.stepCount}
@@ -42,57 +41,24 @@ function TaskCard({ task, ruleTitle, onDecide, onShowRule }: TaskCardProps) {
         )}
         <Field label="Due">{deadline(task.expiresAt)}</Field>
       </Fields>
-      {operation ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            onDecide({
-              type: 'complete',
-              fields,
-              evidenceRefs: Object.values(fields).filter(Boolean),
-            })
-          }}
-        >
-          {task.evidenceRequirements.map((field) => (
-            <label key={field} className="evidence">
-              <span>
-                {evidenceLabel(field)} <code>{field}</code>
-              </span>
-              <input
-                value={fields[field] ?? ''}
-                onChange={(event) => setFields({ ...fields, [field]: event.target.value })}
-              />
-            </label>
-          ))}
-          <button type="submit">Complete and submit</button>
-        </form>
-      ) : (
-        <div className="actions">
-          <button type="button" onClick={() => onDecide({ type: 'approve' })}>
-            Approve
-          </button>
-          <button type="button" className="danger" onClick={() => onDecide({ type: 'reject' })}>
-            Reject
-          </button>
-        </div>
-      )}
+      <div className="task-actions">
+        <button type="button" className="link-action" onClick={onShowRule}>
+          Show rule
+        </button>
+      </div>
     </li>
   )
 }
 
 interface Props {
-  /** Every open task for the actor's role, across cases. */
   tasks: HumanTask[]
   rules: RuleInfo[]
-  /** The case on screen; only its tasks are listed. */
   caseId?: string
   message?: string
-  onDecide(task: HumanTask, decision: TaskDecision): void
   onShowRule(caseId: string, ruleId: string): void
   onSelectCase(caseId: string): void
 }
 
-/** Tasks this role has in other cases, folded away; open, they are grouped by case. */
 function OtherCases({
   tasks,
   titles,
@@ -110,10 +76,10 @@ function OtherCases({
     <details className="other-cases">
       <summary>{countOf(tasks.length, 'task')} in other cases</summary>
       <ul>
-        {[...byCase].map(([caseId, caseTasks]) => (
-          <li key={caseId}>
-            <Chip onClick={() => onSelectCase(caseId)} title="Switch to this case">
-              {caseId} {caseTasks.length}
+        {[...byCase].map(([otherCaseId, caseTasks]) => (
+          <li key={otherCaseId}>
+            <Chip onClick={() => onSelectCase(otherCaseId)} title="Switch to this case">
+              {otherCaseId} {caseTasks.length}
             </Chip>
             <ul>
               {caseTasks.map((task) => (
@@ -124,6 +90,7 @@ function OtherCases({
                   >
                     {task.ruleId}
                   </Chip>
+                  <RoleChip forRole={task.requiredRole} />
                   <span>{titles.get(task.ruleId)}</span>
                 </li>
               ))}
@@ -136,14 +103,14 @@ function OtherCases({
 }
 
 export function TaskPanel(props: Props) {
-  const { tasks, rules, caseId, message, onDecide, onShowRule, onSelectCase } = props
+  const { tasks, rules, caseId, message, onShowRule, onSelectCase } = props
   const titles = new Map(rules.map((rule) => [rule.ruleId, rule.title]))
   const own = tasks.filter((task) => task.caseId === caseId)
   const others = tasks.filter((task) => task.caseId !== caseId)
   return (
     <section className="task-panel">
       <h2>
-        My tasks
+        Open tasks
         <span className="count">{own.length}</span>
       </h2>
       {message && (
@@ -160,7 +127,6 @@ export function TaskPanel(props: Props) {
               key={task.humanTaskId}
               task={task}
               ruleTitle={titles.get(task.ruleId)}
-              onDecide={(decision) => onDecide(task, decision)}
               onShowRule={() => onShowRule(task.caseId, task.ruleId)}
             />
           ))}

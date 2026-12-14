@@ -10,23 +10,16 @@ interface Props {
   cases: CaseSummary[]
   selectedCase?: string
   onSelectCase(caseId: string): void
-  onNewCase(): void
   agents: AgentStatus[]
   onOpenAgent(agentId: string): void
   onControl(agentId: string, verb: 'crash' | 'start'): void
 }
 
-/** The left column: animation speed, the cases, the agents. */
 export function Sidebar(props: Props) {
   return (
     <aside className="sidebar">
       <PlaybackControl speed={props.speed} onChange={props.onSpeed} />
-      <CaseList
-        cases={props.cases}
-        selected={props.selectedCase}
-        onSelect={props.onSelectCase}
-        onNewCase={props.onNewCase}
-      />
+      <CaseList cases={props.cases} selected={props.selectedCase} onSelect={props.onSelectCase} />
       <AgentPanel agents={props.agents} onOpen={props.onOpenAgent} onControl={props.onControl} />
     </aside>
   )

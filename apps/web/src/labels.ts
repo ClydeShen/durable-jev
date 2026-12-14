@@ -1,5 +1,5 @@
 import type { DomainView, EvaluationKind, Role } from '@durable-jev/agent-api'
-import { evidenceLabelOf, toastOf as sharedToastOf } from '@durable-jev/agent-client'
+import { evidenceLabelOf } from '@durable-jev/agent-client'
 
 /** The domain's role words; filled once when the console loads the domain. */
 export const roleLabels: Record<Role, string> = {}
@@ -36,8 +36,6 @@ export function loadDomainWords(view: DomainView) {
 
 /** A role's hue index in the console's palette: its place among the domain's roles. */
 export const hueOf = (role: Role): number => Object.keys(roleLabels).indexOf(role)
-
-export const demoOperator = (role: Role): string | undefined => domainWords.operators.byRole[role]
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
@@ -81,10 +79,6 @@ export function eventSentence(
     ),
   )
 }
-
-/** The message after an action: the domain's toast for the event, else the console's own. */
-export const toastOf = (type: string, fallback: string): string =>
-  sharedToastOf(domainWords.eventTexts, type, fallback)
 
 const judgeNames: Record<string, string> = {
   jev: 'Jev',

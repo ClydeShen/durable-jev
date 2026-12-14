@@ -1,26 +1,13 @@
 import type { CheckStatus, Role } from '@durable-jev/agent-api'
 import { checkStatusLabels } from '@durable-jev/agent-client'
-/**
- * The console's small labels, in four kinds with one look each, so a reader learns them once:
- *
- * - Badge: a status (rule result, order, investigation), filled in the status colour.
- * - Chip: an identifier (rule, case, offer), monospaced; clickable when it leads somewhere.
- * - EntityChip: a person or an agent, with its colour dot; clickable to switch or open it.
- * - Tag: a category or count (rule kind, "Field operation"), neutral.
- *
- * All four share one height and baseline, so they line up wherever they meet.
- */
 import { createContext, type MouseEvent, type ReactNode, useContext } from 'react'
 import type { Investigation } from '../api'
 import { useDomain } from '../domain-context'
-import { demoOperator, hueOf } from '../labels'
+import { hueOf } from '../labels'
 
-/** Cross-links the chips follow: switch to a role, open an agent's card. Provided by the app. */
 export const ConsoleLinks = createContext<{
-  currentRole?: Role
-  switchRole(role: Role): void
   openAgent(agentId: string): void
-}>({ switchRole: () => undefined, openAgent: () => undefined })
+}>({ openAgent: () => undefined })
 
 /** A status, filled in its colour. Every status in the console is drawn with this. */
 export function Badge({
@@ -189,23 +176,11 @@ function EntityChip({ colour, children, title, onClick, action }: EntityChipProp
   )
 }
 
-/**
- * A role with the person who acts in it. Clicking switches the console to that role, so
- * wherever the console says who is needed, the presenter can go straight there.
- */
 export function RoleChip({ forRole, note }: { forRole: Role; note?: string }) {
-  const { currentRole, switchRole } = useContext(ConsoleLinks)
   const { roleLabels } = useDomain()
-  const current = forRole === currentRole
   return (
-    <EntityChip
-      colour={{ 'data-hue': hueOf(forRole) }}
-      title={current ? 'Current role' : `Switch to ${roleLabels[forRole]}`}
-      onClick={current || !demoOperator(forRole) ? undefined : () => switchRole(forRole)}
-      action="⇄"
-    >
+    <EntityChip colour={{ 'data-hue': hueOf(forRole) }}>
       {roleLabels[forRole]}
-      <strong>{demoOperator(forRole)}</strong>
       {note && <span className="muted">{note}</span>}
     </EntityChip>
   )
