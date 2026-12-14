@@ -36,12 +36,12 @@
 | DP-01 | 共享客户端包 | 结构 | 🟢 done |
 | DP-02 | 物流 UI 并行契约 | 契约 | 🟢 done |
 | DP-03 | 域 UI 的服务地址和启动器 | 功能 | 🟢 done |
-| DP-04 | 物流 UI：录入订单 | 功能 | 🔵 ready |
-| DP-05 | 物流 UI：角色工作台和人工任务 | 功能 | 🔵 ready |
-| DP-06 | 物流 UI：方案、完成订单和业务事件 | 功能 | 🔵 ready |
-| DP-07 | 控制台移除业务操作 | 重构 | 🔵 ready（最后合并） |
-| DP-08 | 两个 UI 的浏览器验收和文档 | 验收 | ⚫ blocked by DP-03、DP-04、DP-05、DP-06、DP-07 |
-| DP-09 | 控制台显示判断理由和引用 | 功能 | 🔵 ready |
+| DP-04 | 物流 UI：录入订单 | 功能 | 🟢 done |
+| DP-05 | 物流 UI：角色工作台和人工任务 | 功能 | 🟢 done |
+| DP-06 | 物流 UI：方案、完成订单和业务事件 | 功能 | 🟢 done |
+| DP-07 | 控制台移除业务操作 | 重构 | 🔵 ready（可合并） |
+| DP-08 | 两个 UI 的浏览器验收和文档 | 验收 | ⚫ blocked by DP-07 |
+| DP-09 | 控制台显示判断理由和引用 | 功能 | 🟢 done |
 | DP-10 | M3 验收材料 | 验收 | ⚫ blocked by DP-08、DP-09 |
 
 ### 建议顺序（2026-12-14）
@@ -103,15 +103,15 @@ flowchart TD
     classDef done fill:#2f9e44,stroke:#2f9e44,color:#fff
     classDef ready fill:#1971c2,stroke:#1971c2,color:#fff
     classDef blocked fill:#495057,stroke:#495057,color:#fff
-    class DP01,DP02,DP03 done
-    class DP04,DP05,DP06,DP07,DP09 ready
+    class DP01,DP02,DP03,DP04,DP05,DP06,DP09 done
+    class DP07 ready
     class DP08,DP10 blocked
 ```
 <!-- separation-progress:end -->
 
 **图例：** 绿 = 已关闭，蓝 = 就绪，灰 = 阻塞；虚线 = 建议顺序，粗线 = 硬依赖。
 
-**当前状态（2026-12-14）：** 已关闭 3 个（DP-01、DP-02、DP-03），未关闭 7 个。下一个可并行开展 DP-04、DP-05、DP-06 和 DP-09。
+**当前状态（2026-12-14）：** 已关闭 7 个（DP-01 至 DP-06、DP-09），未关闭 3 个。下一个是 DP-07。
 
 ## Epic: 契约：第二个领域只靠领域契约就能写成
 
