@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { A2aAgentCard } from '@durable-jev/agent-api'
@@ -23,18 +22,20 @@ import {
 import type { BusinessCase } from '@durable-jev/contracts'
 import { JevJudge, type Judge, ScriptedJudge } from '@durable-jev/model-providers'
 import { createService, demoHeaderIdentity, HttpError } from '@durable-jev/service-kit'
-import express from 'express'
 import { watchAgents } from './agent-watch.js'
 import { declaredCard } from './declared-card.js'
 import { collectEvents, EventLog } from './event-log.js'
 import { InvestigationClient } from './investigation-client.js'
 import { OrderBook } from './order-book.js'
 import { type AgentStatus, coordinatorRoutes } from './routes.js'
+import { mountStaticUi, serveStaticUi } from './static-ui.js'
 
 const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url))
 const dataDirectory = process.env.DATA_DIR ?? join(repositoryRoot, 'var/data')
 const webDist = process.env.WEB_DIST ?? join(repositoryRoot, 'apps/web/dist')
 const port = Number(process.env.PORT ?? 4100)
+const domainUiDist = process.env.DOMAIN_UI_DIST
+const domainUiPort = Number(process.env.DOMAIN_UI_PORT ?? 4180)
 const now = () => new Date().toISOString()
 
 function agentEndpoints(setting: string | undefined): Map<string, string> {
@@ -210,34 +211,33 @@ service.app.use(
     ),
   ),
 )
-service.app.use(
-  '/api',
-  coordinatorRoutes({
-    identity: demoHeaderIdentity,
-    domain,
-    coordination: { runtime, store },
-    orchestrator,
-    catalog,
-    rulePack,
-    investigations: new InvestigationClient(investigationUrl, investigationOwner ?? ''),
-    agentStatuses,
-    agentCardOf,
-    controlUrl,
-    timeline: (caseId) => eventLog.timeline(caseId),
-    now,
-    recordOrder: (entered) => orderBook.put(entered),
-    resetDemo,
-    resetCase,
-  }),
-)
-if (existsSync(webDist)) {
-  service.app.use(express.static(webDist))
-  service.app.get('/{*path}', (_request, response) =>
-    response.sendFile(join(webDist, 'index.html')),
-  )
-}
+const apiRouter = coordinatorRoutes({
+  identity: demoHeaderIdentity,
+  domain,
+  coordination: { runtime, store },
+  orchestrator,
+  catalog,
+  rulePack,
+  investigations: new InvestigationClient(investigationUrl, investigationOwner ?? ''),
+  agentStatuses,
+  agentCardOf,
+  controlUrl,
+  timeline: (caseId) => eventLog.timeline(caseId),
+  now,
+  recordOrder: (entered) => orderBook.put(entered),
+  resetDemo,
+  resetCase,
+})
+service.app.use('/api', apiRouter)
+mountStaticUi(service.app, webDist)
 await waitForAgents()
 if (store.cases().length === 0) await resetDemo()
 watchAgents(orchestrator, store)
 collectEvents(agents, eventLog)
 await service.listen(port)
+await serveStaticUi({
+  name: `${coordinatorId}-ui`,
+  distDir: domainUiDist,
+  apiRouter,
+  port: domainUiPort,
+})
