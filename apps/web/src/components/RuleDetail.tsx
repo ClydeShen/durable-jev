@@ -1,7 +1,7 @@
 import type { CheckScope, HumanTask, RuleOutcome } from '@durable-jev/agent-api'
 import { kindLabels, mostSevere } from '@durable-jev/agent-client'
 import type { AgentNames, RuleInfo } from '../api'
-import { domainWords, kindExplanations, scopeName, scopeRuleText } from '../labels'
+import { domainWords, judgeLabel, kindExplanations, scopeName, scopeRuleText } from '../labels'
 import { Chip, RoleChip, StatusBadge, Tag, Tags } from './chips'
 import { ExpressionLine, RuleCheckView } from './RuleCheckView'
 import { Drawer, Field, Fields, Section } from './ui'
@@ -36,6 +36,109 @@ function WaitingFor({ tasks }: { tasks: readonly HumanTask[] }) {
   )
 }
 
+interface OpenCitation {
+  evidence: string
+  quote?: string
+}
+
+interface OpenJudgementObservation {
+  status: string
+  rationale: string
+  citations: OpenCitation[]
+  confidence: number
+}
+
+function isOpenCitation(value: unknown): value is OpenCitation {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as { evidence?: unknown }).evidence === 'string'
+  )
+}
+
+function openJudgementOf(value: unknown): OpenJudgementObservation | undefined {
+  if (typeof value !== 'object' || value === null) return undefined
+  const candidate = value as Record<string, unknown>
+  if (
+    typeof candidate.status !== 'string' ||
+    typeof candidate.rationale !== 'string' ||
+    typeof candidate.confidence !== 'number' ||
+    !Array.isArray(candidate.citations) ||
+    !candidate.citations.every(isOpenCitation)
+  ) {
+    return undefined
+  }
+  return {
+    status: candidate.status,
+    rationale: candidate.rationale,
+    citations: candidate.citations,
+    confidence: candidate.confidence,
+  }
+}
+
+function minimumConfidenceOf(rule: RuleInfo): number | undefined {
+  const passWhen = rule.definition.judgement?.passWhen
+  if (!passWhen || !('confidenceAtLeast' in passWhen)) return undefined
+  const setting = passWhen.confidenceAtLeast
+  const raw = typeof setting === 'number' ? setting : rule.parameters[setting]
+  return typeof raw === 'number' && Number.isFinite(raw) ? raw : undefined
+}
+
+function waitingReasonOf(
+  observed: OpenJudgementObservation,
+  minimumConfidence: number | undefined,
+): string {
+  if (observed.status === 'UNCERTAIN') return 'Judge answered uncertain'
+  if (minimumConfidence !== undefined && observed.confidence < minimumConfidence) {
+    return `Confidence (${observed.confidence}) below threshold (${minimumConfidence})`
+  }
+  return `Judge outcome: ${observed.status}`
+}
+
+function OpenCitations({ citations }: { citations: readonly OpenCitation[] }) {
+  if (citations.length === 0) return <span className="muted">None</span>
+  return (
+    <ul className="citations">
+      {citations.map((citation) => (
+        <li key={`${citation.evidence}:${citation.quote ?? ''}`}>
+          <Chip>{citation.evidence}</Chip>
+          {citation.quote && <span className="citation-quote">"{citation.quote}"</span>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function OpenJudgementFields({
+  rule,
+  observed,
+  waitingReason,
+  waitingTasks,
+}: {
+  rule: RuleInfo
+  observed: OpenJudgementObservation
+  waitingReason?: string
+  waitingTasks?: readonly HumanTask[]
+}) {
+  return (
+    <>
+      <Field label="Judged by">{judgeLabel(rule.definition.judgement?.judge)}</Field>
+      <Field label="Judge outcome">{observed.status}</Field>
+      {waitingReason && <Field label="Why waiting">{waitingReason}</Field>}
+      {waitingTasks && (
+        <Field label="Waits for">
+          <WaitingFor tasks={waitingTasks} />
+        </Field>
+      )}
+      <Field label="Confidence">{observed.confidence}</Field>
+      <Field label="Rationale">{observed.rationale}</Field>
+      <Field label="Citations">
+        <OpenCitations citations={observed.citations} />
+      </Field>
+    </>
+  )
+}
+
 function ObservedValue({ value }: { value: unknown }) {
   if (value === undefined) return <span className="muted">None</span>
   if (value === null || typeof value !== 'object') return <>{String(value)}</>
@@ -43,16 +146,20 @@ function ObservedValue({ value }: { value: unknown }) {
 }
 
 function OutcomeCard({
+  rule,
   outcome,
   openTasks,
   onOpenRule,
 }: {
+  rule: RuleInfo
   outcome: RuleOutcome
   /** The rule's open human tasks; the ones for this scope are what the result waits for. */
   openTasks: readonly HumanTask[]
   onOpenRule(ruleId: string): void
 }) {
   const waiting = outcome.status === 'WAITING_HUMAN'
+  const scopeTasks = openTasks.filter((task) => sameScope(task.scope, outcome.scope))
+  const openJudgement = openJudgementOf(outcome.observedValue)
   return (
     <article className={`outcome-card check-status ${outcome.status}`}>
       <header>
@@ -61,13 +168,23 @@ function OutcomeCard({
         {outcome.reused && <Tag>Earlier result kept</Tag>}
       </header>
       <Fields>
-        {waiting && (
+        {openJudgement && (
+          <OpenJudgementFields
+            rule={rule}
+            observed={openJudgement}
+            waitingReason={
+              waiting ? waitingReasonOf(openJudgement, minimumConfidenceOf(rule)) : undefined
+            }
+            waitingTasks={waiting ? scopeTasks : undefined}
+          />
+        )}
+        {!openJudgement && waiting && (
           <Field label="Waits for">
-            <WaitingFor tasks={openTasks.filter((task) => sameScope(task.scope, outcome.scope))} />
+            <WaitingFor tasks={scopeTasks} />
           </Field>
         )}
         {outcome.error && <Field label="Error">{outcome.error}</Field>}
-        {!(waiting || outcome.error) && (
+        {!openJudgement && !(waiting || outcome.error) && (
           <Field label="Observed value">
             <ObservedValue value={outcome.observedValue} />
           </Field>
@@ -222,6 +339,7 @@ export function RuleDetail({
           outcomes.map((outcome) => (
             <OutcomeCard
               key={JSON.stringify(outcome.scope)}
+              rule={rule}
               outcome={outcome}
               openTasks={openTasks}
               onOpenRule={onOpenRule}

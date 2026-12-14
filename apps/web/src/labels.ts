@@ -86,12 +86,21 @@ export function eventSentence(
 export const toastOf = (type: string, fallback: string): string =>
   sharedToastOf(domainWords.eventTexts, type, fallback)
 
+const judgeNames: Record<string, string> = {
+  jev: 'Jev',
+  llm: 'LLM',
+  scripted: 'Scripted',
+}
+
+export const judgeLabel = (judge: string | undefined, fallback = 'Default judge'): string =>
+  (judge && judgeNames[judge]) || fallback
+
 /** What a rule of each kind does, in words for the audience. */
 export const kindExplanations: Record<EvaluationKind, string> = {
   expression: 'decided automatically by a formula',
   code: 'decided by a piece of code',
   lookupTable: 'decided by looking up a lookup table',
-  judgement: 'decided by Jev after reading the text',
+  judgement: 'decided by a judge after reading the text',
   humanGate: 'needs a person to approve or act',
   combinator: "combines other rules' results",
 }

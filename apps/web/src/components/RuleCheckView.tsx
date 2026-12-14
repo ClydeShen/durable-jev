@@ -1,7 +1,7 @@
 import { moneyOf } from '@durable-jev/agent-client'
 import type { ReactNode } from 'react'
 import type { RuleCheck } from '../api'
-import { domainWords, evidenceLabel, roleLabels, scopeNoun } from '../labels'
+import { domainWords, evidenceLabel, judgeLabel, roleLabels, scopeNoun } from '../labels'
 import { Chip, Tags } from './chips'
 import { Field, Fields } from './ui'
 
@@ -84,19 +84,23 @@ function JudgementCheck({
   parameters: Parameters
 }) {
   const { question, passWhen } = judgement
+  const judgePossessive = judgement.judge === 'jev' ? "Jev's" : "the judge's"
   let passRule: string
   if ('choiceIn' in passWhen)
     passRule = `Passes when the answer is ${passWhen.choiceIn.join(' or ')}`
   else if ('probabilityAtLeast' in passWhen)
-    passRule = `Passes when Jev's confidence that it holds is at least ${threshold(passWhen.probabilityAtLeast, parameters)}`
+    passRule = `Passes when ${judgePossessive} confidence that it holds is at least ${threshold(passWhen.probabilityAtLeast, parameters)}`
   else if ('probabilityAtMost' in passWhen)
-    passRule = `Passes when Jev's confidence that it holds is at most ${threshold(passWhen.probabilityAtMost, parameters)}`
+    passRule = `Passes when ${judgePossessive} confidence that it holds is at most ${threshold(passWhen.probabilityAtMost, parameters)}`
   else if ('confidenceAtLeast' in passWhen)
-    passRule = `Passes when the judge's confidence is at least ${threshold(passWhen.confidenceAtLeast, parameters)}; otherwise a person decides`
+    passRule = `Passes when ${judgePossessive} confidence is at least ${threshold(passWhen.confidenceAtLeast, parameters)}; otherwise a person decides`
   else
     passRule = `Every group with confidence of at least ${threshold(passWhen.selectChoicesAtLeast, parameters)} is selected; this rule always passes, and its result picks the specific rules that apply`
   return (
     <>
+      <Fields>
+        <Field label="Judged by">{judgeLabel(judgement.judge)}</Field>
+      </Fields>
       <blockquote className="question">{question.text}</blockquote>
       {question.kind === 'choice' && (
         <ul className="options">
@@ -159,7 +163,7 @@ interface Props {
   onOpenRule(ruleId: string): void
 }
 
-/** How a rule decides, in words: its formula, its question to Jev, its approvers or its parts. */
+/** How a rule decides, in words: its formula, its question to the judge, its approvers or its parts. */
 export function RuleCheckView({ check, parameters, onOpenRule }: Props) {
   return (
     <>

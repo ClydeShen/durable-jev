@@ -1,13 +1,13 @@
 import type { CheckStatus } from '@durable-jev/agent-api'
 import { checkStatusLabels } from '@durable-jev/agent-client'
 import type { TimelineEntry } from './api'
-import { domainWords, eventSentence, scopeName } from './labels'
+import { domainWords, eventSentence, judgeLabel, scopeName } from './labels'
 
 const eventLabels: Record<string, string> = {
   'case.submitted': 'Order received',
   'rule.evaluated': 'Rule result',
   'result.invalidated': 'Result invalidated',
-  'jev.completed': 'Jev decided',
+  'jev.completed': 'Judge answered',
   'human_task.opened': 'Task opened',
   'human_task.decided': 'Person acted',
   'human_task.closed': 'Task closed',
@@ -27,7 +27,7 @@ const fieldLabels: Record<string, string> = {
   previousStatus: 'Previous status',
   change: 'Change',
   caseRevision: 'Revision',
-  judgement: "Jev's judgement",
+  judgement: 'Judgement',
   durationMs: 'Took',
   actor: 'By',
   incident: 'Incident',
@@ -78,10 +78,17 @@ export function jevAnswer(judgement: unknown): string {
     choice?: string
     probability?: number
     probabilities?: Record<string, number>
+    status?: string
+    confidence?: number
   }
   if (value.choice)
     return `${value.choice} (confidence ${value.probabilities?.[value.choice] ?? '?'})`
   if (value.probability !== undefined) return `holds with confidence ${value.probability}`
+  if (value.status) {
+    return value.confidence !== undefined
+      ? `${value.status} (confidence ${value.confidence})`
+      : value.status
+  }
   return 'answered'
 }
 
@@ -89,6 +96,15 @@ export function jevAnswer(judgement: unknown): string {
 export function toolCallText(tool: unknown, blocked?: unknown, activity?: unknown): string {
   if (blocked) return `The helper tried to call ${String(tool)} and was blocked: ${String(blocked)}`
   return typeof activity === 'string' ? activity : `The helper calls ${String(tool)}`
+}
+
+function judgementSummary(
+  payload: Record<string, unknown>,
+  titles: ReadonlyMap<string, string>,
+): string {
+  const provider = typeof payload.provider === 'string' ? payload.provider : undefined
+  const by = provider ? ` (${judgeLabel(provider, 'Judge')})` : ''
+  return `${payload.questionId} "${titles.get(String(payload.questionId)) ?? ''}": ${jevAnswer(payload.judgement)}${by}`
 }
 
 /** One line a person understands at a glance. */
@@ -103,7 +119,7 @@ export function summary(entry: TimelineEntry, titles: ReadonlyMap<string, string
     case 'result.invalidated':
       return `${rule} (${scopeText(payload.scope)}) must be decided again after ${payload.change}`
     case 'jev.completed':
-      return `${payload.questionId} "${titles.get(String(payload.questionId)) ?? ''}": ${jevAnswer(payload.judgement)}`
+      return judgementSummary(payload, titles)
     case 'human_task.decided': {
       const actor = payload.actor as { id?: string } | undefined
       return `${actor?.id ?? ''} ${taskStatusLabels[String(payload.status)] ?? payload.status} ${rule}`

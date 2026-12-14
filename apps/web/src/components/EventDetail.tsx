@@ -21,10 +21,18 @@ const isRole = (value: unknown): value is Role => typeof value === 'string' && v
 const isPerson = (value: unknown): value is { role: Role } =>
   typeof value === 'object' && value !== null && isRole((value as { role?: unknown }).role)
 
-/** Jev's answer: each option with how sure Jev is, as a bar. */
+/** The judge's answer: each option with its confidence, as a bar. */
 function Judgement({ judgement }: { judgement: unknown }) {
-  const value = judgement as { probabilities?: Record<string, number> }
-  if (!value.probabilities) return <>{jevAnswer(judgement)}</>
+  const value = judgement as { probabilities?: Record<string, number>; rationale?: string }
+  if (!value.probabilities && !value.rationale) return <>{jevAnswer(judgement)}</>
+  if (!value.probabilities) {
+    return (
+      <span className="judgement">
+        <span>{jevAnswer(judgement)}</span>
+        <span className="muted">{value.rationale}</span>
+      </span>
+    )
+  }
   return (
     <span className="judgement">
       {Object.entries(value.probabilities).map(([choice, probability]) => (

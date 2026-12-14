@@ -526,6 +526,26 @@ ol.gate-steps {
   gap: 8px;
 }
 
+ul.citations {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+ul.citations li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.citation-quote {
+  color: var(--muted);
+}
+
 button.agent-link strong {
   font-size: 13px;
   font-weight: 500;

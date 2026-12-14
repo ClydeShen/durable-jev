@@ -1,7 +1,7 @@
 import type { CheckStatus, HumanTask, Role, RuleOutcome } from '@durable-jev/agent-api'
 import { checkStatusLabels } from '@durable-jev/agent-client'
 import type { TimelineEntry } from './api'
-import { domainWords, eventSentence, roleLabels, scopeName } from './labels'
+import { domainWords, eventSentence, judgeLabel, roleLabels, scopeName } from './labels'
 import { toolCallText } from './timeline-text'
 
 export type PlaybackSpeed = 'realtime' | 'fast' | 'medium' | 'slow'
@@ -77,13 +77,15 @@ function stepFor(
         status,
       }
     }
-    case 'jev.completed':
+    case 'jev.completed': {
+      const provider = typeof payload.provider === 'string' ? payload.provider : undefined
       return {
         upTo: index,
-        text: `Jev answered the question of ${payload.questionId}`,
+        text: `${judgeLabel(provider, 'Judge')} answered the question of ${payload.questionId}`,
         ruleIds: [String(payload.questionId)],
         tone: 'info',
       }
+    }
     case 'human_task.opened':
       return {
         upTo: index,
