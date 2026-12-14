@@ -1,0 +1,40 @@
+{
+  "story": "Basic-tier claim failing deterministic prior-claim frequency and pre-existing wear rules before reaching the LLM judge.",
+  "claim": {
+    "caseId": "CLM-004",
+    "correlationId": "corr-clm-004",
+    "caseRevision": 1,
+    "entityVersions": {
+      "policy": 1,
+      "incident": 1,
+      "estimate": 1
+    },
+    "policyNumber": "POL-MOT-4008",
+    "coverageTier": "basic",
+    "policyActive": true,
+    "deductibleCents": 50000,
+    "coverageLimitCents": 500000,
+    "claimType": "collision",
+    "claimedAmountCents": 210000,
+    "incidentDate": "2026-11-28",
+    "incidentSummary": "Slid on wet pavement and clipped a wooden guardrail along the front right fender.",
+    "policeReportSummary": "Local officer documented single-vehicle guardrail contact with no injuries.",
+    "repairShopNotes": "Front right fender bent; brake rotor wear noted as pre-existing maintenance.",
+    "priorClaimsLast12Months": 2,
+    "damageItems": [
+      {
+        "itemId": "ITEM-1",
+        "component": "Front brake rotor assembly",
+        "estimatedCents": 90000,
+        "preExistingWear": true
+      },
+      {
+        "itemId": "ITEM-2",
+        "component": "Front right fender panel",
+        "estimatedCents": 120000,
+        "preExistingWear": false
+      }
+    ]
+  },
+  "scriptedJudgements": []
+}

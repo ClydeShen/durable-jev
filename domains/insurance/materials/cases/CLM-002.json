@@ -1,0 +1,60 @@
+{
+  "story": "Suspected misrepresentation where the LLM judge finds the front-end and roof damage incompatible with the reported parking-lot scrape.",
+  "claim": {
+    "caseId": "CLM-002",
+    "correlationId": "corr-clm-002",
+    "caseRevision": 1,
+    "entityVersions": {
+      "policy": 1,
+      "incident": 1,
+      "estimate": 1
+    },
+    "policyNumber": "POL-MOT-2044",
+    "coverageTier": "comprehensive",
+    "policyActive": true,
+    "deductibleCents": 50000,
+    "coverageLimitCents": 1500000,
+    "claimType": "collision",
+    "claimedAmountCents": 420000,
+    "incidentDate": "2026-11-22",
+    "incidentSummary": "Minor scrape against a concrete bollard while backing out of a parking space.",
+    "policeReportSummary": "No police attendance at scene; self-reported three days later as a low-speed reversing scrape.",
+    "repairShopNotes": "Severe front radiator support crush, deployed front airbags, and roof pillar creasing inconsistent with a reversing scrape.",
+    "priorClaimsLast12Months": 0,
+    "damageItems": [
+      {
+        "itemId": "ITEM-1",
+        "component": "Front radiator support and grille",
+        "estimatedCents": 260000,
+        "preExistingWear": false
+      },
+      {
+        "itemId": "ITEM-2",
+        "component": "Front airbag module replacement",
+        "estimatedCents": 160000,
+        "preExistingWear": false
+      }
+    ]
+  },
+  "scriptedJudgements": [
+    {
+      "questionId": "R04",
+      "judgement": {
+        "kind": "open",
+        "status": "FAIL",
+        "rationale": "Severe front structural damage, airbag deployment, and roof pillar creasing directly contradict a low-speed reversing scrape against a bollard.",
+        "citations": [
+          {
+            "evidence": "incidentSummary",
+            "quote": "Minor scrape against a concrete bollard while backing out of a parking space."
+          },
+          {
+            "evidence": "repairShopNotes",
+            "quote": "Severe front radiator support crush, deployed front airbags, and roof pillar creasing inconsistent with a reversing scrape."
+          }
+        ],
+        "confidence": 0.89
+      }
+    }
+  ]
+}

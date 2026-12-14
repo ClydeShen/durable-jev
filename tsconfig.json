@@ -13,6 +13,7 @@
     { "path": "packages/agent-core" },
     { "path": "packages/agent-transport" },
     { "path": "domains/logistics" },
+    { "path": "domains/insurance" },
     { "path": "packages/service-kit" },
     { "path": "apps/coordinator" },
     { "path": "apps/agent" },

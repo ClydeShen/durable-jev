@@ -1,0 +1,60 @@
+{
+  "story": "Ambiguous windshield and hood damage claim where the LLM judge returns UNCERTAIN below the confidence threshold, opening a human task for a claims adjuster.",
+  "claim": {
+    "caseId": "CLM-003",
+    "correlationId": "corr-clm-003",
+    "caseRevision": 1,
+    "entityVersions": {
+      "policy": 1,
+      "incident": 1,
+      "estimate": 1
+    },
+    "policyNumber": "POL-MOT-3190",
+    "coverageTier": "comprehensive",
+    "policyActive": true,
+    "deductibleCents": 25000,
+    "coverageLimitCents": 1000000,
+    "claimType": "glass",
+    "claimedAmountCents": 180000,
+    "incidentDate": "2026-11-25",
+    "incidentSummary": "Debris fell from an overpass during heavy wind, cracking the windshield and denting the hood.",
+    "policeReportSummary": "Highway patrol logged an area debris hazard report on Route 9, but no witness confirmed impact on this specific vehicle.",
+    "repairShopNotes": "Windshield star fracture and small hood dent could reflect falling debris, though minor oxidation around the hood chip suggests possible older damage.",
+    "priorClaimsLast12Months": 1,
+    "damageItems": [
+      {
+        "itemId": "ITEM-1",
+        "component": "Acoustic windshield replacement",
+        "estimatedCents": 115000,
+        "preExistingWear": false
+      },
+      {
+        "itemId": "ITEM-2",
+        "component": "Hood panel repair and refinish",
+        "estimatedCents": 65000,
+        "preExistingWear": false
+      }
+    ]
+  },
+  "scriptedJudgements": [
+    {
+      "questionId": "R04",
+      "judgement": {
+        "kind": "open",
+        "status": "UNCERTAIN",
+        "rationale": "Highway debris hazard corroborates the route and date, but oxidation on the hood dent makes timing of the panel damage inconclusive without adjuster inspection.",
+        "citations": [
+          {
+            "evidence": "policeReportSummary",
+            "quote": "Highway patrol logged an area debris hazard report on Route 9"
+          },
+          {
+            "evidence": "repairShopNotes",
+            "quote": "minor oxidation around the hood chip suggests possible older damage."
+          }
+        ],
+        "confidence": 0.58
+      }
+    }
+  ]
+}

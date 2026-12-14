@@ -1,0 +1,10 @@
+{
+  "policyVersion": "policy-v1",
+  "parameters": {
+    "autoSettlementLimitCents": 500000,
+    "seniorApprovalThresholdCents": 300000,
+    "maxPriorClaims": 2,
+    "maxRepairItemCents": 400000,
+    "minJudgementConfidence": 0.75
+  }
+}

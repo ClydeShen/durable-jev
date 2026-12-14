@@ -1,0 +1,60 @@
+{
+  "story": "Clean rear-end collision claim where the LLM judge finds the narrative, police report, and repair estimate consistent.",
+  "claim": {
+    "caseId": "CLM-001",
+    "correlationId": "corr-clm-001",
+    "caseRevision": 1,
+    "entityVersions": {
+      "policy": 1,
+      "incident": 1,
+      "estimate": 1
+    },
+    "policyNumber": "POL-MOT-1001",
+    "coverageTier": "comprehensive",
+    "policyActive": true,
+    "deductibleCents": 50000,
+    "coverageLimitCents": 1500000,
+    "claimType": "collision",
+    "claimedAmountCents": 245000,
+    "incidentDate": "2026-11-18",
+    "incidentSummary": "Stopped at a red light on Oak Avenue when another vehicle struck the rear bumper at low speed.",
+    "policeReportSummary": "Report #PR-4412 confirms rear-end impact at Oak Avenue intersection; other driver cited for following too closely.",
+    "repairShopNotes": "Rear bumper cover cracked and left rear headlamp housing fractured; paint and sensor recalibration match single rear impact.",
+    "priorClaimsLast12Months": 1,
+    "damageItems": [
+      {
+        "itemId": "ITEM-1",
+        "component": "Rear bumper assembly",
+        "estimatedCents": 145000,
+        "preExistingWear": false
+      },
+      {
+        "itemId": "ITEM-2",
+        "component": "Left rear headlamp and sensor",
+        "estimatedCents": 100000,
+        "preExistingWear": false
+      }
+    ]
+  },
+  "scriptedJudgements": [
+    {
+      "questionId": "R04",
+      "judgement": {
+        "kind": "open",
+        "status": "PASS",
+        "rationale": "The claimant account, police report #PR-4412, and repair shop inspection all describe a single low-speed rear-end impact affecting the rear bumper and left rear headlamp.",
+        "citations": [
+          {
+            "evidence": "policeReportSummary",
+            "quote": "Report #PR-4412 confirms rear-end impact at Oak Avenue intersection"
+          },
+          {
+            "evidence": "repairShopNotes",
+            "quote": "Rear bumper cover cracked and left rear headlamp housing fractured"
+          }
+        ],
+        "confidence": 0.92
+      }
+    }
+  ]
+}

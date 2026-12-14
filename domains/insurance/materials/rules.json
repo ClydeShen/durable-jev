@@ -1,0 +1,134 @@
+{
+  "ruleSetVersion": "policy-v1",
+  "rootScope": "claim",
+  "rules": [
+    {
+      "ruleId": "R01",
+      "version": "1",
+      "title": "Policy active and claim exceeds deductible within coverage limit",
+      "owner": "intake",
+      "scope": "claim",
+      "dependsOn": [],
+      "evaluation": { "kind": "expression", "ref": "R01" },
+      "expression": {
+        "passWhen": "claim.policyActive = true and claim.claimedAmountCents > claim.deductibleCents and claim.claimedAmountCents <= claim.coverageLimitCents"
+      },
+      "unknownPolicy": "block",
+      "inputPaths": ["policyActive", "claimedAmountCents", "deductibleCents", "coverageLimitCents"],
+      "parameters": [],
+      "invalidationTriggers": ["policy", "estimate"]
+    },
+    {
+      "ruleId": "R02",
+      "version": "1",
+      "title": "Policy ledger coverage and prior-claim frequency verified",
+      "owner": "intake",
+      "scope": "claim",
+      "dependsOn": ["R01"],
+      "evaluation": { "kind": "code", "ref": "policy-coverage-check" },
+      "unknownPolicy": "block",
+      "inputPaths": ["coverageTier", "claimType", "priorClaimsLast12Months"],
+      "parameters": [],
+      "invalidationTriggers": ["policy"]
+    },
+    {
+      "ruleId": "R03",
+      "version": "1",
+      "title": "Damage item excludes pre-existing wear and stays within item cap",
+      "owner": "assessment",
+      "scope": "damageItem",
+      "dependsOn": ["R01"],
+      "evaluation": { "kind": "expression", "ref": "R03" },
+      "expression": {
+        "passWhen": "item.preExistingWear = false and item.estimatedCents <= params.maxRepairItemCents"
+      },
+      "unknownPolicy": "block",
+      "inputPaths": ["preExistingWear", "estimatedCents"],
+      "parameters": ["maxRepairItemCents"],
+      "invalidationTriggers": ["estimate"]
+    },
+    {
+      "ruleId": "R04",
+      "version": "1",
+      "title": "Incident narrative, police report, and repair notes are consistent",
+      "owner": "assessment",
+      "scope": "claim",
+      "dependsOn": ["R01", "R02"],
+      "evaluation": { "kind": "judgement", "ref": "R04" },
+      "judgement": {
+        "promptVersion": "1",
+        "judge": "llm",
+        "question": {
+          "kind": "open",
+          "text": "Review the claimant's incident summary, police report summary, and repair shop notes. Are the claimed vehicle damages consistent with the reported incident without indicators of misrepresentation or unrelated prior damage?"
+        },
+        "state": {
+          "claimType": "claim.claimType",
+          "claimedAmountCents": "claim.claimedAmountCents",
+          "incidentDate": "claim.incidentDate",
+          "incidentSummary": "claim.incidentSummary",
+          "policeReportSummary": "claim.policeReportSummary",
+          "repairShopNotes": "claim.repairShopNotes"
+        },
+        "passWhen": { "confidenceAtLeast": "minJudgementConfidence" },
+        "whenUncertain": { "requiredRole": "claimsAdjuster", "expiresAfterHours": 24 }
+      },
+      "unknownPolicy": "escalateToHuman",
+      "inputPaths": ["incidentSummary", "policeReportSummary", "repairShopNotes"],
+      "parameters": ["minJudgementConfidence"],
+      "invalidationTriggers": ["incident", "estimate"]
+    },
+    {
+      "ruleId": "R05",
+      "version": "1",
+      "title": "Claim eligible and damage assessment passed",
+      "owner": "settlement",
+      "scope": "claim",
+      "dependsOn": ["R01", "R02", "R03", "R04"],
+      "evaluation": { "kind": "combinator", "ref": "R05" },
+      "combiner": {
+        "op": "and",
+        "of": [
+          { "op": "ref", "ruleId": "R01" },
+          { "op": "ref", "ruleId": "R02" },
+          { "op": "allOf", "scope": "damageItem", "of": { "op": "ref", "ruleId": "R03" } },
+          { "op": "ref", "ruleId": "R04" }
+        ]
+      },
+      "unknownPolicy": "block",
+      "inputPaths": [],
+      "parameters": [],
+      "invalidationTriggers": ["policy", "incident", "estimate"]
+    },
+    {
+      "ruleId": "R06",
+      "version": "1",
+      "title": "Adjuster approves motor claim settlement",
+      "owner": "settlement",
+      "scope": "claim",
+      "dependsOn": ["R05"],
+      "evaluation": { "kind": "humanGate", "ref": "R06" },
+      "humanGate": {
+        "taskType": "APPROVAL",
+        "steps": [
+          { "requiredRole": "claimsAdjuster" },
+          {
+            "requiredRole": "seniorUnderwriter",
+            "appliesWhen": {
+              "op": "feel",
+              "expression": "claim.claimedAmountCents > params.seniorApprovalThresholdCents"
+            }
+          }
+        ],
+        "mode": "sequential",
+        "distinctActors": true,
+        "evidenceRequirements": ["repairEstimateId", "settlementSummary"],
+        "expiresAfterHours": 48
+      },
+      "unknownPolicy": "block",
+      "inputPaths": ["claimedAmountCents"],
+      "parameters": ["seniorApprovalThresholdCents"],
+      "invalidationTriggers": ["policy", "incident", "estimate"]
+    }
+  ]
+}
