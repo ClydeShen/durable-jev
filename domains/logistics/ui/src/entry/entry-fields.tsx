@@ -184,6 +184,7 @@ function ScalarControl({
         ariaLabel={input.label}
         value={current}
         options={choicesShown(input, item, current)}
+        disabled={disabled}
         onValueChange={onChange}
         className="w-full"
       />

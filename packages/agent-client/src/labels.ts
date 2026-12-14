@@ -84,10 +84,3 @@ export const defaultRefusalMessages: Readonly<Record<string, string>> = {
   NOT_READY:
     'Some rules have not passed or still wait for a person, so it cannot be completed yet.',
 }
-
-export function refusalTextOf(
-  reason: string,
-  domainRefusalTexts?: Readonly<Record<string, string>>,
-): string | undefined {
-  return domainRefusalTexts?.[reason] ?? defaultRefusalMessages[reason]
-}

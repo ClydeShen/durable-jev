@@ -138,6 +138,60 @@ describe('createAgentClient', () => {
       message: 'You need the Reviewer role to work on this task.',
     })
   })
+
+  it('handles non-JSON error responses, empty serverMessage, and baseUrl without trailing slash', async () => {
+    const urls: string[] = []
+    globalThis.fetch = (async (input: string | URL | Request) => {
+      urls.push(String(input))
+      if (urls.length === 1) {
+        return new Response('<html><body>502 Bad Gateway</body></html>', {
+          status: 502,
+          statusText: 'Bad Gateway',
+          headers: { 'content-type': 'text/html' },
+        })
+      }
+      return new Response(
+        JSON.stringify({
+          error: 'Forbidden',
+          reason: 'UNAUTHORIZED',
+          message: '',
+        }),
+        { status: 403, statusText: 'Forbidden' },
+      )
+    }) as typeof fetch
+
+    const client = createAgentClient({ baseUrl: 'http://localhost:4100/api' })
+    await expect(client.cases()).rejects.toMatchObject({
+      name: 'AgentApiError',
+      status: 502,
+      reason: undefined,
+      serverMessage: undefined,
+      message: 'Bad Gateway',
+    })
+    await expect(client.tasks()).rejects.toMatchObject({
+      name: 'AgentApiError',
+      status: 403,
+      reason: 'UNAUTHORIZED',
+      message: defaultRefusalMessages.UNAUTHORIZED,
+    })
+    expect(urls).toEqual(['http://localhost:4100/api/cases', 'http://localhost:4100/api/tasks'])
+  })
+
+  it('falls back to HTTP status when statusText is empty and body is not JSON', async () => {
+    globalThis.fetch = (async () =>
+      new Response('<html><body>502</body></html>', {
+        status: 502,
+        statusText: '',
+        headers: { 'content-type': 'text/html' },
+      })) as typeof fetch
+
+    const client = createAgentClient({ baseUrl: 'http://localhost:4100/api' })
+    await expect(client.cases()).rejects.toMatchObject({
+      name: 'AgentApiError',
+      status: 502,
+      message: 'HTTP 502',
+    })
+  })
 })
 
 describe('createPoller', () => {
@@ -176,5 +230,133 @@ describe('createPoller', () => {
     stop()
     await vi.advanceTimersByTimeAsync(1000)
     expect(received).toEqual([1, 3])
+  })
+
+  it('suppresses stale onData and onError when stopped while load is in flight', async () => {
+    let resolveLoad!: (value: number) => void
+    const received: number[] = []
+    const errors: string[] = []
+    const poller = createPoller(
+      () =>
+        new Promise<number>((resolve) => {
+          resolveLoad = resolve
+        }),
+      {
+        onData: (value) => received.push(value),
+        onError: (message) => errors.push(message),
+      },
+      5000,
+    )
+
+    const stopSuccess = poller.start()
+    stopSuccess()
+    resolveLoad(42)
+    await Promise.resolve()
+    expect(received).toEqual([])
+    expect(errors).toEqual([])
+
+    let rejectLoad!: (reason?: unknown) => void
+    const failingPoller = createPoller(
+      () =>
+        new Promise<number>((_resolve, reject) => {
+          rejectLoad = reject
+        }),
+      {
+        onData: (value) => received.push(value),
+        onError: (message) => errors.push(message),
+      },
+      5000,
+    )
+
+    const stopFailure = failingPoller.start()
+    stopFailure()
+    rejectLoad(new Error('late failure'))
+    await Promise.resolve()
+    expect(received).toEqual([])
+    expect(errors).toEqual([])
+  })
+
+  it('recovers cleanly on subsequent refresh after a rejected refresh', async () => {
+    let shouldFail = true
+    const received: number[] = []
+    const errors: string[] = []
+    const poller = createPoller(
+      async () => {
+        if (shouldFail) throw new Error('temporary outage')
+        return 7
+      },
+      {
+        onData: (value) => received.push(value),
+        onError: (message) => errors.push(message),
+      },
+    )
+
+    await expect(poller.refresh()).resolves.toBeUndefined()
+    expect(errors).toEqual(['Error: temporary outage'])
+    expect(received).toEqual([])
+
+    shouldFail = false
+    await expect(poller.refresh()).resolves.toBeUndefined()
+    expect(received).toEqual([7])
+  })
+
+  it('ignores stale resolution from a stopped StrictMode run after restart', async () => {
+    const resolvers: ((value: string) => void)[] = []
+    const received: string[] = []
+    const errors: string[] = []
+    const poller = createPoller(
+      () =>
+        new Promise<string>((resolve) => {
+          resolvers.push(resolve)
+        }),
+      {
+        onData: (value) => received.push(value),
+        onError: (message) => errors.push(message),
+      },
+      5000,
+    )
+
+    const stop1 = poller.start()
+    stop1()
+    const stop2 = poller.start()
+
+    expect(resolvers).toHaveLength(2)
+    resolvers[1]?.('fresh-2')
+    await Promise.resolve()
+    resolvers[0]?.('stale-1')
+    await Promise.resolve()
+
+    expect(received).toEqual(['fresh-2'])
+    expect(errors).toEqual([])
+    stop2()
+  })
+
+  it('keeps only the newest response when overlapping refresh calls resolve out of order', async () => {
+    const resolvers: ((value: string) => void)[] = []
+    const received: string[] = []
+    const errors: string[] = []
+    const poller = createPoller(
+      () =>
+        new Promise<string>((resolve) => {
+          resolvers.push(resolve)
+        }),
+      {
+        onData: (value) => received.push(value),
+        onError: (message) => errors.push(message),
+      },
+      5000,
+    )
+
+    const first = poller.refresh()
+    const second = poller.refresh()
+
+    expect(resolvers).toHaveLength(2)
+    resolvers[1]?.('second-fast')
+    await second
+    resolvers[0]?.('first-slow')
+    await first
+
+    expect(received).toEqual(['second-fast'])
+    expect(errors).toEqual([])
   })
 })

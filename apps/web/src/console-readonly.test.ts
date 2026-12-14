@@ -24,7 +24,10 @@ const forbiddenPatterns: { label: string; pattern: RegExp }[] = [
   { label: '/revisions/', pattern: /\/revisions\// },
   { label: '/incidents/', pattern: /\/incidents\// },
   { label: '/decision', pattern: /\/decision\b/ },
-  { label: 'POST /cases', pattern: /\bPOST\s+\/cases\b|['"]\/cases['"][\s\S]{0,120}POST/ },
+  {
+    label: 'POST /cases',
+    pattern: /\bPOST\s+\/cases\b|['"][^'"]*\/cases['"][\s\S]{0,120}\bPOST\b/i,
+  },
   { label: 'submitEntry', pattern: /\bsubmitEntry\b/ },
   { label: 'entryForm', pattern: /\bentryForm\b/ },
   { label: 'decideProposal', pattern: /\bdecideProposal\b/ },
@@ -96,6 +99,13 @@ describe('console source guard', () => {
           .map(({ label }) => `${file}: ${label}`),
       )
     expect(violations).toEqual([])
+  })
+
+  it('catches POST /cases variants including /api/cases and lowercase method', () => {
+    const postRule = forbiddenPatterns.find(({ label }) => label === 'POST /cases')
+    expect(postRule).toBeDefined()
+    expect(postRule?.pattern.test("fetch('/api/cases', { method: 'POST' })")).toBe(true)
+    expect(postRule?.pattern.test("fetch('/cases', { method: 'post' })")).toBe(true)
   })
 })
 

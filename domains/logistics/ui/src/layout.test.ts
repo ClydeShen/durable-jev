@@ -100,6 +100,9 @@ function validateTaskFiles(
   for (const path of taskFilePaths) {
     const name = path.match(/^\.\/tasks\/([^/]+)\.tsx$/)?.[1]
     if (!name || name === 'default' || name.endsWith('.test')) continue
+    if (name !== name.toLowerCase()) {
+      problems.push(`task file must be lowercase: src/tasks/${name}.tsx`)
+    }
     if (!humanGateRules.has(name.toLowerCase())) {
       problems.push(`undeclared humanGate task form: src/tasks/${name}.tsx`)
     }
@@ -163,7 +166,7 @@ describe('logistics UI self-explaining layout', () => {
         './roles/fake-role/workspace.tsx',
         './roles/dispatcher/other.tsx',
       ],
-      taskFilePaths: ['./tasks/default.tsx', './tasks/r999.tsx'],
+      taskFilePaths: ['./tasks/default.tsx', './tasks/r999.tsx', './tasks/R22.tsx'],
       vocabularySource,
       rulesJson,
     })
@@ -173,5 +176,6 @@ describe('logistics UI self-explaining layout', () => {
       'missing role workspace for declared role: src/roles/warehouse-operator/workspace.tsx',
     )
     expect(problems).toContain('undeclared humanGate task form: src/tasks/r999.tsx')
+    expect(problems).toContain('task file must be lowercase: src/tasks/R22.tsx')
   })
 })

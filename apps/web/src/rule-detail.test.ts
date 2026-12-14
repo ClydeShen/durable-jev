@@ -241,6 +241,28 @@ describe('RuleDetail open judgement rendering', () => {
     expect(html).toContain('note')
   })
 
+  it('treats confidence equal to threshold as confident PASS without waiting fields', () => {
+    const boundaryOutcome: RuleOutcome = {
+      ruleId: openRule.ruleId,
+      scope: { kind: 'submission' },
+      status: 'PASS',
+      observedValue: {
+        status: 'PASS',
+        rationale: 'Confidence equals threshold.',
+        citations: [{ evidence: 'note', quote: 'seal intact' }],
+        confidence: 0.8,
+      },
+      blockedBy: [],
+      inputFingerprint: 'fp-boundary',
+    }
+    const html = renderRule(openRule, [boundaryOutcome], [])
+    expect(html).toContain('LLM')
+    expect(html).toContain('0.8')
+    expect(html).toContain('Confidence equals threshold.')
+    expect(html).not.toContain('Why waiting')
+    expect(html).not.toContain('>Waits for<')
+  })
+
   it('keeps non-open rules rendering identically without open-judgement fields', () => {
     const noulRule: RuleInfo = {
       ruleId: 'N01',

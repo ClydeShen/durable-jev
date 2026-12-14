@@ -1,15 +1,6 @@
 import type { DomainView } from '@durable-jev/agent-api'
 import { describe, expect, it } from 'vitest'
-import {
-  countOf,
-  defaultRefusalMessages,
-  evidenceLabelOf,
-  moneyOf,
-  mostSevere,
-  refusalTextOf,
-  rolesOf,
-  toastOf,
-} from './labels.js'
+import { countOf, evidenceLabelOf, moneyOf, mostSevere, rolesOf, toastOf } from './labels.js'
 
 const view = {
   roleLabels: { planner: 'Planner', reviewer: 'Reviewer', dispatcher: 'Dispatcher' },
@@ -34,15 +25,12 @@ describe('shared labels', () => {
     expect(moneyOf(185000, 'USD')).toContain('1,850')
   })
 
-  it('resolves evidence labels, toasts, and refusal texts', () => {
+  it('resolves evidence labels and toasts', () => {
     expect(evidenceLabelOf({ photoRef: 'Photo reference' }, 'photoRef')).toBe('Photo reference')
     expect(evidenceLabelOf({}, 'unknownField')).toBe('unknownField')
     expect(toastOf(view.eventTexts, 'investigation.started', 'fallback')).toBe(
       'Planner agent notified',
     )
     expect(toastOf(view.eventTexts, 'other', 'fallback')).toBe('fallback')
-    expect(refusalTextOf('UNAUTHORIZED', { UNAUTHORIZED: 'Custom' })).toBe('Custom')
-    expect(refusalTextOf('UNAUTHORIZED')).toBe(defaultRefusalMessages.UNAUTHORIZED)
-    expect(refusalTextOf('UNKNOWN')).toBeUndefined()
   })
 })

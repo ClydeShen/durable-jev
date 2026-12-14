@@ -29,10 +29,11 @@ function formatFactValue(caseData: object, path: string, unit?: string): string 
 function CompletionControl({ detail, ctx }: { detail: CaseDetail; ctx: CaseActionContext }) {
   const completion = ctx.domain.completion
   if (detail.status === 'COMPLETED') {
+    const doneLabel = completion?.doneLabel ?? 'Completed'
     return (
       <Badge variant="success">
-        <Icon name="check" className="size-3.5" />
-        <span>{completion?.doneLabel ?? 'Completed'}</span>
+        {!doneLabel.startsWith('✓') && <Icon name="check" className="size-3.5" />}
+        <span>{doneLabel}</span>
       </Badge>
     )
   }

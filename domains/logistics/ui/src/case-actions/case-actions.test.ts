@@ -207,6 +207,26 @@ describe('CaseActions', () => {
     expect(completedHtml).not.toContain('Confirm release')
     expect(completedHtml).not.toContain('Change the order')
     expect(completedHtml).not.toContain('Report an incident')
+
+    const prefixedDoneHtml = renderToStaticMarkup(
+      createElement(CaseActions, {
+        detail: makeDetail({ status: 'COMPLETED', waitingOn: [] }),
+        actor: { id: 'dee', role: 'dispatcher' },
+        domain: {
+          ...testDomain,
+          completion: {
+            role: 'dispatcher',
+            label: 'Confirm release',
+            nextStep: 'confirms release',
+            doneLabel: '✓ Dispatched',
+          },
+        },
+        executor: createMockExecutor(),
+      }),
+    )
+    expect(prefixedDoneHtml.match(/✓/g) ?? []).toHaveLength(1)
+    expect(prefixedDoneHtml).toContain('✓ Dispatched')
+    expect(prefixedDoneHtml).not.toContain('path d="M20 6 9 17l-5-5"')
   })
 
   it('calls client.complete through executor and preserves server refusals verbatim', async () => {

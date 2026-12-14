@@ -21,6 +21,7 @@ export function SelectField({
   options,
   placeholder,
   ariaLabel,
+  disabled,
   className,
 }: {
   value?: string
@@ -28,11 +29,13 @@ export function SelectField({
   options: readonly SelectOption[]
   placeholder?: string
   ariaLabel: string
+  disabled?: boolean
   className?: string
 }) {
   return (
     <Select
       value={value ?? null}
+      disabled={disabled}
       onValueChange={(next) => {
         if (next !== null) onValueChange(next)
       }}
@@ -41,7 +44,7 @@ export function SelectField({
         aria-label={ariaLabel}
         className={cn(
           'inline-flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-card px-3 py-1.5 text-sm text-foreground transition-colors duration-150',
-          'hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
+          'hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
       >

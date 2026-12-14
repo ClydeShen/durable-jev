@@ -39,8 +39,8 @@ function TaskStep({
 }
 
 /**
- * The case's objective tracker, like a game HUD: who has to do what next, each with the role to
- * switch to and the rule to jump to. It follows the case, so it is always the next move.
+ * The case's objective tracker, like a game HUD: who has to do what next, each with a read-only
+ * role chip and the rule to jump to. It follows the case, so it is always the next move.
  */
 export function NextSteps({ detail, rules, onShowRule }: Props) {
   const { completion, investigation, caseName } = useDomain()

@@ -166,7 +166,7 @@ export function assembleAgent(options: AssembleAgentOptions): AssembledAgent {
     ...(options.judges ? { judges: options.judges } : {}),
     factsOf: (caseData) => domain.factsOf(caseData, { materialsDirectory }),
     now: options.now,
-    roleLabels: domain.presentation?.roleLabels,
+    roleLabels: domain.presentation.roleLabels,
   })
   const identity = { id: domain.id, version: domain.version }
   const investigation = owned[0]

@@ -14,7 +14,13 @@ interface StaticUiOptions {
 export function mountStaticUi(app: Express, distDir: string | undefined): boolean {
   if (!distDir || !existsSync(distDir)) return false
   app.use(express.static(distDir))
-  app.get('/{*path}', (_request, response) => response.sendFile(join(distDir, 'index.html')))
+  app.get('/{*path}', (request, response) => {
+    if (request.path === '/api' || request.path.startsWith('/api/')) {
+      response.status(404).json({ error: 'not found' })
+      return
+    }
+    response.sendFile(join(distDir, 'index.html'))
+  })
   return true
 }
 

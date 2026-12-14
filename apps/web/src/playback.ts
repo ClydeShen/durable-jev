@@ -31,7 +31,7 @@ export interface PlaybackStep {
   status?: CheckStatus
   /** The closing step: where the case stands once everything has played. */
   final?: boolean
-  /** The roles the closing step says the case waits for, so the presenter can switch to them. */
+  /** The roles the closing step says the case waits for, displayed as read-only role chips. */
   roles?: Role[]
 }
 

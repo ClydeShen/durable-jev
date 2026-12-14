@@ -74,7 +74,7 @@ export function createAgentClient(options: AgentClientOptions = {}): AgentClient
         reason: body.reason,
         serverMessage: body.message,
         error: body.error,
-        statusText: response.statusText,
+        statusText: response.statusText || `HTTP ${response.status}`,
         domainRefusalTexts: options.getRefusalTexts?.(),
       })
       throw new AgentApiError(message, response.status, body.reason, body.message)

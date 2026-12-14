@@ -13,25 +13,28 @@ export function createPoller<T>(
   listener: PollerListener<T>,
   intervalMs = 2000,
 ): Poller {
-  let stopped = false
+  let activeEpoch = 0
+  let latestRequest = 0
 
   const refresh = async (): Promise<void> => {
+    const epoch = activeEpoch
+    const seq = ++latestRequest
     try {
       const data = await load()
-      if (!stopped) listener.onData(data)
+      if (epoch === activeEpoch && seq === latestRequest) listener.onData(data)
     } catch (failure) {
-      if (!stopped) listener.onError(String(failure))
+      if (epoch === activeEpoch && seq === latestRequest) listener.onError(String(failure))
     }
   }
 
   const start = (): (() => void) => {
-    stopped = false
+    const runEpoch = ++activeEpoch
     void refresh()
     const timer = setInterval(() => {
       void refresh()
     }, intervalMs)
     return () => {
-      stopped = true
+      if (activeEpoch === runEpoch) activeEpoch += 1
       clearInterval(timer)
     }
   }

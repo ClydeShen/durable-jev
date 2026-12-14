@@ -52,6 +52,7 @@ const domain = {
   agents: [{ id: 'review' }, { id: 'intake' }],
   investigations: [],
   evaluators: [],
+  presentation: { roleLabels: { reviewer: 'Reviewer' } },
 } as unknown as DomainDefinition
 
 const base = {

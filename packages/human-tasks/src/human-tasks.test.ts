@@ -74,6 +74,25 @@ describe('decideHumanTask', () => {
       reason: 'UNAUTHORIZED',
       message: 'You need the Compliance reviewer role to work on this task.',
     })
+    const unknownLabelFallback = decideHumanTask(
+      task(),
+      { type: 'approve', actor: quality },
+      at(morning.now, { roleLabels: { qualityReviewer: 'Quality reviewer' } }),
+    )
+    expect(unknownLabelFallback).toMatchObject({
+      ok: false,
+      reason: 'UNAUTHORIZED',
+      message: 'You need the complianceReviewer role to work on this task.',
+    })
+  })
+
+  it('refuses repeated decisions on an already decided task with NOT_OPEN', () => {
+    const done = approved(decideHumanTask(task(), { type: 'approve', actor: compliance }, morning))
+    expect(decideHumanTask(done, { type: 'approve', actor: compliance }, morning)).toMatchObject({
+      ok: false,
+      reason: 'NOT_OPEN',
+      message: 'task is APPROVED',
+    })
   })
 
   it('refuses decisions after expiry and lets the task expire (F12)', () => {
