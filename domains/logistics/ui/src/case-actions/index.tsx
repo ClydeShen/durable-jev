@@ -1,57 +1,44 @@
-import { Badge } from '../components/ui/badge'
-import { Button } from '../components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from '../components/ui/dialog'
-import { Icon } from '../components/ui/icon'
-import { InfoTooltip } from '../components/ui/tooltip'
-import type { CaseActionsSlotProps } from '../contracts'
+import type { DomainView } from '@durable-jev/agent-api'
+import { createAgentClient } from '@durable-jev/agent-client'
+import { useMemo } from 'react'
+import type { AgentClient, CaseActionsSlotProps, SessionState } from '../contracts'
+import { useSession } from '../session'
+import { BusinessEventsCard } from './business-events-card'
+import { CaseSummaryCard } from './case-summary-card'
+import { ProposalPanel } from './proposal-panel'
 
-export function CaseActions({ detail, actor, domain, executor }: CaseActionsSlotProps) {
-  const statusLabel = domain.statusLabels[detail.status] ?? detail.status
+function readOptionalSession(readSession: () => SessionState): SessionState | undefined {
+  try {
+    return readSession()
+  } catch {
+    return undefined
+  }
+}
+
+function useCaseActionsClient(domain: DomainView, override?: AgentClient): AgentClient {
+  const session = readOptionalSession(useSession)
+  const fallback = useMemo(
+    () => createAgentClient({ getRefusalTexts: () => domain.refusalTexts }),
+    [domain.refusalTexts],
+  )
+  return override ?? session?.client ?? fallback
+}
+
+export function CaseActions({
+  detail,
+  actor,
+  domain,
+  executor,
+  client: clientOverride,
+}: CaseActionsSlotProps & { client?: AgentClient }) {
+  const client = useCaseActionsClient(domain, clientOverride)
+  const ctx = { actor, domain, executor, client }
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <Icon name="shield" className="text-accent" />
-          <CardTitle>{detail.caseId}</CardTitle>
-          <Badge variant="info">{statusLabel}</Badge>
-          <InfoTooltip
-            label="Order controls"
-            description="Completion, proposal decisions, revisions, and business incidents."
-          />
-        </div>
-        <Badge variant="neutral">r{detail.caseRevision}</Badge>
-      </CardHeader>
-      <CardContent className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span>{domain.roleLabels[actor.role] ?? actor.role}</span>
-          <span>({actor.id})</span>
-        </div>
-        <Dialog>
-          <DialogTrigger
-            render={
-              <Button type="button" variant="outline" size="sm" disabled={executor.pending}>
-                Case details
-              </Button>
-            }
-          />
-          <DialogContent>
-            <DialogTitle>{detail.caseId}</DialogTitle>
-            <DialogDescription>{detail.story}</DialogDescription>
-            <div className="mt-4 flex justify-end">
-              <DialogClose>Close</DialogClose>
-            </div>
-          </DialogContent>
-        </Dialog>
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-4">
+      <CaseSummaryCard detail={detail} ctx={ctx} />
+      <ProposalPanel investigations={detail.investigations} ctx={ctx} />
+      <BusinessEventsCard detail={detail} ctx={ctx} />
+    </div>
   )
 }
