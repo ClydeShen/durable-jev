@@ -9,9 +9,9 @@ task status in [roadmap.md](harness/roadmap.md), and evidence entries in
 Use the active work branch defined in [branch-strategy.md](docs/branch-strategy.md).
 The direction is [spec.md, section 18](harness/spec.md#18-direction-durable-agent-rule-core-and-domains-owner-accepted-2026-12-07).
 M1 (T9.1) and M2 (T9.2) are accepted and archived (`milestone/01-domain-contract`,
-`milestone/02-logistics-domain`). M3 (T9.3), LLM judgement, is in progress: work packages 1-3
-are committed; next is work package 4 (evidence). The handoff commit's parent is `27ed768`; the
-working tree is clean after it, and the branch is not pushed.
+`milestone/02-logistics-domain`). M3 (T9.3), LLM judgement, is in progress: work packages 1-4
+are committed; next is T9.6 (console UI and logistics domain UI), then work package 5. Check
+`git status -sb` for unpushed commits; pushing needs the owner.
 
 ## Series goal
 
@@ -35,8 +35,8 @@ does not settle.
 ## M3 plan
 
 M3 (roadmap T9.3) follows [spec 18.7](harness/spec.md#187-llm-judgement-owner-decision-2026-12-08). Work
-packages, each accepted only after the orchestrator's own checks. Packages 1-3 are done; continue
-with 4.
+packages, each accepted only after the orchestrator's own checks. Packages 1-4 are done; continue
+with T9.6, then 5.
 
 1. Done. Rule contract: the optional `judge` field, the `open` question with `confidenceAtLeast` and
    `whenUncertain`, their validation, `validateDomain` checks against `declaredJudges`, the wire
@@ -52,8 +52,8 @@ with 4.
    confidence) and the human task for uncertain answers.
    A `WAITING_HUMAN` outcome is not reused; the evaluator reuses the stored open answer from
    `LeafInput.previous` while the inputs are unchanged, so the judge is not asked again.
-4. Evidence: fault scenarios (uncertain answer waits and a decision settles it, malformed output,
-   invalid citation, changed inputs ask again) and a synthetic domain through `domain:check`.
+4. Done. Evidence: fault scenarios F19-F22 and the synthetic domain in `eval/runner/src/judgement`,
+   checked by the `domain-check` tests; `domain:check` provides the offline judges.
 Between 4 and 5: roadmap T9.6, console UI and logistics domain UI (spec 18.8).
 5. Console: rationale and citations in the rule details; docs, demo report scene and evidence.
 
