@@ -26,7 +26,7 @@ const cardFacts = {
   rulePacks: [],
   evaluationKinds: [],
 }
-const outcomeOf = (ok: boolean, evidence: string) => ({
+export const outcomeOf = (ok: boolean, evidence: string) => ({
   outcome: ok ? ('pass' as const) : ('fail' as const),
   evidence,
 })

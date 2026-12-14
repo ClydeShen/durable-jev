@@ -1,0 +1,22 @@
+{
+  "case": {
+    "caseId": "JDG-003",
+    "correlationId": "corr-JDG-003",
+    "caseRevision": 1,
+    "entityVersions": { "note": 1, "reference": 1 },
+    "note": "Seal state not mentioned.",
+    "reference": "ref-1"
+  },
+  "scriptedJudgements": [
+    {
+      "questionId": "R01",
+      "judgement": {
+        "kind": "open",
+        "status": "PASS",
+        "rationale": "Probably fine, but little is said.",
+        "citations": [{ "evidence": "note" }],
+        "confidence": 0.5
+      }
+    }
+  ]
+}

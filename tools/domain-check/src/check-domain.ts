@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { createLocalAgents, type LocalAgents } from '@durable-jev/agent-core'
+import { createLocalAgents, type LocalAgents, offlineJudges } from '@durable-jev/agent-core'
 import type { BusinessCase } from '@durable-jev/contracts'
 import {
   caseDirectoryOf,
@@ -75,8 +75,10 @@ async function runCase(definition: DomainDefinition, name: string): Promise<Case
     const { data, scriptedJudgements = [] } = definition.cases.read(
       JSON.parse(readFileSync(join(definition.materialsDirectory, file), 'utf8')),
     )
+    const scripted = () => new ScriptedJudge(scriptedJudgements as ScriptedJudgement[])
     local = createLocalAgents(definition, {
-      judgeFor: () => new ScriptedJudge(scriptedJudgements as ScriptedJudgement[]),
+      judgeFor: scripted,
+      judges: offlineJudges(scripted),
       now: () => new Date().toISOString(),
     })
     const state = await local.orchestrator.submit(definition.caseSchema.parse(data) as BusinessCase)

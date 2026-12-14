@@ -1,0 +1,41 @@
+{
+  "ruleSetVersion": "policy-v1",
+  "rootScope": "submission",
+  "rules": [
+    {
+      "ruleId": "R01",
+      "version": "1",
+      "title": "Note is acceptable",
+      "owner": "review",
+      "scope": "submission",
+      "dependsOn": [],
+      "evaluation": { "kind": "judgement", "ref": "R01" },
+      "judgement": {
+        "promptVersion": "r01-v1",
+        "judge": "llm",
+        "question": { "kind": "open", "text": "Is the note acceptable?" },
+        "state": { "note": "note" },
+        "passWhen": { "confidenceAtLeast": "minimumConfidence" },
+        "whenUncertain": { "requiredRole": "reviewer", "expiresAfterHours": 24 }
+      },
+      "unknownPolicy": "block",
+      "inputPaths": [],
+      "parameters": ["minimumConfidence"],
+      "invalidationTriggers": ["note"]
+    },
+    {
+      "ruleId": "R02",
+      "version": "1",
+      "title": "Note is ready",
+      "owner": "review",
+      "scope": "submission",
+      "dependsOn": ["R01"],
+      "evaluation": { "kind": "combinator", "ref": "R02" },
+      "combiner": { "op": "ref", "ruleId": "R01" },
+      "unknownPolicy": "block",
+      "inputPaths": [],
+      "parameters": [],
+      "invalidationTriggers": ["note"]
+    }
+  ]
+}

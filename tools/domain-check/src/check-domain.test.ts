@@ -8,7 +8,15 @@ import { checkDomain, type DomainLoader, formatReport, loadBuiltDomain } from '.
 const fixtureDirectory = fileURLToPath(
   new URL('../../../packages/domain-contract/src/test-fixtures/minimal', import.meta.url),
 )
+const judgementDirectory = fileURLToPath(
+  new URL('../../../eval/runner/src/judgement', import.meta.url),
+)
 const scratch: string[] = []
+
+const loadJudgement: DomainLoader = async () => {
+  const loaded = await import(pathToFileURL(join(judgementDirectory, 'domain.ts')).href)
+  return loaded.default
+}
 
 /** Loads the fixture from source and points its materials at the folder next to `directory`. */
 const loadFixture: DomainLoader = async (directory) => {
@@ -110,5 +118,44 @@ describe('checkDomain', () => {
     expect(report.ok).toBe(false)
     expect(report.loadError).toBeDefined()
     expect(formatReport(report)).toMatch(/^domain \(not loaded\) in .*\nLOAD .*\nexit code 1$/)
+  })
+})
+
+describe('checkDomain with an open judgement', () => {
+  it('accepts the synthetic judgement domain and runs each of its cases', async () => {
+    const report = await checkDomain(judgementDirectory, loadJudgement)
+    expect(report.issues).toEqual([])
+    expect(formatReport(report).split('\n')).toEqual([
+      `domain judgement in ${judgementDirectory}`,
+      'CASE cases/JDG-001.json ok PASS=2',
+      'CASE cases/JDG-002.json ok WAITING_HUMAN=2',
+      'CASE cases/JDG-003.json ok WAITING_HUMAN=2',
+      'exit code 0',
+    ])
+  })
+
+  it.each([
+    ['a status that is not allowed', '"status": "PASS"', '"status": "MAYBE"'],
+    [
+      'a citation to evidence the question was not given',
+      '"evidence": "note"',
+      '"evidence": "other"',
+    ],
+  ])('fails a case whose scripted answer has %s', async (_name, from, to) => {
+    const parent = mkdtempSync(join(tmpdir(), 'domain-check-'))
+    scratch.push(parent)
+    const materials = join(parent, 'materials')
+    cpSync(join(judgementDirectory, 'materials'), materials, { recursive: true })
+    const file = join(materials, 'cases/JDG-001.json')
+    writeFileSync(file, readFileSync(file, 'utf8').replace(from, to))
+    const loader: DomainLoader = async (folder) => ({
+      ...(await loadJudgement(folder)),
+      materialsDirectory: materials,
+    })
+    const report = await checkDomain(judgementDirectory, loader)
+    expect(report.ok).toBe(false)
+    expect(report.cases[0]).toMatchObject({ file: 'cases/JDG-001.json', failed: true })
+    expect(report.cases[0]?.counts.ERROR).toBe(2)
+    expect(formatReport(report).split('\n')).toContain('CASE cases/JDG-001.json FAILED ERROR=2')
   })
 })

@@ -29,6 +29,7 @@ confirmation boundaries. These are scripted controls, not live-model quality cla
 | Release re-check | The dispatcher's confirmation re-reads the revision and R40 in the same transaction ([complete-case.ts](../packages/agent-core/src/services/complete-case.ts)). | F17, F18 |
 | Model failures never pass | A Jev error or timeout makes the rule `ERROR`, which blocks release. | F05 |
 | Compatible provider output | Shared evaluation rejects wrong judgement kinds, unknown labels and invalid probabilities/confidence before threshold mapping. | Offline provider-substitution and malformed-output cases in [judgement-evaluator.test.ts](../packages/agent-core/src/services/judgement-evaluator.test.ts) |
+| LLM judgements wait and cannot invent evidence | An `open` answer that is `UNCERTAIN` or below the rule's confidence opens one task for the declared role, pinned to the rule's inputs; malformed output or a citation to evidence the question was not given is `ERROR` ([open-judgement.ts](../packages/agent-core/src/services/open-judgement.ts)). | F19 (waits across a restart, one judge call), F20, F21, F22 (changed inputs ask again); scripted answers on the synthetic domain in [eval/runner/src/judgement](../eval/runner/src/judgement) |
 | Traceability | Executed calls, budget blocks and settled Pi schema/unknown-tool refusals produce investigation call records; refusals include call IDs and rejection codes. Judgement answers are separate events. | Evidence-tool regressions and F09 outbox assertion; LOG-004 timeline |
 
 ## Known gaps

@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { judgementScenarios } from './faults/judgement-scenarios.js'
 import { scenarios } from './faults/scenarios.js'
 
 const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url))
@@ -14,7 +15,9 @@ const lines = [
   '|---|---|---|---|',
 ]
 let failures = 0
-for (const scenario of scenarios.filter((candidate) => only.size === 0 || only.has(candidate.id))) {
+for (const scenario of [...scenarios, ...judgementScenarios].filter(
+  (candidate) => only.size === 0 || only.has(candidate.id),
+)) {
   const { outcome, evidence } = await scenario.run().catch((error: unknown) => ({
     outcome: 'fail' as const,
     evidence: `threw ${String(error)}`,

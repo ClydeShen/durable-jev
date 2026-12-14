@@ -1,0 +1,22 @@
+{
+  "case": {
+    "caseId": "JDG-002",
+    "correlationId": "corr-JDG-002",
+    "caseRevision": 1,
+    "entityVersions": { "note": 1, "reference": 1 },
+    "note": "The seal looked odd but may be fine.",
+    "reference": "ref-1"
+  },
+  "scriptedJudgements": [
+    {
+      "questionId": "R01",
+      "judgement": {
+        "kind": "open",
+        "status": "UNCERTAIN",
+        "rationale": "The note is ambiguous about the seal.",
+        "citations": [{ "evidence": "note", "quote": "looked odd" }],
+        "confidence": 0.9
+      }
+    }
+  ]
+}

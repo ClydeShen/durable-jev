@@ -48,7 +48,7 @@ blocks it), dispatching twice.
 | `pnpm demo:reset` | Load the demo cases again (with the services running) |
 | `pnpm domain:check <id>` | Validate `domains/<id>` against the domain contract and run its cases; see [domains/AGENTS.md](../domains/AGENTS.md) |
 | `pnpm replay` | Replay the 8 demo cases, asserting each stage |
-| `pnpm faults` | Fault scenarios F01–F18 (F01–F03 kill real processes and recover); the report goes to `var/reports/faults.md` |
+| `pnpm faults` | Fault scenarios F01–F22 (F01–F03 kill real processes and recover; F19–F22 show LLM judgements on a synthetic domain); the report goes to `var/reports/faults.md` |
 | `pnpm screening` | Check classification and rule selection against the screening samples for missed rules (real Jev with `MODEL_MODE=live`) |
 | `pnpm eval:portability` | Record schema reuse boundaries and source hashes; no model calls or business correctness claim |
 | `pnpm eval:policy-change` | Check the approved P1 threshold in isolated copies; compare pinned/re-evaluated old orders, full-flow dispatch and process recovery; scripted only, reports under `var/reports/policy-change-*` |

@@ -1,0 +1,22 @@
+{
+  "case": {
+    "caseId": "JDG-001",
+    "correlationId": "corr-JDG-001",
+    "caseRevision": 1,
+    "entityVersions": { "note": 1, "reference": 1 },
+    "note": "The seal was unbroken on arrival.",
+    "reference": "ref-1"
+  },
+  "scriptedJudgements": [
+    {
+      "questionId": "R01",
+      "judgement": {
+        "kind": "open",
+        "status": "PASS",
+        "rationale": "The note reports an unbroken seal.",
+        "citations": [{ "evidence": "note", "quote": "unbroken" }],
+        "confidence": 0.95
+      }
+    }
+  ]
+}
