@@ -250,8 +250,6 @@ export interface DomainPresentation {
   }
   /** The words for the evidence fields a human task asks for, by field name. */
   evidenceLabels?: Record<string, string>
-  /** The roles that may use the demo service controls (stop and restart an agent). */
-  serviceControlRoles?: string[]
 }
 
 /** The result of `validateDomain`: `valid` is true exactly when `issues` is empty. */

@@ -23,7 +23,7 @@ write a domain is in the [domain guide](../../packages/domain-contract/guide.md)
 ## Roles
 
 `transportPlanner`, `complianceReviewer`, `qualityReviewer`, `commercialManager`,
-`warehouseOperator`, `dispatcher` (completes the order after R40 passes), `technicalEvaluator`.
+`warehouseOperator`, `dispatcher` (completes the order after R40 passes).
 
 ## Known limits
 

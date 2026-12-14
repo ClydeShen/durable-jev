@@ -12,7 +12,6 @@ interface Props {
   onSelectCase(caseId: string): void
   onNewCase(): void
   agents: AgentStatus[]
-  canControl: boolean
   onOpenAgent(agentId: string): void
   onControl(agentId: string, verb: 'crash' | 'start'): void
 }
@@ -28,12 +27,7 @@ export function Sidebar(props: Props) {
         onSelect={props.onSelectCase}
         onNewCase={props.onNewCase}
       />
-      <AgentPanel
-        agents={props.agents}
-        canControl={props.canControl}
-        onOpen={props.onOpenAgent}
-        onControl={props.onControl}
-      />
+      <AgentPanel agents={props.agents} onOpen={props.onOpenAgent} onControl={props.onControl} />
     </aside>
   )
 }

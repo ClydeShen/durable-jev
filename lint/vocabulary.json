@@ -175,6 +175,26 @@
       "reason": "states the rename"
     },
     {
+      "file": "harness/spec.md",
+      "term": "technical evaluator",
+      "reason": "states the removal of the role and its contract field"
+    },
+    {
+      "file": "harness/spec.md",
+      "term": "service control role",
+      "reason": "states the removal of the role and its contract field"
+    },
+    {
+      "file": "harness/roadmap.md",
+      "term": "service control role",
+      "reason": "states the removal of the role and its contract field"
+    },
+    {
+      "file": "harness/roadmap.md",
+      "term": "technical evaluator",
+      "reason": "states the removal of the role and its contract field"
+    },
+    {
       "file": "packages/logistics/src/order-status.ts",
       "term": "ready to dispatch",
       "reason": "logistics status value; renamed with the logistics domain (roadmap T9.2)"

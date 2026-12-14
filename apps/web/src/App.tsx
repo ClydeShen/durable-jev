@@ -83,7 +83,6 @@ function Console() {
           onSelectCase={selection.show}
           onNewCase={selection.openEntryForm}
           agents={agents.data ?? []}
-          canControl={domainWords.serviceControlRoles.includes(actor.role)}
           onOpenAgent={setOpenAgent}
           onControl={actions.controlService}
         />

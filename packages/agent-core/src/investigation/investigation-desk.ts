@@ -194,7 +194,7 @@ export class InvestigationDesk<Case extends BusinessCase = BusinessCase> {
       return {
         ok: false,
         reason: 'ROLE_NOT_ALLOWED',
-        message: `only ${roleLabels[definition.deciderRole] ?? definition.deciderRole} can decide on a proposal`,
+        message: `You need the ${roleLabels[definition.deciderRole] ?? definition.deciderRole} role to decide on this proposal.`,
       }
     }
     if (investigation.status !== 'PROPOSED' || !investigation.proposal) {

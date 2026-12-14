@@ -28,7 +28,7 @@ const filesUnder = (directory: string): string[] =>
 
 describe('the console sources', () => {
   it('derive the words to keep out from the real logistics declaration', () => {
-    expect(words).toContain('technicalevaluator')
+    expect(words).toContain('warehouseoperator')
     expect(words).toContain('sealnumber')
     expect(words).toContain('cargo-assurance')
     expect(words).toContain('dispatch')

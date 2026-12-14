@@ -62,7 +62,7 @@ _Avoid_: user type, persona
 **Fault injection**:
 A console UI capability that stops or restarts an agent's service to show recovery. It belongs to
 no role and is not a business operation.
-_Avoid_: crash button
+_Avoid_: crash button, technical evaluator, service control role
 
 **Investigation**:
 A durable, multi-step LLM loop inside an agent that chooses its own tools to find

@@ -12,7 +12,6 @@ describe('the logistics console declaration', () => {
       'commercialManager',
       'warehouseOperator',
       'dispatcher',
-      'technicalEvaluator',
     ])
   })
 

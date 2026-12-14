@@ -203,7 +203,6 @@ function orderRoutes(router: Router, dependencies: CoordinatorDependencies, case
       checkNotes: presentation.checkNotes ?? {},
       operators: presentation.operators ?? { byRole: {}, initialRole: '' },
       evidenceLabels: presentation.evidenceLabels ?? {},
-      serviceControlRoles: presentation.serviceControlRoles ?? [],
       entryForm: presentation.entryForm,
       caseFacts: presentation.caseFacts ?? [],
       completion: presentation.completionAction && {

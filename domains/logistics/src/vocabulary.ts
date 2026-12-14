@@ -8,7 +8,6 @@ export const roles = [
   'commercialManager',
   'warehouseOperator',
   'dispatcher',
-  'technicalEvaluator',
 ] as const
 
 export const roleSchema = z.enum(roles)

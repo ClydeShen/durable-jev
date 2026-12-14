@@ -9,7 +9,6 @@ export const consoleWords: Pick<
   | 'checkNotes'
   | 'operators'
   | 'evidenceLabels'
-  | 'serviceControlRoles'
 > = {
   scopes: {
     cargoItem: { rule: 'for each cargo item', name: 'item', idPath: 'cargoItemId' },
@@ -70,7 +69,6 @@ export const consoleWords: Pick<
     photoRef: 'Photo reference',
     retestDeciCelsius: 'Retest temperature (0.1 °C)',
   },
-  serviceControlRoles: ['technicalEvaluator'],
   operators: {
     byRole: {
       transportPlanner: 'pat',
@@ -79,7 +77,6 @@ export const consoleWords: Pick<
       commercialManager: 'carol',
       warehouseOperator: 'wen',
       dispatcher: 'dee',
-      technicalEvaluator: 'eve',
     },
     initialRole: 'warehouseOperator',
   },

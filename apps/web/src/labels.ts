@@ -13,7 +13,6 @@ export interface DomainWords {
   operators: DomainView['operators']
   fieldLabels: DomainView['fieldLabels']
   evidenceLabels: DomainView['evidenceLabels']
-  serviceControlRoles: DomainView['serviceControlRoles']
 }
 
 /** The domain's other words; filled once when the console loads the domain. */
@@ -27,7 +26,6 @@ export const domainWords: DomainWords = {
   operators: { byRole: {}, initialRole: '' },
   fieldLabels: {},
   evidenceLabels: {},
-  serviceControlRoles: [],
 }
 
 export function loadDomainWords(view: DomainView) {

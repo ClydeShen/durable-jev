@@ -770,13 +770,11 @@ describe('validateDomain on console declarations', () => {
     ])
   })
 
-  it('reports a service control role outside the vocabulary and an empty evidence label', () => {
+  it('reports an empty evidence label', () => {
     const changed = withPresentation({
-      serviceControlRoles: ['nobody'],
       evidenceLabels: { photoRef: ' ' },
     })
     expect(issuesOf(changed).map((item) => `${item.code} ${item.path}`)).toEqual([
-      'UNKNOWN_REFERENCE presentation.serviceControlRoles',
       'MISSING_LABEL presentation.evidenceLabels.photoRef',
     ])
   })

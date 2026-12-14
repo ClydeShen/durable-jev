@@ -31,7 +31,6 @@ export function presentationOf(reference: ReferenceData): DomainPresentation {
       commercialManager: 'Commercial manager',
       warehouseOperator: 'Warehouse operator',
       dispatcher: 'Dispatcher',
-      technicalEvaluator: 'Technical evaluator',
     },
     caseFacts: [
       { label: 'Cargo', path: 'cargoItems', unit: 'item' },

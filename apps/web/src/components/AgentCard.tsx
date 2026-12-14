@@ -11,7 +11,7 @@ import { Drawer, Field, Fields, IconButton, Section } from './ui'
 const durableTraits: [string, string][] = [
   [
     'State survives the process',
-    "Cases, rule results, human tasks and events live in the agent's own database. After a crash it restarts where it stopped; as the technical evaluator you can stop and restart agents on the left to show it.",
+    "Cases, rule results, human tasks and events live in the agent's own database. After a crash it restarts where it stopped; you can stop and restart agents on the left to show it.",
   ],
   [
     'It can wait a long time',

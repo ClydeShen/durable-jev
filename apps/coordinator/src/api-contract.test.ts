@@ -251,7 +251,10 @@ describe('published API contract', () => {
         type: 'confirm',
         actor: { id: 'eve', role: 'dispatcher' },
       }),
-    ).toMatchObject({ ok: false, message: 'only Transport planner can decide on a proposal' })
+    ).toMatchObject({
+      ok: false,
+      message: 'You need the Transport planner role to decide on this proposal.',
+    })
     const refusal = await call('POST', `/cases/${caseIds[0]}/complete`, {
       role: 'transportPlanner',
     })
