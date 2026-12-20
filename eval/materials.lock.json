@@ -1,5 +1,11 @@
 {
-  "harness/prd.md": "3c6c4eb84ae858c9790e0caf6f51c481db0d7543c0357baccd76642898af1b9d",
+  "domains/insurance/materials/cases/CLM-001.json": "e7b94d3ff0a46ac8f33588b4e33864f3351e6438cc3239076ffdceb368d4a9b8",
+  "domains/insurance/materials/cases/CLM-002.json": "2f15796c15fbca2bf5e4861fab10444e5f955bb8deb1945ff5e6674e68fbd5eb",
+  "domains/insurance/materials/cases/CLM-003.json": "95794a14a93aa861fc056edd7e4c0ea2c371029bf477d5bc7d19ae34b0c2ecac",
+  "domains/insurance/materials/cases/CLM-004.json": "23e05412043fd3ad3684b8f3bb1ea42ff1d4ba10bfd8f7f252c028643e3167e1",
+  "domains/insurance/materials/policy-parameters.json": "5c1f5156e571466bd678c35f0f82c7ef4dcc2d0b3b4e133a793aa1849b23d7b5",
+  "domains/insurance/materials/policy-v1.md": "bfe3cf79db1536aafdf0f5eccd971645b4d0ca3c02ea85df7ba4f69e4b41ec1f",
+  "domains/insurance/materials/rules.json": "81f6c2d0b9db0c6ef57c24108faafa11846dc710057eef5ac28ecdc82770bd43",
   "domains/logistics/materials/authoring/part-a.json": "aeab8f2bf4c34ca22e52656100dab1a67629b20391603e4beda01fa1ddcd6dc5",
   "domains/logistics/materials/authoring/schedule-g.json": "83b3f35b3668b3ed8c2d9e5f442628d00fd26390f8acdd73fdf757c2c96a5359",
   "domains/logistics/materials/authoring/schedule-h.json": "7573f26bf5ddc279b8acff802bfe4bbddaba67afc7d533091d58bb7225de53f1",
@@ -21,5 +27,6 @@
   "domains/logistics/materials/policy-parameters.json": "d36c78e663c884a5ef745300cdc76788f6dfbdfcbc08135826a6305db506d077",
   "domains/logistics/materials/policy-v1.md": "d0eabfd03602fb1076aa0a1044f15501a39145199048624c260b7ad542236913",
   "domains/logistics/materials/rules.json": "5fa43140a9dc97e29cde0b7416af0b6195feaebad19750d190d28142566cfc4e",
-  "domains/logistics/materials/screening/samples.json": "08b1e87266ce228691e533cd728b2aa905f97351f66b23f5cba6b04d4567d4fc"
+  "domains/logistics/materials/screening/samples.json": "08b1e87266ce228691e533cd728b2aa905f97351f66b23f5cba6b04d4567d4fc",
+  "harness/prd.md": "3c6c4eb84ae858c9790e0caf6f51c481db0d7543c0357baccd76642898af1b9d"
 }
